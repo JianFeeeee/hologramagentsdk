@@ -22,7 +22,6 @@ func (p *PlgConfig) ReplacesToSlice() []string {
 
 // validateProxies 在打包前校验反代声明，让插件作者**本地**就发现写错，
 // 而不是装到 HologramAgent 上才看到「声明被拒」。
-//
 // 校验规则与 SDK 的 sdk.ValidateProxyDef 保持一致（同一套 DNS label / auth /
 // target 规则）；工具链不 import SDK 是为了保持"打包机只需工具链"的独立性，
 // 两侧一致性由 SDK 仓与主仓的同名测试分别钉住。
@@ -48,7 +47,6 @@ func validateProxies(list []ProxyConfig) error {
 			}
 			seen[p.Host] = true
 		}
-		// 端口必须是数字：SplitHostPort 不校验数字，"host:abc" 会溜过去
 		raw := p.Target
 		if j := strings.Index(raw, "://"); j >= 0 {
 			raw = raw[j+3:]
@@ -101,27 +99,18 @@ type PlgConfig struct {
 	SourceDirs  []string          `json:"source_dirs,omitempty"`
 
 	// SDK 声明本插件针对的 SDK **接口版本**（中版本或完整版本，如 "1.2" / "1.2.1"）。
-	//
-	// 为何需要：工具链存储里可能装有多个 SDK 版本，而插件产物与内核是协议绑定的——
-	// 不给声明就只能猜（旧行为是直接用 current：谁改过 current 就拿谁的版本编，
-	// 出错时表现为莫名其妙的编译错误）。写中版本表示「只要 1.2 这条接口线，
-	// 补丁由工具链挑最新」（patch 只含工具链/打包修复，接口不变，见 README 版本语义）。
 	SDK string `json:"sdk,omitempty"`
 
 	// Proxies 声明本插件需要 HologramAgent 反代出去的服务（自带 Web UI / HTTP API）。
-	//
 	// 为什么声明在 plugin.json 而不是运行期注册：静态可发现（插件没起来时
 	// 也能报「声明了 ui 但目标不可达」，而不是静默 404）、可版本化、旧内核无害。
 	// 字段语义见 SDK 的 sdk.ProxyDef（工具链与内核共用同一套校验规则）。
 	Proxies []ProxyConfig `json:"proxies,omitempty"`
 
 	// RawFiles 声明要一并打包的**非代码资源**（见 rawfiles.go）。
-	//
 	// 工程根的 `rawfile/` 目录**默认全收**，不需要在这里声明；
 	// 本数组用于**额外**的来源。解包后统一落在 <插件目录>/rawfile/ 下。
-	//
 	// 两种来源（字段细节见 rawfiles.go 的 RawFileDecl）：
-	//
 	//	"assets/theme.css"                          工程内的本地路径（旧写法）
 	//	{ "from": "assets", "exclude": ["assets/tmp"] }
 	//	{ "name": "node/bin/node",                   包内路径（相对 rawfile/）
@@ -130,7 +119,6 @@ type PlgConfig struct {
 	//	  "os": "linux", "arch": "amd64" }           可选：按构建目标过滤
 	//	{ "name": "runtime", "url": "https://host/rt.tgz", "sha256": "…",
 	//	  "format": "tar.gz", "strip_prefix": "package/" }  归档在**构建期**展开
-	//
 	// 为什么需要 url 来源：`rawfile/` 里的东西不进版本库（上百兆二进制进 git
 	// 会拖慢克隆且每次升级产生巨型 diff），于是干净克隆打出的包缺 sidecar/
 	// 缺内嵌 node。声明式外部依赖让「克隆就能构建」与「不把二进制塞进 git」
@@ -143,39 +131,27 @@ type PlgConfig struct {
 	ResolvedSDK string `json:"-"`
 
 	// RequiresFacilities 声明本插件需要**内核哪些设施就绪**后才能启动。
-	//
 	// 取值见 sdk.KnownFacilities()（如 FacilityConfig / FacilityLLM / FacilityStageHost）。
-	// **不声明** ⇒ 等内核完全初始化（默认；与旧行为一致）。
-	//
 	// ★ 为什么必须在 PlgConfig 里声明、且必须写进产物 plugin.json：
 	// 内核靠读 plugin.json 的该字段决定**何时拉起插件**。工具链若不透传，
 	// 插件作者在 plg.json 里写了也**不会进包** —— 而且是**静默丢失**
 	// （插件照常装上、照常运行，只是启动时机与作者预期不符，无任何提示）。
 	// 同理见 proxies 字段的注释（同一类"漏透传"坑）。
-	//
 	// ★ 打包期校验：值必须是 sdk.KnownFacilities() 里的名字。
 	// 拼错在**打包时就报错**，比运行期发现早得多（运行期发现意味着用户
 	// 已经装上了那个**永不启动**的插件）。
 	RequiresFacilities []string `json:"requires_facilities,omitempty"`
 
 	// AutoStart 声明是否**伴随内核启动**（缺省 true）还是等显式启用（false）。
-	//
 	// 用 *bool 而非 bool：必须区分"未声明"与"显式 false"。
-	//   缺省(nil) ⇒ true（伴随启动，与旧行为一致）
-	//   显式 false ⇒ 不自动拉起，等 agent 经 plugin_enable 启用
-	// 若用普通 bool，零值是 false ⇒ "没写这个字段"会被当成"不自动启动"
-	// ⇒ 存量插件全部不启动（灾难性）。
 	AutoStart *bool `json:"auto_start,omitempty"`
 
 	// Repo 是本插件**源码仓库**地址（如 https://github.com/HologramAgentPLG/qq）。
-	//
 	// 用途：内核的 plugin_update 靠它「从仓库拉最新源码 → 现场编译 .hmap → 安装」。
 	// 没有它，plugin_update 只能说"该插件未声明仓库"，无法升级。
-	//
 	// ★ 必须透传进产物 plugin.json：内核读的是**装好的 plugin.json**，
 	// 而不是仓库里的 plg.json（安装后源码已不在机器上）。漏透传的话，
 	// 插件作者写了 repo、plugin_update 却永远查不到 —— 静默失效。
-	//
 	// 留空表示"仓库未知/不提供自动更新"（如私有插件、内置插件）。
 	Repo string `json:"repo,omitempty"`
 }
@@ -205,7 +181,6 @@ type TemplateData struct {
 	SDKVersion string
 
 	// SDKLocalPath 是本机 SDK 源码绝对路径，写入生成的 go.mod 作为 replace 目标。
-	//
 	// 为何必须写：gitcode 的模块不在 proxy.golang.org 上，只 require 一个
 	// 版本号的 go.mod 配上缺失的 go.sum，新用户第一次 `hmapdev build`
 	// 必定死在 "missing go.sum entry"，而 `go mod tidy` 又会去公共 proxy 拉
@@ -262,10 +237,6 @@ func cmdInit(args []string) {
 	}
 
 	// Go 插件统一产出 plugin.bin（v1.0.0 子进程模式）。
-	//
-	// 此前这里写 "plugin.so"，scaffold 出来的 plg.json 就带着一个已退场的
-	// entry 值，新手跟着模板走会误以为自己在做 C ABI 插件。
-	// build 实际不看这个值（只用它区分 Lua），但模板不应误导。
 	entry := "plugin.bin"
 	var targets string
 	if isLua {
@@ -371,7 +342,6 @@ func cmdInit(args []string) {
 }
 
 // activeSDKRoot 返回当前激活 SDK 的根目录，未安装/未激活则报错退出。
-//
 // 与 activeSDKRoot（fatal 版）区别：这里只探测，不退出。
 // Lua 插件的 mock 是“锦上添花”，没装 SDK 不应该阻断 init。
 func tryActiveSDKRoot() string {

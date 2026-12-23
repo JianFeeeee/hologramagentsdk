@@ -96,14 +96,14 @@ def main() -> int:
         project_root(), "dist", "release"
     )
     if not os.path.isdir(outdir):
-        print(f"error: 资产目录不存在: {outdir}")
-        print("       用 ASSET_DIR=<目录> 显式指定，或先跑构建生成 dist/release/")
+        print(f"error: asset directory does not exist: {outdir}")
+        print("       specify ASSET_DIR=<dir> explicitly, or run the build to generate dist/release/")
         return 2
     files = sys.argv[3:] or sorted(
         f for f in os.listdir(outdir) if is_artifact(f)
     )
     if not files:
-        print(f"error: {outdir} 下没有可识别的发布产物")
+        print(f"error: no recognizable release artifacts under {outdir}")
         return 2
     print(f"repo={REPO} tag={tag} dir={outdir}", flush=True)
     failed = []

@@ -9,18 +9,10 @@ import (
 )
 
 // hmapdev skill —— 把 SDK 里的插件开发知识装到各 agent 的 skills 目录。
-//
 // ## 为什么需要这个命令
-//
-// HologramAgent 插件开发的知识（hmapdev 工具链、SDK 版本坑、plg.json、
-// plugin.bin 部署、内置 vs 独立二进制）此前只存在于**某个 agent 的对话历史**里。
-// 本机四个 agent 都不会开发插件，因为它们没有任何渠道拿到这些知识。
-//
 // 知识属于 SDK（与工具链同源、随 SDK 版本走），所以源在 SDK 仓的 `skills/`，
 // 由本命令分发。
-//
 // ## 两条策略，与别处**故意相反**
-//
 //  1. **总是覆盖**。skill 是**工具生成物**，不是用户数据。
 //     保留用户改过的版本会让它与工具链脱节 —— 而工具链的命令面会随版本变。
 //     （对比：`hmapdev build` 写出的适配器更新会**保护**用户修改，
@@ -91,15 +83,11 @@ func skillsSourceDir(sdkRoot string) string {
 }
 
 // resolveSkillsSource 定位 skill 源目录。
-//
 // 优先用**hmapdev 自己所在仓库**的 skills/，回退到 store 里的活跃 SDK。
-//
 // ★ 为什么需要这个回退顺序
-//
 // store（~/.hologram/hmapdev/sdk/<v>/）是 `hmapdev sdk install` 复制的**副本**。
 // 而 skill 是纯文档、加它不需要动 SDK 的编译产物 —— 于是「改了 skill 却要
 // 重装 SDK 才能生效」，对日常维护很不合理。
-//
 // hmapdev 在 SDK 仓里用 `go build` 构建时，它自身就在仓库内
 // （tools/hmapdev → ../../skills），此时仓库是**最新的**，应当优先。
 // 发布出去的二进制不在仓库里，两条路径都落空时才报错。
@@ -224,7 +212,6 @@ func cmdSkillInstall(names []string) {
 	}
 
 	// 只装到**已存在**的目标目录。
-	//
 	// 这里与判据里的"不建未知目录"配套：对不存在的目录直接报告，
 	// 让用户自己确认路径，而不是静默创建一个可能没人读的空目录。
 	installed, skipped := 0, 0

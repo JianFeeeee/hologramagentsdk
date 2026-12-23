@@ -9,11 +9,9 @@ import (
 )
 
 // 给 agent 用的入口。
-//
 // 为什么需要：文档站是给**人**看的（HTML + 主题 + JS 搜索），但越来越多读者是
 // agent —— 它们要的是「一次拿到结构化事实」，而不是渲染后的页面。让 agent 去
 // 爬 HTML 既浪费 token（主题样板占大头）又容易漏内容。
-//
 // 因此额外产出三样东西：
 //
 //	/llms.txt             站点的**目录**：每个页面一行，带 URL 与一句话说明
@@ -37,10 +35,7 @@ const llmsHeader = `# HologramAgent 插件 SDK
 
 // writeAgentEntrypoints 产出 llms.txt 与 llms-full.txt，并把每个页面同时写成
 // `.md`（Markdown 原文）。返回写出的页面数。
-//
 // 注意：mkdocs 只会把 `.md` 渲染成 HTML，不会把它们复制到站点产物里。
-// 所以这里除了写 docs/，构建后还要把 Markdown 副本搬进 site_build/
-// （见 build.sh 的 copy_agent_files）。
 func writeAgentEntrypoints(docsDir, siteDir string) (int, error) {
 	type entry struct {
 		rel   string // 相对 docs/ 的路径，如 api/tools.md

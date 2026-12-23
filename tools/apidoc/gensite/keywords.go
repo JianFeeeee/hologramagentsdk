@@ -9,14 +9,11 @@ import (
 )
 
 // 中文检索关键词。
-//
 // 问题：SDK 里 100 个有摘要的符号中 **66 个是英文注释**
 // （`RegisterTool registers a tool that the LLM can call.`），
 // 于是搜「注册工具」找不到 RegisterTool —— 而受众主要是中文。
-//
 // 解法不是翻译源码注释（那会让代码与文档脱节），而是给检索索引补一层
 // **人工标注的功能词**：不影响页面展示，只让中文能搜到。
-//
 // 词表在 tools/apidoc/keywords.json。规则用「前缀 → 词」批量覆盖
 // （Register* 全带「注册」），少数重点符号再逐条补充。
 type keywordTable struct {

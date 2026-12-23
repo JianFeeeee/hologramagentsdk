@@ -25,7 +25,6 @@ go {{.GoVersion}}
 require {{.SDKModule}} {{.SDKVersion}}
 {{if .SDKLocalPath}}
 // SDK 指向本机源码。
-//
 // ★ 为何默认走 replace 而不是直接拉模块（2026-10-08 更新）：
 //   SDK 已从 gitcode 迁到 GitHub（module 路径 github.com/JianFeeeee/hologramagentsdk）。
 //   仓库虽在 GitHub，但本工程模板仍默认指向**本机源码**，原因与托管地无关：
@@ -45,14 +44,11 @@ import (
 )
 
 // ★★ 插件里**绝不能往 stdout 打印任何东西**（本注释是踩坑记录，2026-10-16）。
-//
 // 子进程插件的 **stdout 是 JSON-RPC 协议通道**（与内核的帧都走它），
 // stderr 才是日志通道（SDK 侧 log.SetOutput(os.Stderr)）。
-//
 // 用 fmt.Printf 打一行日志 ⇒ 内核 readLoop 收到一段非 JSON 文本，
 // 报「收到非法 JSON 帧（N 字节）」并**丢弃**。日志本身丢了，还刷了一条
 // 看起来像协议故障的报错（极难定位到「是我自己 printf 的」）。
-//
 // ⇒ 一律用 log.Printf（默认走 stderr）。
 
 type Plugin struct {
@@ -71,7 +67,6 @@ func (p *Plugin) Start(s *sdk.PluginSDK) error {
 		Category: "{{.Plg.Name}}",
 	})
 	// ---- 通道（channel）：两个方向是分开的两件事 ----
-	//
 	// 入站 inputch ——「谁会往这个通道注入输入」。
 	//   凡是用 s.InjectText*/InjectInput*/InjectInterrupt*(source, "<name>", ...) 注入的通道名，
 	//   都要在这里登记：inputch 是内核最基本的**输入路由单位**，只有登记过的通道
@@ -113,7 +108,6 @@ func NewPluginFactory(name string, config map[string]interface{}) (sdk.Plugin, e
 `
 
 // fallbackLuaSDK 是 sdk.lua 的内嵌回退副本（单一事实源为 SDK 仓 sdk/lua/sdk.lua）。
-//
 // 为什么不再内联一份手写 mock：三份 sdk.lua（内核内嵌 / 工具链模板 / 项目副本）
 // 各自漂移过一次，结果就是“mock 有、内核没有”或反过来。改为从 assets/sdk.lua
 // 内嵌 + 由 SDK 仓同步脚本搬运，并配契约测试守住。
@@ -144,9 +138,7 @@ function plugin.stop() sdk.log("info", "{{.Plg.Name}} stopped") end
 return plugin
 `
 
-// ============================================================
 // Remote Device Adapter Templates
-// ============================================================
 
 const tmplRemoteDeviceMain = `#include <stdio.h>
 #include <string.h>

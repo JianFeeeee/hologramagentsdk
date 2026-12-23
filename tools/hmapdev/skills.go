@@ -1,25 +1,17 @@
 package main
 
 // 随包 skill 的打包（`skill/` 目录）。
-//
 // ## 为什么与 `rawfile/` 分开，而不是放进 rawfile/
-//
 // 两者**意图不同**：
-//
 //	rawfile/  任意随包资源（node 二进制、pi 依赖、配置模板…）——内核只是解开
 //	skill/    要**登记给 skillmgr** 的纯 SKILL 条目 —— 内核安装后会移交注册
-//
 // 若把 skill 放在 rawfile/ 下（如 `rawfile/skills/x/SKILL.md`），内核就必须
 // 靠**子路径名**去猜哪些是要注册的 —— 那是隐式约定，正是本仓反复吃过亏的
 // 模式（例：config.db 因"默认 0644"这个隐式假设而长期明文）。
 // 显式目录让意图在**结构**里可见。
-//
 // ## 解包形态
-//
 // 与 rawfile 一样**保留路径**（不拍平）：
-//
 //	<插件目录>/skill/<name>/SKILL.md
-//
 // 内核侧（pluginmgr）扫 `<插件目录>/skill/*` 并把每个目录发
 // skill_detected 事件，由 skillmgr 接管注册（见
 // internal/plugins/pluginmgr/skill_handout.go）。
@@ -36,13 +28,11 @@ import (
 const SkillDir = "skill"
 
 // SkillZipPrefix 是解包后这些条目的统一前缀。
-//
 // 与 SkillDir 同值 —— 保留这个独立常量是为了让"打包目录名"与
 // "包内前缀"可以分别演进（rawfile 那边是两个同名常量，同样的理由）。
 const SkillZipPrefix = "skill"
 
 // collectSkillFiles 收集 `skill/` 目录下的条目。
-//
 // 与 collectRawFiles 的差别：
 //   - **只收一层**：skill 是「每个子目录一个 skill」，嵌套不再是 skill。
 //     递归收会让 `skill/a/.git/SKILL.md` 这种被当成 skill 发出去。
@@ -96,11 +86,9 @@ func collectSkillFiles(root string) ([]rawEntry, error) {
 				src: p,
 				zip: filepath.ToSlash(filepath.Join(SkillZipPrefix, rel)),
 				// origin 这里是**防御性填写**，不是必要连带：
-				//
 				// skill 条目不经过 collectRawFiles 的撞名循环 —— collectSkillFiles
 				// 的返回值是在 cmd_build 里 `append(raws, skills...)` 直接拼进包
 				// 的，所以 conflictError 目前不会看到 originSkill。
-				//
 				// 填它的理由是推断而非事实：让所有构造点都显式声明来源，避免将来
 				// 有代码把 skill 条目喂进撞名检查时，留着空 origin 被 isLocal()
 				// 当成"本地声明"而报出错误的提示。
@@ -139,7 +127,6 @@ func skillFilesSummary(ents []rawEntry) string {
 }
 
 // hasSkillDir 判断工程根是否有**至少一个真实 skill**（供打包期校验用）。
-//
 // 为什么不用简单的 os.Stat(SkillDir)：空目录、只有 .gitkeep 的脚手架目录
 // 都会让它返回 true，而那种情况下 agent 一样拿不到任何说明 ⇒ 校验形同虚设。
 // 这里复用 collectSkillFiles 的实际收集结果，与打包时的判定**同源**，

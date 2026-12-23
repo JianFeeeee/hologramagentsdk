@@ -302,7 +302,7 @@ def run_all_tests():
     errors = []
     
     print("=" * 70)
-    print("  🧪 Geng Skill 单元测试")
+    print("  🧪 Geng Skill unit tests")
     print("=" * 70)
     print()
     
@@ -330,11 +330,11 @@ def run_all_tests():
         print()
     
     print("=" * 70)
-    print(f"  结果: {passed} 通过 / {failed} 失败 / {total} 总计")
+    print(f"  result: {passed} passed / {failed} failed / {total} total")
     print("=" * 70)
     
     if errors:
-        print("\n❌ 失败详情:")
+        print("\n❌ failure details:")
         for cls, method, err in errors:
             print(f"  {cls}.{method}: {err[:200]}")
     

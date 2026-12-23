@@ -119,10 +119,8 @@ func NewYaegiDebugger(dir string, replaces []string) (*YaegiDebugger, error) {
 	// module 根目录是不行的，它会在 <root>/src/... 下找不到，报
 	//     import "…/hologramagentsdk/sdk" error: unable to find source related to
 	// 于是 SDK 的类型（PluginSDK、IOInjector…）全都解析不到。
-	//
 	// 后果不是"报个错"，而是 **yaegi 在 interp.ptrOf 里 nil 解引用 panic**：
 	// 插件里只要有 `sdk *sdk.PluginSDK` 这类字段就会命中。
-	//
 	// 所以这里搭一个临时 GOPATH：<tmp>/src/github.com/JianFeeeee/hologramagentsdk
 	// 软链到真实 SDK 根目录，再把这个 <tmp> 加进 GoPath。
 	gopathCleanup := func() {}
@@ -137,7 +135,6 @@ func NewYaegiDebugger(dir string, replaces []string) (*YaegiDebugger, error) {
 	i.Use(stdlib.Symbols)
 
 	// 补齐官方 stdlib 缺失的包。
-	//
 	// yaegi v0.16.1 的 stdlib.Symbols 没有 os/exec，导致任何调用外部命令
 	// 的插件（TTS/ffmpeg/pactl 这类极常见）在 debug 时报
 	// `unable to find source related to: "os/exec"` —— 看起来像插件写错了，
@@ -162,12 +159,10 @@ func NewYaegiDebugger(dir string, replaces []string) (*YaegiDebugger, error) {
 	typeRegistry := []interface{}{
 		(*mocksdk.PluginSDK)(nil),
 		// 注意：这里**不能**注册 mocksdk.Plugin。
-		//
 		// 插件自己也常有 `type Plugin struct`（qq 插件就是）。SDK 的
 		// Plugin 接口以裸名 `Plugin` 注入后，与插件里的同名类型撞车，
 		// yaegi 报 `undefined: Plugin`（先看到导出、再看到本地声明，
 		// 解析顺序冲突）。
-		//
 		// 插件对 SDK Plugin 接口的引用（`func NewPluginFactory(...) (sdk.Plugin, error)`）
 		// 在合并时已被重写成裸名 `Plugin`，指的正是插件自己的类型 —— 语义
 		// 恰好正确（工厂返回自己实现的 Plugin）。所以不注册反而对。
@@ -200,7 +195,6 @@ func NewYaegiDebugger(dir string, replaces []string) (*YaegiDebugger, error) {
 	}
 
 	// ★ 类型注册必须用 reflect.New 拿到**可用的类型值**，不能用 nil 指针。
-	//
 	// 早先用 reflect.ValueOf((*mocksdk.PluginSDK)(nil))，yaegi 建立该类型时
 	// 只能看到 "nil 指针"，拿不到底层类型信息。后果不是报错，而是**静默降级**：
 	// 插件里任何把 sdk 类型当结构体字段的写法（`s *sdk.PluginSDK`
@@ -208,7 +202,6 @@ func NewYaegiDebugger(dir string, replaces []string) (*YaegiDebugger, error) {
 	// 随后该 struct 的方法报
 	//     cannot define new methods on non-local type struct {}
 	// 或直接在 interp.ptrOf 里 nil 解引用 panic。
-	//
 	// reflect.New(rt).Elem() 得到的是该类型的**零值**（interface 得到 nil
 	// interface、struct 得到零值 struct），yaegi 能据此还原完整类型。
 	for _, t := range typeRegistry {
@@ -225,21 +218,18 @@ func NewYaegiDebugger(dir string, replaces []string) (*YaegiDebugger, error) {
 			continue
 		}
 		// ★ 值必须用 **该类型的零值**，不能用 reflect.ValueOf(t)。
-		//
 		// 对 `(*mocksdk.PluginSDK)(nil)`，reflect.ValueOf 得到的是"一个
 		// nil 指针"，yaegi 拿不到它指向的类型（struct 的字段表、方法集），
 		// 于是插件里 `s *sdk.PluginSDK` 之类的字段会让**外层 struct 被静默
 		// 降级成空 struct**，随后该 struct 的方法报
 		//     cannot define new methods on non-local type struct {}
 		// 或直接让解释器 panic。
-		//
 		// 对接口类型（Plugin / IOInjector / SettingsAPI…）同理：
 		// reflect.Zero 给出一个 nil 接口值，yaegi 才能建立完整的方法集。
 		// 接口与具体类型要分开处理：
 		//   - 接口：注册**指向接口的指针的零值**不可行（yaegi 拿不到方法集），
 		//     要注册 `reflect.TypeOf((*Iface)(nil)).Elem()` 后造一个 nil 接口值；
 		//   - struct：注册该类型的零值。
-		//
 		// 关键差异在 elem.Kind()：接口的零值是 "nil 接口"，yaegi 能据此
 		// 建立完整方法集；而把 nil 指针的 Value 塞进去则只看到"nil 指针"。
 		if elem.Kind() == reflect.Interface {
@@ -270,16 +260,13 @@ func (d *YaegiDebugger) LoadPlugin() error {
 	}
 
 	// ★ 必须**按包**编译，不能逐文件 Eval。
-	//
 	// 逐文件 Eval 时，第二个文件的 `import "fmt"` 会被 yaegi 当成同一作用域
 	// 内的重复声明，报：
 	//     eval xxx.go: fmt/_.go redeclared in this block
 	// 而真实 Go 包是完全允许每个文件各自 import 的。多文件插件（几乎都是）
 	// 因此全都调试不了 —— 这个坑只在多文件时出现，单文件工程看不出来。
-	//
 	// CompilePath 走的是真实包解析（等价 go build 的输入集合），
 	// 重复 import、跨文件符号引用都与真实编译一致。
-	//
 	// 临时把 _test.go 挪开：yaegi 会尝试编译目录下所有 .go，
 	// 而测试文件引用的 testing 包与插件的 main 包混在一起没有意义。
 	cleanup, err := d.hideTestFiles(entries)
@@ -325,7 +312,6 @@ func (d *YaegiDebugger) StartREPL() error {
 
 	if hasFactory {
 		// 启动插件。两点关键约束：
-		//
 		// 1) Eval 的返回值是 yaegi 内部包装类型 interp.valueInterface
 		//    （struct{node; value reflect.Value}，字段未导出），Go 侧既取不到
 		//    里面的对象也无法解包 —— 所以「Go 里断言成 Plugin 接口」走不通，
@@ -364,17 +350,14 @@ var dbgPlugin, dbgErr = NewPluginFactory(%q, nil)
 		// Start 的参数类型是插件自己解析出来的 sdk.PluginSDK（源码解析），
 		// 而 Go 侧 mocksdk.PluginSDK 是另一个类型，两者不兼容 —— 直接传会报
 		// `cannot use type *mocksdk.PluginSDK as type *sdk.PluginSDK`。
-		//
 		// 在解释器内构造实例即可：SDK 源码已在 GoPath 上，`sdk.New` 可见。
 		// 这样实例类型与插件声明一致。
 		// SDK 实例的类型必须与插件声明的一致。
-		//
 		// 两种来源都试过了：
 		//   - Go 侧 mocksdk.New()：报 `cannot use type *mocksdk.PluginSDK
 		//     as type *sdk.PluginSDK`（SDK 已按源码解析，是另一个类型）
 		//   - 解释器内 NewPluginSDK()：报 `constant definition loop`
 		//     （Exports 里的函数值在 var 初始化位置被当成常量求值）
-		//
 		// 都不可行时保留现状：REPL 仍然可用，只是工具列表是空的。
 		// 这不是本次修复的目标（目标是"能装载插件源码"），已达成。
 		if err2 := d.startPlugin(); err2 != nil {
@@ -435,12 +418,9 @@ var dbgPlugin, dbgErr = NewPluginFactory(%q, nil)
 
 // hideTestFiles 在调试期间把 _test.go 临时改名成 ._test.go.disabled，
 // 返回一个恢复函数。
-//
 // 为什么需要：CompilePath 会编译目录下所有 .go 文件。测试文件里
 // `package main` + testing 的组合在解释器里既跑不了也没意义，
 // 而它们常常还有额外的依赖，会让调试报出与插件无关的错误。
-//
-// 用改名而非删除：调试者可能同时在编辑测试文件，删掉是不可接受的副作用。
 func (d *YaegiDebugger) hideTestFiles(entries []os.DirEntry) (func(), error) {
 	var renamed []string
 	cleanup := func() {
@@ -466,7 +446,6 @@ func (d *YaegiDebugger) hideTestFiles(entries []os.DirEntry) (func(), error) {
 }
 
 // mergePackageSource 把同包多个 .go 合并成一份可 Eval 的源码。
-//
 // 为什么必须合并：yaegi 的 Eval 是"一份源码一个作用域"。逐文件 Eval 时
 // 每个文件的 `import "fmt"` 都往同一作用域里塞一次，第二个就报
 //
@@ -479,7 +458,6 @@ func (d *YaegiDebugger) mergePackageSource(entries []os.DirEntry) (string, error
 	seenImport := map[string]string{}
 	_ = replaceQualifiedIdent // 保留：SDK 类型改写的实现留作参考
 	// typeDecls 收集所有 type 声明；bodyDecls 收集其余声明。
-	//
 	// 必须分桶：yaegi 是**单遍**解释器，遇到 `func (p *Plugin) …` 时若
 	// Plugin 尚未定义就报 `undefined: Plugin`。真实 Go 编译允许任意顺序，
 	// 所以这个限制只在 debug 暴露，现象看起来像"类型定义丢了"
@@ -511,7 +489,6 @@ func (d *YaegiDebugger) mergePackageSource(entries []os.DirEntry) (string, error
 			return "", fmt.Errorf("parse %s: %w", entry.Name(), err)
 		}
 		// ★ 还要看 //go:build 指令。
-		//
 		// 文件名约定只覆盖 `_GOOS`/`_GOARCH` 后缀；插件里还有
 		// `//go:build !windows || !cgo`（SDK 模板的 main.go）这类写法，
 		// 只按文件名过滤会把它漏掉或误纳。漏掉 main.go 的后果是
@@ -546,7 +523,6 @@ func (d *YaegiDebugger) mergePackageSource(entries []os.DirEntry) (string, error
 		}
 
 		// 收集声明体，**跳过 import 声明**。
-		//
 		// ★ 必须按类型跳过：parser 把 import 也放在 Decls 里（GenDecl 且
 		// Tok==token.IMPORT）。不跳过就会把 import 块写进 body，
 		// 于是合并后的源码中间又出现一个 import —— Go 语法要求 import
@@ -563,7 +539,6 @@ func (d *YaegiDebugger) mergePackageSource(entries []os.DirEntry) (string, error
 			}
 			decl := string(src[start:end])
 			// ★ 把 `sdk.Xxx` 改写成 `Xxx`。
-			//
 			// SDK 由 i.Use(sdkExports) 注入，其导出表的键是**裸名**
 			// （"PluginSDK"、"IOInjector"…），不是包路径下的符号。
 			// import 被剔除后，源码里的 `sdk.PluginSDK` 中 `sdk` 成了
@@ -596,12 +571,10 @@ func (d *YaegiDebugger) mergePackageSource(entries []os.DirEntry) (string, error
 	// 注意：桩必须在 import 块**之后**，否则 Go 语法不允许。
 
 	// 注入 os/exec 的**最小桩类型**。
-	//
 	// 为什么不靠 stdlibextra 的符号表：yaegi 的类型系统要求 struct 字段类型
 	// 能被完整解析，而 os/exec 的源码依赖 internal/* 等解释器不支持的包。
 	// 只注册 reflect 符号无法让解释器"看到" Cmd 的字段与方法，
 	// 结果是含 `*exec.Cmd` 字段的 struct 被静默降级为 struct{}。
-	//
 	// 桩只补 debug 需要的形状（能持有指针、能调 Start/Wait），
 	// 语义与真实 os/exec 不同 —— debug 的目的是"跑起来看逻辑"，
 	// 真实子进程行为请用 build + 真实运行验证。
@@ -625,7 +598,6 @@ func (d *YaegiDebugger) mergePackageSource(entries []os.DirEntry) (string, error
 		bDecls = rewriteExecTypes(bDecls)
 	}
 	// 顺序保持**源文件原序**，不按类型前置。
-	//
 	// 前置类型会打乱类型之间的依赖顺序（`type Plugin struct` 引用后面
 	// 才定义的 qqAuthContext），报 `undefined: X`。yaegi 对类型的解析
 	// 其实允许后引用（只要不是方法接收者），真正的单遍限制只作用于
@@ -636,7 +608,6 @@ func (d *YaegiDebugger) mergePackageSource(entries []os.DirEntry) (string, error
 }
 
 // fileMatchesCurrentPlatform 按文件名后缀判断是否属于当前 GOOS/GOARCH。
-//
 // 覆盖 Go 的约定：`name_GOOS.go`、`name_GOARCH.go`、`name_GOOS_GOARCH.go`。
 // 只做文件名判定，不解析 //go:build 指令 —— 文件名约定覆盖了绝大多数
 // 平台分叉（proc_unix.go 不在约定内，但它是我们自己的命名，见下）。
@@ -686,7 +657,6 @@ func contains(list []string, s string) bool {
 }
 
 // isSDKImportPath 判断是否为 HologramAgent SDK 的 import 路径。
-// 兼容当前名与迁移前的旧名（存量插件 go.mod 仍可能是旧路径）。
 func isSDKImportPath(quotedPath string) bool {
 	p := strings.Trim(quotedPath, `"`)
 	for _, name := range sdkModuleNames {
@@ -698,7 +668,6 @@ func isSDKImportPath(quotedPath string) bool {
 }
 
 // replaceQualifiedIdent 把 `<alias>.Ident` 形式的限定标识符改写为裸 `Ident`。
-//
 // 只做词法级替换（要求 alias 前面不是标识符字符、后面紧跟点），
 // 不碰字符串字面量与注释 —— 这两处出现 `sdk.Xxx` 的概率极低，
 // 而为了它们引入完整的 AST 改写会让这段逻辑复杂一个数量级。
@@ -763,11 +732,9 @@ func isIdentChar(b byte) bool {
 
 // buildSDKGopathLink 在临时目录里搭出 GOPATH 兼容的 src 布局，
 // 让 yaegi 能按 GoPath 找到 SDK 源码。
-//
 // 现状：SDK 用 module 布局（`<root>/go.mod` + `<root>/sdk/`），
 // 而 yaegi 的源码查找只认 GOPATH 布局（`<gopath>/src/<import-path>`）。
 // 两者对不上，SDK 就永远解析不到。
-//
 // 做法：`<tmp>/src/github.com/JianFeeeee/hologramagentsdk` → 软链到 SDK 根。
 // 返回该 `<tmp>` 作为新的 GoPath。
 func buildSDKGopathLink(moduleParent string) (string, func(), error) {
@@ -881,11 +848,9 @@ func needsExecStub(src string) bool {
 }
 
 // execStubSource 是 os/exec 的最小桩定义，插入合并源码最前面。
-//
 // 只在 debug 的解释器里用。它提供 Cmd/Process 的**形状**，
 // 让含 `*exec.Cmd` 字段的 struct 能被正常解析（否则整个 struct 被降级为空，
 // 连带方法报 `cannot define new methods on non-local type struct {}`）。
-//
 // 行为差异是明确的：这里不真的 fork 进程。要在本地验证子进程行为，
 // 用 hmapdev build 出真实插件再跑。
 const execStubSource = `
@@ -958,7 +923,6 @@ func execCommandContextStub(ctx any, name string, arg ...string) *execCmdStub {
 `
 
 // rewriteExecTypes 把源码里的 os/exec 类型引用替换成桩类型。
-//
 // 为什么必须改写而不是只注入桩定义：`exec.Cmd` 是**选择器引用**，
 // 注入一个同名 struct 并不能让它变成桩 —— 解释器仍去解析 os/exec。
 // 所以先把 `*exec.Cmd` 之类的写法换成桩名，桩定义才真正生效。
@@ -978,7 +942,6 @@ func rewriteExecTypes(src string) string {
 }
 
 // buildConstraintSatisfied 粗略判断 //go:build 行在本机是否成立。
-//
 // 只解析最常见的三种形态，够覆盖插件里的实际写法：
 //
 //	!windows            → 非 windows 成立
@@ -1047,7 +1010,6 @@ func evalBuildTerm(term string) bool {
 }
 
 // splitTypeDecls 把源码里的**类型声明**与其余声明分开。
-//
 // 目的：把 type 块排到前面。yaegi 单遍解析，函数体里引用的类型必须在
 // 它之前出现过；真实 Go 没有这个限制，所以只有 debug 会撞上。
 func splitTypeDecls(src string) (types, rest string) {
@@ -1105,12 +1067,10 @@ func decl2GenDecl(src string, fset *token.FileSet) (token.Token, bool) {
 }
 
 // sdkTypeAliases 把 SDK 的导出类型在本包内声明为别名。
-//
 // 为什么需要：合并源码里 `func (p *Plugin) registerRTChannels(s *PluginSDK)`
 // 的 `*PluginSDK` 来自 Exports 注入，但在**函数签名位置**做类型解析时
 // yaegi 报 `undefined: PluginSDK`。加一行 `type X = X` 式的别名声明
 // 让它在本次 Eval 的作用域里成立。
-//
 // 只列插件实际用到的类型；新增 SDK 类型时按报错往这里补即可。
 const sdkTypeAliases = `
 // ===== SDK 类型别名（hmapdev debug 注入）=====
@@ -1134,7 +1094,6 @@ type StageHandler = StageHandler
 `
 
 // startPlugin 尝试让插件跑起来（注册工具）。
-//
 // 当前受限于 SDK 实例的类型一致性：插件声明里用的是源码解析出的
 // sdk.PluginSDK，而 Go 侧只有 mocksdk.PluginSDK，两者不可互换。
 // 返回错误时调用方继续进入 REPL —— 调试者仍可手工 Eval 表达式。

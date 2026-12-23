@@ -1,29 +1,14 @@
 // 本文件是 **rtchild 接入的参考实现**（插件侧策略层）。
-//
-// ★ 包名必须是 main：外部插件由模板 proc_main.go.tmpl 生成 main 包并入
-// 同目录编译。写成 `package rtvoice` 会与生成的 z_proc_gen.go（package main）
-// 冲突 —— 实测报错：“found packages rtvoice and main“。
-// （内置插件才用自有包名，因为它们是 import 进内核的。）
-//
+// ★ 包名必须是 main：外部插件由模板 proc_main.go.tmpl 生成 main 包并入同目录编译。
 // ## 它做什么，不做什么
-//
 // 按 rtchild 计划 v0.4 §一 的分层，内核只负责「把打断送进 rt agent、
 // 把连续输出接出来」；而**攒批、拐点判定、当前态表、VAD、采集**全部是
 // **策略**，随业务变，归插件。本包就是那层策略的一个可跑参考实现。
-//
-//	内核（plan.md 十一）           本包（插件策略）
-//	─────────────────────────────  ────────────────────────────────
-//	rtSlot 单槽覆盖（最新者胜）      攒批窗口 250ms、按 key 覆盖的当前态表
-//	ChatStream 流式输出             收 outputch 文本，交给采集层（TTS 等）
-//	打断 / 截断                     拐点判定（开口/说完/画面突变）强制提前关窗
-//	历史全文保留 + contextfull 交接   ——（内核的事，插件不碰）
-//
+// rtSlot 单槽覆盖（最新者胜）      攒批窗口 250ms、按 key 覆盖的当前态表ChatStream 流式输出             收 outputch 文本，交给采集层（TTS 等）打断 / 截断                     拐点判定（开口/说完/画面突变）强制提前关窗历史全文保留 + contextfull 交接   ——（内核的事，插件不碰）
 // ## 为什么策略一定在插件侧
-//
 // 窗口多长、什么算拐点、静音怎么丢 —— 这些随设备与业务变（手机通话 vs
 // 车载 vs 会议）。内核一旦写死，所有接入方被迫共用一套节奏。内核该保证的
 // 只有一条：**新输入能打断旧输出，且打断后立刻接新的**。
-//
 // ## 一份最小可用的接线
 //
 //	p := rtvoice.New("voice")
@@ -46,7 +31,7 @@ import (
 	sdk "github.com/JianFeeeee/hologramagentsdk/sdk"
 )
 
-// Key 是当前态表的键。第一版写死（计划 §3.2），跑通再放开。
+// Key 是当前态表的键。
 type Key string
 
 const (
@@ -65,7 +50,6 @@ const (
 )
 
 // turnpointKeys 是**语义拐点**：它们一到就立刻关窗送出，不等窗口到点。
-//
 // 为什么需要：真按每条事件都打断，一秒几十条流进来，模型连一轮都跑不完；
 // 但只在窗口到点时才送，用户"开口/说完"的关键时刻会被延迟最多一个窗口。
 // 拐点强制关窗是两者的折中（计划 §3.1）。
@@ -97,12 +81,10 @@ type Batch struct {
 	ClosedAt time.Time
 	// Reason 是关窗原因："window"（窗口到点）/ 拐点 key 名。
 	Reason string
-	// Events 已按 key 去重（只留最新），按 key 名排序以保证可复现。
 	Events []Event
 }
 
 // Text 把批次渲染成投给 rtchild 的一段文本。
-//
 // 渲染口径：**只给当前态**，不陈述历史。rt 的语义是"现在是什么样"，
 // 给模型一堆"然后…然后…"会把实时对话变成流水账。
 func (b Batch) Text() string {
@@ -122,7 +104,6 @@ func (b Batch) Text() string {
 // Config 是攒批策略的参考取值（计划 §3.1 的默认值）。
 type Config struct {
 	// Window 是攒批窗口。计划参考值 200～300ms，默认 250ms。
-	//
 	// 它不是"延迟优化"，而是**压缩事件密度**：延迟预算由拐点打断兜底。
 	Window time.Duration
 	// MaxEvents 是单批事件数上限（防某个 key 高频抖动把批次撑大）。
@@ -152,7 +133,6 @@ type Plugin struct {
 	// timer 是窗口定时器；拐点到达时会被提前停掉并立刻 flush。
 	timer *time.Timer
 
-	// dropped 统计被覆盖掉的 key 更新次数（"当前态"的直接证据）。
 	dropped int
 	// flushes / turnpointFlushes 供观测（延迟分段统计的基础）。
 	flushes          int
@@ -179,9 +159,6 @@ func New(name string) *Plugin {
 func (p *Plugin) Name() string { return p.name }
 
 // Start 注册通道与参数，并接上投递出口。
-//
-// ★ 两个注册口都带 Realtime 标记 —— 这是「本通道能承载 rt 流」的声明，
-// 内核据此允许把它划给 rtchild（plan.md 十一.三 F）。
 func (p *Plugin) Start(s *sdk.PluginSDK) error {
 	p.sdk = s
 
@@ -195,8 +172,6 @@ func (p *Plugin) Start(s *sdk.PluginSDK) error {
 	}
 
 	// ② outputch(rt)：内核把 rtchild 的**文本**流写进来。
-	// ★ 只收文本；怎么展示（TTS / 字幕 / 播放）是本插件的事（用户裁定 R6）。
-	//
 	// caps 取 1（CapText）—— rt 出口**不声明音频能力**：那不是内核要产出音频，
 	// 而是本插件内部把文本转语音。CapRT 是**通道侧**"能承载 rt 流"的声明，
 	// 由 ChannelDef.Realtime 表达（内核注册时会映射到能力位）。
@@ -211,17 +186,12 @@ func (p *Plugin) Start(s *sdk.PluginSDK) error {
 	}
 
 	// ③ 调试入口：没有采集层时用它把"一句话"喂进来。
-	//
 	// ★ 为什么必须有这条工具：
-	//
 	// 真实链路的输入是**麦克风 → VAD 分段 → p.Push(...)**。在没有采集
 	// 层的环境（CI、无 /dev/snd 的容器、本机 e2e）里，p.Push 没有任何
 	// 外部触发点 —— 于是"rt 通道能不能用"只能靠单元测试推断，
 	// 无法端到端验证：通道注册、rtchild 接线、打断、文本回流全都测不到。
-	//
-	// 这条工具把那个缺口补成可验证的：它走**完全相同**的 Push 路径
-	// （含覆盖语义、拐点关窗、批量窗口），只是入口从麦克风换成一次工具调用。
-	// 接上真实采集层后可以删掉它，或留着做联调。
+	// 这条工具把那个缺口补成可验证的：它走**完全相同**的 Push 路径（含覆盖语义、拐点关窗、批量窗口），只是入口从麦克风换成一次工具调用。
 	s.RegisterTool(p.name+"_say", sdk.ToolDef{
 		Name: p.name + "_say",
 		Description: "【调试/联调】把一句话当作实时语音输入喂给 rtvoice 通道，" +
@@ -298,7 +268,6 @@ func (p *Plugin) SetConfig(c Config) {
 }
 
 // Push 把一条事件放进当前态表。
-//
 // 语义（计划 §3.2）：
 //   - **同 key 新值直接覆盖**（旧值作废，dropped 计数 +1）
 //   - 空值**不覆盖**（"没说话"不该抹掉"刚才说了什么"）
@@ -355,7 +324,6 @@ func (p *Plugin) armWindow() {
 }
 
 // Flush 立刻关窗：把**当前态**（不是事件历史）组装成一批送出去。
-//
 // 返回送出的批次；空批次返回 nil（不投空消息，避免对 rt 的空打断）。
 func (p *Plugin) Flush() *Batch {
 	p.mu.Lock()
@@ -381,7 +349,6 @@ func (p *Plugin) Flush() *Batch {
 	if b.Reason == "" {
 		b.Reason = "window"
 	}
-	// 按 key 名排序：批次内容可复现（判据依赖它，人工复盘也需要）。
 	keys := make([]Key, 0, len(p.table))
 	for k := range p.table {
 		keys = append(keys, k)
@@ -411,9 +378,6 @@ func (p *Plugin) Flush() *Batch {
 }
 
 // EmitOutput 接收内核写进 outputch(rt) 的**文本**流。
-//
-// ★ 内核只给文本（用户裁定 R6）。这里做什么（TTS、字幕、转发到下位机）
-// 完全是本插件的事 —— 本参考实现只做**延迟观测**并转给下游回调。
 func (p *Plugin) EmitOutput(text string) {
 	if strings.TrimSpace(text) == "" {
 		return
@@ -453,7 +417,6 @@ func (p *Plugin) Stats() Stats {
 }
 
 // MarkDegraded / MarkHealthy 是异常降级的记账（计划 §3.4）。
-//
 // 超时/断流时调用；连续 DegradedAfter 次即标 degraded。
 // 注意：降级**不改变**"只认当前态"的语义 —— 它只是让运维看得见。
 func (p *Plugin) MarkDegraded() {
@@ -475,17 +438,14 @@ func (p *Plugin) MarkHealthy() {
 }
 
 // ── 内置插件注册 ──
-//
 // rtvoice 作为**参考实现**随内核发布（auto_start=false：它需要设备侧采集
 // 才能真正工作，默认不跑）。接入方要用的正确姿势是：
-//
 //  1. 通过 sdk 的 RegisterInputChannel(name+"-in", ChannelDef{Realtime:true})
 //     声明 rt 输入通道（本包 Start 里已做）
 //  2. 在真机上把采集层（麦克风/VAD/画面摘要）接到 p.Push(Event{...})
 //  3. 把 rtchild 的 outputch(rt) 指到本插件，接收内核写回的**文本**流
 //
 // NewPluginFactory 是**外部插件**的约定入口（模板 proc_main.go.tmpl 直接调用它）。
-//
 // ★ 为什么不是 init() + RegisterFactory：
 // 那是**内置插件**的注册方式（编译进内核，plugin 包在进程内可见）。
 // 外部插件是独立进程，由模板生成的 main 包按名字调用本函数拿实例，

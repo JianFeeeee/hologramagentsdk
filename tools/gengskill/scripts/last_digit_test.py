@@ -225,7 +225,7 @@ def main():
         values = load_data(args.input, args.column, args.delimiter)
     
     if not values:
-        print("错误：未能加载有效数据", file=sys.stderr)
+        print("error: failed to load valid data", file=sys.stderr)
         sys.exit(1)
     
     result = last_digit_test(values, method=args.method)
@@ -235,7 +235,7 @@ def main():
     if args.output:
         with open(args.output, 'w', encoding='utf-8') as f:
             f.write(output_json)
-        print(f"结果已保存至: {args.output}")
+        print(f"result saved to: {args.output}")
     else:
         print(output_json)
 

@@ -1,29 +1,19 @@
 package main
 
 // rawfile：把**非代码资源**打进 .hmap，解包后供插件在运行期读取。
-//
 // ## 为什么需要
-//
 // 在它之前 `hmapdev build` 只收 `plugin.bin` + `plugin.json`（+README/LICENSE），
 // **任何资源都得靠部署脚本手工拷** —— 那让"一个 .hmap 就是完整插件"这个
 // 前提失效：白板机器上装完直接缺文件。
-//
 // 典型需求：随包分发的 node 与 pi、各 CLI 后端的 sidecar 脚本与 driver.json、
 // 模板、prompt 文本、字典、默认配置、wasm、字体……
-//
-// ## ★ 规则（用户拍板 2026-10-15）
-//
 //	1. 工程根下的 `rawfile/` 目录 **默认全部打包**（不需要在 plg.json 里声明）。
 //	2. 其他位置的资源，用户在 plg.json 的 `rawfiles` 数组里**显式列出**，一同打包。
 //	3. 解包后**一律落在 `<插件目录>/rawfile/` 下**：
 //	     · `rawfile/` 目录里的内容 → `<插件目录>/rawfile/<原名>`
 //	     · 外部声明的路径         → `<插件目录>/rawfile/<声明名>`
-//
 // 即 `rawfile/` 是**唯一入口**，插件只需认一个目录。
-//
 // ## plg.json 形状
-//
-//	{
 //	  "rawfiles": [
 //	    "config/defaults.json",          // 字符串：源路径，落到 rawfile/defaults.json
 //	    { "from": "assets", "exclude": ["assets/tmp"] },
@@ -31,14 +21,9 @@ package main
 //	    { "name": "runtime", "url": "https://host/rt.tar.gz",
 //	      "sha256": "…64 hex…", "os": "linux", "arch": "amd64",
 //	      "format": "tar.gz", "strip_prefix": "package/" }
-//	  ]
-//	}
-//
 // url 来源的语义（缓存/平台过滤/构建期展开）全部在 rawfiles_fetch.go，
 // 文件头写清了为什么这么拆（为什么下载不在本文件的 collectRawFiles 里做）。
-//
 // ## 为什么统一落到 rawfile/ 下
-//
 // 若允许任意目标路径（比如把 node 直接放到 `runtime/node/bin/node`），
 // 就会出现两类路径（工程路径 vs 包内路径）互相穿模，且**与插件自己写的
 // 运行期文件混在一起**——升级时无法区分"包里带的"与"运行期生成的"。
@@ -62,7 +47,6 @@ const RawFilesDir = "rawfile"
 const RawFilesPrefix = "rawfile"
 
 // RawFileDecl 是一条 rawfiles 声明（支持字符串与对象两种写法）。
-//
 // 两种来源，互斥：
 //
 //	from  工程内的本地路径（目录或单文件）——**默认来源**，旧写法逐字兼容
@@ -82,7 +66,6 @@ type RawFileDecl struct {
 	// URL 是资源来源。与 from 互斥。
 	URL string `json:"url,omitempty"`
 	// SHA256 是**下载到的原始字节**的校验和（64 位 hex，大小写不敏感）。
-	// 必填：不校验的下载等于信任传输通道，且出问题毫无症状。
 	SHA256 string `json:"sha256,omitempty"`
 	// OS/Arch 按**构建目标**过滤（空 = 不限；都有则必须同时匹配）。
 	OS   string `json:"os,omitempty"`
@@ -102,7 +85,6 @@ type RawFileDecl struct {
 }
 
 // UnmarshalJSON 同时接受 `"path"` 与 `{"from": "path"}` 两种写法。
-//
 // 为何两种都收：只要一个路径时写字符串最省事（`"config/x.json"`），
 // 需要 exclude/optional 时才用对象。强迫所有人写对象是没必要的仪式。
 func (d *RawFileDecl) UnmarshalJSON(b []byte) error {
@@ -129,25 +111,20 @@ type rawEntry struct {
 	zip string // zip 内条目名（保留路径）
 
 	// mode 非 0 时覆盖写入 .hmap 的权限位。
-	//
 	// 为什么需要它：下载到缓存的单文件权限由**缓存目录**决定（可能是 0600），
 	// 而随包资源里最典型的是 node 可执行文件 —— 权限丢了就是"包里有文件
 	// 但运行期起不来"。归档来源不需要它（展开时已按归档内 mode 落盘）。
 	mode os.FileMode
 
 	// origin 记录这条条目的**来源类别**，只用于撞名时报对文案。
-	//
 	// 为什么需要它：撞名（两条声明落到同一包内路径）有三种组合，而
 	// "下一步怎么做"对三种组合并不相同：
-	//
 	//	url  + url      → 没有本地目录可删，该说"改名/删一条/分平台构建"
 	//	local + url     → 删本地目录、或从 plg.json 去掉那条 url
 	//	local + local   → 删其中一份声明
-	//
 	// 不给来源标识就只能用一勺烩文案，那必然对其中一种场景是错的 ——
 	// 实测 url/url 撞名时报的是"要保留打开后的本地目录请去除 url 声明"，
 	// 而该场景下根本没有本地目录，照做等于原地打转。
-	//
 	// 取值见 origin* 常量；空值视为 originLocal（兼容旧构造点）。
 	origin rawOrigin
 }
@@ -176,7 +153,6 @@ func (o rawOrigin) label() string {
 }
 
 // isLocal 报告某个来源是否算"本地"（含空值）。
-//
 // 空 origin = 本地：origin 是后加的字段，任何没填它的构造点都是旧式的
 // 本地条目。用 `== originLocal` 会因空值不相等而误落进"含 url"的通用支。
 func (o rawOrigin) isLocal() bool {
@@ -184,7 +160,6 @@ func (o rawOrigin) isLocal() bool {
 }
 
 // collectRawFiles 收集要打包的资源。
-//
 // 两部分合起来：
 //
 //	① 工程根的 `rawfile/` 目录（默认全收）
@@ -196,16 +171,6 @@ func collectRawFiles(root string, decls []RawFileDecl) ([]rawEntry, error) {
 	var out []rawEntry
 
 	// ★ 入口先把 root 规范成**绝对路径**（并据此重算 cleanRoot）。
-	//
-	// 为什么必须在这一行上做，而不能在各个比较点上打补丁：
-	// 逃脱检查原来是 `strings.HasPrefix(cleanAbs, cleanRoot+os.PathSeparator)`，
-	// 而真实调用方传的 root 就是 "."（buildTarget 里 `collectRawFiles(".", ...)`）。
-	// 于是 cleanRoot="."、cleanAbs="legacy.txt"，前缀比较是
-	// `HasPrefix("legacy.txt", "./")` —— **恒假** ⇒ 任何 `from` 都判成"逃出
-	// 工程目录"。后果是 `"rawfiles": ["legacy.txt"]`（文档里最朴素的写法）
-	// 在真实 CLI 上 100% 失败，而直接给 collectRawFiles 传 t.TempDir() 的
-	// 单测全部绿 —— 这就是它对单测隐形的原因。
-	//
 	// 绝对 root 还有个附带好处：所有 rawEntry.src 都变成绝对路径，
 	// 与 cwd 解耦 ⇒ 构建中途 chdir 也不会读错文件。zip 条目名仍由
 	// filepath.Rel 派生（见下），不会把绝对路径带进包里。
@@ -229,12 +194,8 @@ func collectRawFiles(root string, decls []RawFileDecl) ([]rawEntry, error) {
 			if err != nil {
 				return err
 			}
-			// ★ 排除脚手架文件：`.gitkeep`/`.gitignore` 是**目录占位与版本控制**
-			// 用的，不是资源。不打进包的原因有两个：
-			//   ① 它们是工程内部约定，对插件运行期毫无意义；
-			//   ② 它们是**噪声** —— 一个空工程会打出"已打包 2 个 rawfile"，
-			//      让人误以为里面有资源。
-			// （实测发现：init 出的新工程第一次 build 就把这两个文件打进去了。）
+			// ★ 排除脚手架文件：`.gitkeep`/`.gitignore` 是**目录占位与版本控制**用的，不是资源。
+			// 不打进包的原因有两个：① 它们是工程内部约定，对插件运行期毫无意义；② 它们是**噪声** —— 一个空工程会打出"已打包 2 个 rawfile"，让人误以为里面有资源。
 			if IsRawFileScaffold(rel) {
 				return nil
 			}
@@ -253,7 +214,6 @@ func collectRawFiles(root string, decls []RawFileDecl) ([]rawEntry, error) {
 	// ② 显式声明
 	for _, d := range decls {
 		// url 来源：全部 I/O 已在 ensureRawFileDownloads 里做完，这里只读账。
-		//
 		// ★ 这里**绝不联网、绝不下载**。原因见 rawfiles_fetch.go 文件头：
 		// collectRawFiles 被 bundle 模式每平台调一次、单目标模式每 target 调一次，
 		// 在其中下载会让同一资源被拉 N 次，且让"打包到一半才联网失败"
@@ -263,8 +223,6 @@ func collectRawFiles(root string, decls []RawFileDecl) ([]rawEntry, error) {
 				continue // 平台不匹配：已在预取阶段报过"跳过"
 			}
 			if len(d.materialized) == 0 {
-				// 没经过预取就调 collectRawFiles（如测试直接调用）—— 必须
-				// 报错而不是静默少资源：少资源的包运行期才炸，且症状指向别处。
 				return nil, fmt.Errorf(
 					"rawfile %q 的 url 来源尚未预取（应先调 ensureRawFileDownloads）—— "+
 						"否则包内会缺这份资源而构建照旧\"成功\"", d.Name)
@@ -278,15 +236,7 @@ func collectRawFiles(root string, decls []RawFileDecl) ([]rawEntry, error) {
 			return nil, fmt.Errorf("rawfiles 有条目缺 from（也没有 url）")
 		}
 		// ★ from 的语义：**相对 plg.json 所在目录（工程根）**。
-		//
-		// 绝对路径**不接受** —— 不是因为技术上做不到，而是它会引入一个
-		// 无法判定合法性的输入：`/etc/passwd` 与 `/home/me/proj/x` 在语法上
-		// 没有区别，只能靠"是否在工程内"事后判断，而那个判断依赖 cwd
-		// （构建时 cwd 不保证是工程根）⇒ 同一个 plg.json 在不同目录下构建
-		// 结果不同，**构建不可复现**。
-		//
-		// 所以：拒绝绝对路径，只接受相对路径。这样 Clean 后前缀比较就是完备的
-		// （实测发现：初版允许绝对路径，`"a/../../../etc/passwd"` 能绕出去）。
+		// 所以：拒绝绝对路径，只接受相对路径。
 		if filepath.IsAbs(from) {
 			return nil, fmt.Errorf(
 				"rawfiles 不接受绝对路径: %q（请写成相对工程根的路径）", from)
@@ -357,16 +307,11 @@ func collectRawFiles(root string, decls []RawFileDecl) ([]rawEntry, error) {
 
 	sort.Slice(out, func(i, j int) bool { return out[i].zip < out[j].zip })
 	// 撞名检测：两条来源落到同一包内路径 —— 不报的话"我改的没生效"极难查
-	//
-	// ★ 列表用**最终列表**而不是 map 去重：map 只能发现重复，无法从 []rawEntry
-	// 里删掉一项；而"内容相同则去重"需要真的删（否则包里会出现两条同名条目，
-	// 内核解包后哪个在上面取决于顺序）。
 	kept := make([]rawEntry, 0, len(out))
 	// ★ seen 存的是指向 out 元素的**指针**，kept 存的是**副本** —— 两者此后
 	// 不再同步。这是刻意取舍：seen 只用于"后面还有没有同名条目"与读
 	// prev.src / prev.origin，kept 只用于交出最终列表；为了这个目的去让
 	// 两者共享存储（或都存指针再二次展平）只会把代码弄复杂。
-	//
 	// ⚠️ 隐含前提：**不要写 `kept[i].xxx = …` 然后回头从 seen 读同一项**，
 	// 那样拿到的是 out 里的旧值。要改就改成统一只维护一份。
 	seen := map[string]*rawEntry{}
@@ -399,24 +344,17 @@ func collectRawFiles(root string, decls []RawFileDecl) ([]rawEntry, error) {
 }
 
 // conflictError 为撞名冲突生成**对当前来源组合成立**的报错。
-//
 // 三种组合的"下一步"确实不同，所以不能共用一句：
 //
 //	url  + url   → 改名/删一条/按平台分构建（没有本地目录可删）
 //	local + local → 删一份声明或改名（**没有 url 声明可去**）
 //	local + url   → 删本地目录 或 去掉那条 url 声明（两条出路都成立）
 //
-// ★ 为什么不给 local/local 用 local/url 那句：`rawfile 目标冲突` 是用户排错
-// 的**唯一入口**，而 local/local（工程内两条声明撞了）是最常见的配置错误。
-// 给它一句"请从 plg.json 去掉对应 url 声明"是**物理上做不到**的指引
-// —— 该场景下根本没有 url 声明。这与静默失败同族：都不让人到达正确结论。
-// （这处旧缺陷早于本分支引入，但它与本分支在改的是同一段代码，留着就是盖章。）
+// ★ 为什么不给 local/local 用 local/url 那句：`rawfile 目标冲突` 是用户排错的**唯一入口**，而 local/local（工程内两条声明撞了）是最常见的配置错误。
+// 给它一句"请从 plg.json 去掉对应 url 声明"是**物理上做不到**的指引—— 该场景下根本没有 url 声明。
+// 这与静默失败同族：都不让人到达正确结论。
 func conflictError(zipName string, a, b *rawEntry) error {
 	// ★ 来源判定统一走 isLocal()：空 origin 视为 local。
-	// 为什么不能直接写 `a.origin == originLocal`：origin 是后来新增的字段，
-	// 任何没显式填它的构造点（旧代码、将来的新增点）都是空值 ——
-	// 那就是本地条目，但 `== originLocal` 会因不相等而掉进通用支，
-	// 于是又拿到带"url 声明"的那句。
 	switch {
 	case a.origin == originURL && b.origin == originURL:
 		return fmt.Errorf(
@@ -483,7 +421,6 @@ func sameFileContent(a, b string) (bool, error) {
 }
 
 // writeRawEntries 把资源写进 zip（**保留路径**）。
-//
 // ★ 与既有 createHmap 的区别：那个用 `filepath.Base(path)` 当条目名
 // （只适合单文件），目录进去会全部拍平撞名。rawfile 必须保留结构，
 // 否则 `rawfile/main/foo.json` 会变成 `foo.json` 落在插件目录根上。
@@ -536,7 +473,6 @@ func rawFilesSummary(entries []rawEntry) string {
 }
 
 // IsRawFileScaffold 判断某个**相对路径**是否是版本控制/目录占位用的脚手架文件。
-//
 // 这类文件随工程存在，但不是随包资源：
 //   - `.gitkeep`  空目录占位
 //   - `.gitignore` rawfile/ 自带的忽略规则

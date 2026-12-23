@@ -112,7 +112,7 @@ def run_assessment(input_file, domain='general', output_dir=None, delimiter=',')
     # ==========================================
     # Module 1: 末位数字检测 (对每个数值列)
     # ==========================================
-    print("🔍 执行末位数字检测...")
+    print("🔍 running last-digit test...")
     last_digit_results = {}
     for col_name, values in numeric_cols.items():
         result = last_digit_test(values, method='all_digits')
@@ -131,7 +131,7 @@ def run_assessment(input_file, domain='general', output_dir=None, delimiter=',')
     # ==========================================
     # Module 2: 本福特定律检测 (对每个数值列)
     # ==========================================
-    print("🔍 执行本福特定律检测...")
+    print("🔍 running Benford law test...")
     benford_results = {}
     for col_name, values in numeric_cols.items():
         # 本福特定律适用于跨多个数量级的数据
@@ -158,7 +158,7 @@ def run_assessment(input_file, domain='general', output_dir=None, delimiter=',')
     # ==========================================
     # Module 3: 小数位一致性检测 (对每个数值列)
     # ==========================================
-    print("🔍 执行小数位一致性检测...")
+    print("🔍 running decimal consistency test...")
     decimal_results = {}
     for col_name, values in numeric_cols.items():
         # 只检测包含小数的列
@@ -180,7 +180,7 @@ def run_assessment(input_file, domain='general', output_dir=None, delimiter=',')
     # ==========================================
     # Module 4: 固定关系检测 (两两比较数值列)
     # ==========================================
-    print("🔍 执行固定关系检测...")
+    print("🔍 running fixed-relation test...")
     fixed_results = {}
     col_names = list(numeric_cols.keys())
     
@@ -232,7 +232,7 @@ def run_assessment(input_file, domain='general', output_dir=None, delimiter=',')
     # ==========================================
     # 综合评分
     # ==========================================
-    print("📊 生成综合评估...")
+    print("📊 generating overall assessment...")
     
     if all_risk_scores:
         # 综合评分：取各模块最高分的加权平均
@@ -292,8 +292,8 @@ def run_assessment(input_file, domain='general', output_dir=None, delimiter=',')
         with open(md_path, 'w', encoding='utf-8') as f:
             f.write(_generate_markdown_report(report))
         
-        print(f"\n📄 JSON报告已保存至: {report_path}")
-        print(f"📄 Markdown报告已保存至: {md_path}")
+        print(f"\n📄 JSON report saved to: {report_path}")
+        print(f"📄 Markdown report saved to: {md_path}")
     
     return report
 
@@ -429,30 +429,30 @@ def main():
     args = parser.parse_args()
     
     if not os.path.isfile(args.input):
-        print(f"错误：文件不存在: {args.input}", file=sys.stderr)
+        print(f"error: file does not exist: {args.input}", file=sys.stderr)
         sys.exit(1)
     
     print(f"{'='*60}")
-    print(f"  Geng 学术数据打假检测工具 v1.0.0")
-    print('  致敬"耿同学讲故事" — 用数据说话，让造假无所遁形')
+    print(f"  Geng academic data fraud detection tool v1.0.0")
+    print('  Inspired by "Geng Tongxue Jiang Gushi" — let the data speak')
     print(f"{'='*60}")
-    print(f"\n📁 输入文件: {args.input}")
-    print(f"🔬 检测领域: {args.domain}")
-    print(f"📂 输出目录: {args.output}\n")
+    print(f"\n📁 input file: {args.input}")
+    print(f"🔬 domain: {args.domain}")
+    print(f"📂 output directory: {args.output}\n")
     
     report = run_assessment(args.input, args.domain, args.output, args.delimiter)
     
     if report.get('status') == 'error':
-        print(f"\n❌ 错误: {report['message']}", file=sys.stderr)
+        print(f"\n❌ error: {report['message']}", file=sys.stderr)
         sys.exit(1)
     
     summary = report['summary']
     print(f"\n{'='*60}")
-    print(f"  综合评估结果")
+    print(f"  overall assessment result")
     print(f"{'='*60}")
     print(f"\n  {summary['overall_risk_level_cn']}")
-    print(f"  综合风险评分: {summary['overall_risk_score']}/100")
-    print(f"  高风险项: {summary['n_high_risk']} | "
+    print(f"  overall risk score: {summary['overall_risk_score']}/100")
+    print(f"  high-risk items: {summary['n_high_risk']} | "
           f"中风险项: {summary['n_medium_risk']} | "
           f"低风险项: {summary['n_low_risk']}")
     print(f"\n  {summary['conclusion']}")

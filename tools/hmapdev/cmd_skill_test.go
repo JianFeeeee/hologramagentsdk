@@ -8,31 +8,19 @@ import (
 )
 
 // hmapdev skill install 的判据。
-//
 // ## 为什么要有这个命令
-//
-// 2026-09-28：HologramAgent 插件开发的知识（hmapdev 工具链、SDK 版本坑、
-// plg.json、plugin.bin 部署、内置 vs 独立二进制）只存在于**agent 的对话历史**里。
-// 本机四个 agent（pi / claude / codex / .agents）都不会开发插件，
-// 因为它们**没有任何渠道**拿到这些知识。
-//
 // 知识属于 SDK（跟工具链同源、随 SDK 版本走），所以：
 //   · 源在 SDK 仓的 `skills/`
 //   · 装到各 agent 的 skills 目录由 `hmapdev skill install` 负责
-//
 // ## 三条设计约束（都来自实际踩过的坑）
-//
 //  1. **skill 要带版本**。SDK 与插件是协议绑定，工具链同理：
 //     旧 SDK 里的 skill 描述的命令面可能已经变了。所以 skill 目录名带
 //     版本（`skills/<name>/`），且安装时**总是覆盖**，不留"用户改过就保留"
 //     的分支 —— skill 是**工具生成物**，不是用户数据。
-//
 //  2. **只装已知的 agent 目录**。agent 的 skills 路径没有统一标准，
 //     我们只能装到已实测存在的四个；不认识的目录宁可报告也不乱建。
-//
 //  3. **幂等**。重复安装必须得到同一结果，否则「重装工具链」会
 //     在用户不知情时产生差异。
-//
 // 运行：go test ./tools/hmapdev/ -run TestSkill -v
 
 // skillTarget 描述一个 agent 的 skills 目录。
@@ -101,8 +89,6 @@ func listSkillNamesForTest(t *testing.T, dir string) []string {
 // 这是各 agent 都能识别的最小契约（实测本机四个 agent 都用这个格式）。
 func TestSkillSourceHasValidLayout(t *testing.T) {
 	// ★ 必须验**真实仓库**里的 skills/，而不是 TempDir。
-	//   原先用 TempDir ⇒ 那个目录是空的，判据永远红，且红得毫无意义
-	//   （"文件不存在"是真的，但真实文件在 SDK 仓里，不在临时目录）。
 	src := repoSkillsDir(t)
 	for _, name := range []string{"hologram-plugin-dev"} {
 		dir := filepath.Join(src, name)
@@ -147,9 +133,6 @@ func TestListSkillNamesIgnoresHidden(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(src, ".git"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	// 普通文件（README.md）不是目录，不该被当成 skill
-	// ★ 原先我把它 MkdirAll 成了**目录** —— 于是实现"正确地"把它当 skill，
-	//   判据却报"把 README.md 当成了 skill"。是 fixture 造错了，不是实现错。
 	if err := os.WriteFile(filepath.Join(src, "README.md"), []byte("x"), 0o644); err != nil {
 		t.Fatal(err)
 	}

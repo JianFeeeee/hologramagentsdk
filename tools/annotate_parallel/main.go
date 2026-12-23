@@ -1,5 +1,4 @@
 // 命令 annotate_parallel 按 SDK 声明风格为工具加并发安全声明。
-//
 // 风格要求（照 SDK 的 NoMemory 走，不自创）：
 //
 //	· 声明项是**结构体字段**（ParallelSafe / Serial），不是注释标记；
@@ -10,7 +9,6 @@
 // 为什么用括号深度定位插入点：之前用正则找"最后一个顶层字段"，
 // 会被嵌套 map 里的同形文本骗到，结果把声明插到 Parameters 中间，
 // 甚至把文件改坏（823 处重排）。深度计数是唯一可靠的。
-//
 // 用法：annotate_parallel <file> <tool:kind:note> ...
 //
 //	kind: parallel | serial
@@ -25,7 +23,7 @@ import (
 
 func main() {
 	if len(os.Args) < 3 {
-		fmt.Fprintln(os.Stderr, "用法: annotate_parallel <file> <tool:kind:note>...")
+		fmt.Fprintln(os.Stderr, "usage: annotate_parallel <file> <tool:kind:note>...")
 		os.Exit(2)
 	}
 	path := os.Args[1]
@@ -38,7 +36,7 @@ func main() {
 	for _, arg := range os.Args[2:] {
 		p := strings.SplitN(arg, ":", 3)
 		if len(p) != 3 {
-			fmt.Fprintf(os.Stderr, "参数格式错: %q\n", arg)
+			fmt.Fprintf(os.Stderr, "invalid argument format: %q\n", arg)
 			os.Exit(2)
 		}
 		jobs = append(jobs, job{p[0], p[1], p[2]})
@@ -48,11 +46,10 @@ func main() {
 		j := jobs[i]
 		at, err := findInsertPoint(lines, j.tool)
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "  跳过 %s: %v\n", j.tool, err)
+			fmt.Fprintf(os.Stderr, "  skipping %s: %v\n", j.tool, err)
 			continue
 		}
 		// 幂等：块内已有并发声明就跳过。
-		//
 		// 不加这条时，重跑会在已标注的工具上**再插一份** —— 而
 		// duplicate field name 是编译期错误，跨文件批量跑时定位成本很高。
 		if blockHasDecl(lines, j.tool) {
@@ -90,14 +87,6 @@ func findInsertPoint(lines []string, tool string) (int, error) {
 	}
 	if start < 0 {
 		// ★ 必须 RegisterTool( 与字面量在**同一行**。
-		//
-		// 我第一版只找含 `+"name"` 的行，命中了函数体里的散落字面量
-		// （vanblog 的 handleAuth 里满是 "restore"/"update" 这类 case 分支），
-		// 起点错到函数体中间，深度追踪再也回不到 2 ⇒ 插入点落在 1300+ 行，
-		// 把文件改坏。
-		//
-		// 症状离原因很远：报错说"expected 1 expression"，指向的是一处
-		// 看起来完全正常的 case 分支。
 		for i, l := range lines {
 			if strings.Contains(l, alt) && strings.Contains(l, "RegisterTool(") {
 				start = i
@@ -116,7 +105,6 @@ func findInsertPoint(lines []string, tool string) (int, error) {
 	esc := false
 	for i := start; i < len(lines); i++ {
 		// peak = 本行内的峰值深度。
-		//
 		// 每行重置：它表示"这一行曾深入到多深"，不是全程最大值 ——
 		// 全程最大值一旦到过 3 就永远是 3，"曾进入 Parameters"判据随之失效。
 		peak := depth
@@ -148,43 +136,26 @@ func findInsertPoint(lines []string, tool string) (int, error) {
 			}
 		}
 		// 插入点 = Parameters 字段的**闭合之后**。
-		//
 		// 精确定位法：Parameters 起始处的深度是 3（RegisterTool( → ToolDef{ →
 		// Parameters{）；它的闭合就是深度**首次从 3 回到 2** 的那一行。
-		//
-		// ⚠️ 我第一版没有这样做，而是"找 required 行的下一行，没有就返回字面量
-		// 闭合行"。对于没有 required 的工具（如 config_list_plugins），
-		// 后者落在 properties{} 内部 —— 生成的代码是
-		//     "properties": map[string]interface{}{},
-		//     ParallelSafe: true,        ← 跑到 map 里去了
-		// 编译报 undefined: ParallelSafe，症状离原因很远。
-		// 插入点 = Parameters 字段闭合的**下一行**。
-		//
+		// "properties": map[string]interface{}{},
 		// 深度：RegisterTool( =1, ToolDef{ =2, Parameters{ =3。
-		//
 		// ★ 两个坑都是"同一行内深度进出平衡"造成的：
-		//
 		//  1. 空 properties：`"properties": map[string]interface{}{},`
 		//     深度 3→2 在**同一行**完成。所以不能用"曾触及 3"作门控，
 		//     必须记住**行号**：进入 3 的那行之后，首个回到 2 的行才是闭合行。
-		//
 		//  2. Name:/Description: 本来就在深度 2，早于 Parameters。
 		//     只判 depth==2 会在 Name 行就返回，插入点跑到 RegisterTool 之前，
 		//     编译报 "expected 1 expression"。
 		// 判定"进入过 Parameters"要按**行内峰值深度**，不能只看行末净深度。
-		//
 		// get_meta 的 Parameters 全在一行：
-		//     Parameters: map[string]interface{}{"type":"object","properties":map[string]interface{}{}},
-		// 这行净深度变化是 0（进去又出来）—— 只看净深就永远察觉不到曾进入
-		// 深度 3 ⇒ 追踪一路跑到 1305 行才"收敛"，插入点落在某个 case 分支
-		// 中间，文件改坏。症状离原因很远：报错指向一处看起来完全正常的
-		// switch case。
+		// Parameters: map[string]interface{}{"type":"object","properties":map[string]interface{}{}},
+		// 这行净深度变化是 0（进去又出来）—— 只看净深就永远察觉不到曾进入深度 3 ⇒ 追踪一路跑到 1305 行才"收敛"，插入点落在某个 case 分支中间，文件改坏。
 		if started && peak >= 3 {
 			enteredAt = i
 		}
 		// 闭合判定：进入过 Parameters（enteredAt）之后，深度回到 2 的那一行
 		// **就是** Parameters 的闭合行；插入点取它的**下一行**。
-		//
 		// ★ 不能要求 i > enteredAt：Parameters 写在单行时（get_meta 就是）
 		//   enteredAt 与闭合行是**同一行**，加上这个条件会跳到再下一行，
 		//   插到 log.Printf 之前 —— 不报错，但声明落在了字面量外面。

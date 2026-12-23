@@ -1,29 +1,19 @@
 package main
 
-// 示例插件的**协议通道纪律**判据（2026-10-16）。
-//
 // ## 为什么必须有这条
-//
 // 示例插件是**子进程插件**（`package main` + `plugin.bin`），它们的
 // **stdout 是 JSON-RPC 协议通道**。用 `fmt.Printf` 打日志 ⇒ 裸文本进入
 // 协议流 ⇒ 内核报「收到非法 JSON 帧」并丢弃该日志。
-//
 // ## 这是**生产环境正在发生**的缺陷（不是理论问题）
-//
 // 实测 `journalctl -u homeagent`：**1038 条**非法帧报错，来源：
-//
 //     huawei_smarthome 720 / weather 113 / rss 103 / calendar 102
-//
 // weather / rss / calendar 正是本仓示例插件 ⇒ 已全部修为 log.Printf。
 //（huawei_smarthome 是第三方插件，源码不在本仓 —— 内核侧的可定位报错
 //  就是为它那类情况准备的。）
-//
 // ## 判据形态：源码扫描（这里是**恰当**的）
-//
 // 每个示例插件是**独立 Go module**（21 个 go.mod），无法在一个测试进程里
 // 全部编译 ⇒ 只能扫源码。断言的是"某个模式是否出现"，属于
 // "符号/模式存在性"那一类（对比：断言接线/顺序时源码扫描会骗人）。
-//
 // ★ 必须**先剥注释**：示例插件里可能**刻意**提到 fmt.Printf 来讲这个坑。
 
 import (
@@ -100,17 +90,12 @@ func TestExamplePluginsDoNotWriteStdout(t *testing.T) {
 }
 
 // ★★★ 判据：**反向钉住** —— 必须有示例插件真的在用 log.Printf。
-//
 // ★ 为什么需要：上面那条可以靠"把所有日志删光"通过，但那样示例就
 //
 //	失去了"示范正确做法"的意义。这条确保至少有几个插件在用 log.Printf。
 func TestExamplePluginsUseStderrLogging(t *testing.T) {
 	exDir := filepath.Join("..", "..", "example")
 
-	// ★ 2026-10-31：原本硬编码 ["weather","rss","calendar"]，但 26 个插件
-	// 迁到 GitHub 组织 HologramAgent 后，example/ 只剩 rtvoice + feiyu_voice，
-	// 硬编码清单全部消失 ⇒ 判据退化成"读了不存在的文件就红"。
-	//
 	// 改成**动态扫描**：对现存每个子进程示例，要么完全不往 stdout 写
 	// （上面那条判据覆盖），要么必须用 log.Printf 写 stderr。这样判据
 	// 意图不变（示范正确做法），但不再依赖具体哪几个插件在本仓。

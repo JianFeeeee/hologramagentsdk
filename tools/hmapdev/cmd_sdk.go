@@ -16,17 +16,12 @@ import (
 
 const sdkDirName = "hmapdev/sdk"
 
-// legacySDKDirName 是改名前的存储目录。工具链在 1.2.0 从 plugindev 改名 hmapdev；
-// 已装过旧版的机器上 SDK 仍在旧路径，直接换名会让它找不到已装 SDK
-// （表现为「没有活动版本」）。新目录不存在而旧目录存在时沿用旧目录。
+// legacySDKDirName 是改名前的存储目录。
 const legacySDKDirName = "plugindev/sdk"
 
 // storeDirName 是 SDK store 的根目录名（~/.hologram）。
 // legacyStoreDirName 是产品改名前的根目录名（~/.homeagent）。
-//
-// 用户机器上可能两种情况都有：新版装到新根目录，而**改名之前**装的 SDK 还在
-// 旧根目录里。所以新目录不存在、旧目录存在时沿用旧的——否则用户升级工具链后
-// 会看到「没有活动版本」，而磁盘上那份 SDK 明明还在。
+// 用户机器上可能两种情况都有：新版装到新根目录，而**改名之前**装的 SDK 还在旧根目录里。
 const (
 	storeDirName       = ".hologram"
 	legacyStoreDirName = ".homeagent"
@@ -34,7 +29,7 @@ const (
 
 // sdkStore returns the root directory for stored SDK versions.
 func sdkStore() string {
-	// 环境变量优先。新名为主，旧名继续认（存量脚本/文档还在用旧名）。
+	// 环境变量优先。
 	if v := os.Getenv("HOLOGRAM_SDK_DIR"); v != "" {
 		return v
 	}
@@ -83,12 +78,6 @@ func cmdSDK(args []string) {
 		return
 	}
 	// ★ 任何位置出现 -h/--help 都直接打帮助，不要走后面的"当作版本号下载"。
-	//
-	// 曾经的缺陷（2026-11-04 实测）：`hmapdev sdk install --help` 会把 `--help`
-	// 当成版本号，去下载 `.../archive/--help/...`，网络超时后回退 git clone，
-	// 最后报 "Remote branch --help not found" —— 用户看到的是网络/仓库错误，
-	// 而真实原因只是"你想看帮助"。这类"参数被误当成值"的缺陷排查成本很高，
-	// 因为错误信息指向了完全无关的地方。
 	for _, a := range args {
 		if a == "-h" || a == "--help" || a == "help" {
 			sdkHelp()
@@ -205,7 +194,6 @@ func cmdSDKList() {
 }
 
 // cmdSDKInstallFromDir 从**本地 SDK 源码目录**安装一个版本。
-//
 // 为什么需要它：`install` 只能从 Release 归档下载，而 SDK 开发时的新能力
 // （例如 `InjectOptions.Priority` 这类 proc 桥要透传的字段）往往还没发版 ——
 // 此时生成出来的插件工程会因为"引用的 SDK 还没有该字段"直接编译失败。

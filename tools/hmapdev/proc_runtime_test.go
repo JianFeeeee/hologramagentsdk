@@ -10,11 +10,9 @@ import (
 )
 
 // 子进程运行时模板的静态检查（Part 3）。
-//
 // 为什么需要这些测试：模板是插件的运行时半身，它与内核 internal/plugin/proc/
 // 的协议名、共享段布局、字段索引必须逐一对齐。任一处漂移都会导致
 // 「插件编译通过但运行时读错字段」——比编译错误难查得多。
-//
 // 模板改为真实 .go 源文件（而非 raw string）的直接收益就是这类检查可行。
 
 func loadProcTemplate(t *testing.T) string {
@@ -72,7 +70,6 @@ func TestProcTemplate_ParsesAsGo(t *testing.T) {
 }
 
 // 模板必须提供 main()，且不得含 cgo 痕迹。
-//
 // 零 cgo 是迁移的核心收益之一（§3.7 锁仲裁回内核后整个架构无 cgo）；
 // 一旦有人往模板里加 import "C"，交叉编译立刻退回需要目标平台 C 工具链。
 func TestProcTemplate_HasMainAndNoCgo(t *testing.T) {
@@ -97,7 +94,6 @@ func TestProcTemplate_HasMainAndNoCgo(t *testing.T) {
 }
 
 // 模板引用的 method 名必须与内核 internal/plugin/proc/protocol.go 一致。
-//
 // 这里硬编码一份清单做对照：内核侧改了 method 名而模板没跟上时，
 // 表现是插件调用返回「未知 method」，测试能提前拦住。
 func TestProcTemplate_CoversAllCoreMethods(t *testing.T) {
@@ -149,21 +145,13 @@ func TestProcTemplate_CoversAllCoreMethods(t *testing.T) {
 	}
 
 	// 内核保留、但**当前模板不再发送**的 method id。
-	//
 	// 它们不是「公开接口新增却忘记接线」，而是刻意的向后兼容面：
 	// 内核必须继续接受用旧模板编出的插件二进制发来的 id，而当前模板没有理由再发。
-	//
 	// 可复查的判据：ba49dfd 之前的模板里 InjectTextNoMemory 发的就是
 	// "io.injectTextNoMem"；注入标志位落地后它改走 "io.injectText" + NoMemory。
-	//
-	// 为何要单独列而不是直接从 required 删掉：这条守卫的价值在于「新接口必须接线」，
-	// 而把「内核有、模板就必须发」当不变量，会让它常驻误报——常驻误报的守卫迟早
-	// 被人习惯性忽略，那时真漏接线也就没人看见了。
 	deprecated := map[string]string{
 		"io.injectTextNoMem": "旧模板经此表达「不进记忆」；现由 io.injectText + NoMemory 表达",
 	}
-	// 反向保护：allowlist 条目一旦又出现在模板里，说明它已过期，必须删掉，
-	// 否则这里会悄悄变成「永久豁免」的垃圾抽屉。
 	for m, why := range deprecated {
 		if strings.Contains(src, `"`+m+`"`) {
 			t.Errorf("deprecated 里的 %q 又出现在模板里（%s）——条目已过期，请从 deprecated 移除", m, why)
@@ -186,7 +174,6 @@ func TestProcTemplate_HandlesAllKernelCalls(t *testing.T) {
 }
 
 // 工具调用的 payload 必须走内核标定的**调用帧**（funccall 模型）。
-//
 // 共享内存是内核内部实现（插件作者只看到普通 map），但模板必须在传输层
 // 正确读写 frame / args_len / result_ref。漏接线的后果很隐蔽：参数被静默
 // 丢弃、结果只走内联，性能退化而不报错。
@@ -200,10 +187,7 @@ func TestProcTemplate_ToolInvokeUsesSharedRef(t *testing.T) {
 }
 
 // 模板必须通过 arena.alloc / arena.free 向内核申请与归还共享内存。
-//
 // 共享内存是内核独占管理的**内部实现**：插件不能自己维护分配游标。
-// 历史上两版跨进程分配器（bump 游标 / 模板内位图 CAS）都因为把可变
-// 分配状态放在共享内存里而出竞态，所以这里做回归保护。
 func TestProcTemplate_UsesKernelArenaRPC(t *testing.T) {
 	src := loadProcTemplate(t)
 
@@ -214,7 +198,6 @@ func TestProcTemplate_UsesKernelArenaRPC(t *testing.T) {
 	}
 
 	// 禁止插件侧再出现本地分配器符号。
-	//
 	// 只查代码不查注释：注释里会解释“为什么不再这么做”。
 	code := stripComments(t, src)
 	for _, forbidden := range []string{"arenaUsed", "arenaWrite"} {
@@ -225,7 +208,6 @@ func TestProcTemplate_UsesKernelArenaRPC(t *testing.T) {
 }
 
 // 共享段布局常量必须与内核 internal/plugin/proc/shm.go 一致。
-//
 // 字段索引错位是最危险的漂移：插件会读到相邻字段的数据，
 // 而两边都不报错（同为 []byte）。
 func TestProcTemplate_ShmLayoutMatchesKernel(t *testing.T) {
@@ -241,8 +223,6 @@ func TestProcTemplate_ShmLayoutMatchesKernel(t *testing.T) {
 		"shmOffCtxBase":    "20",
 		"shmOffSeq":        "24",
 		// 与内核 stageFieldCount / sliceSize 对齐。
-		// 注意：这里不校验人工版本号 —— 它已被删除，布局一致性
-		// 改由描述符个数这种派生事实校验（见下方全局规约断言）。
 		"shmStageFieldCount": "19",
 		"shmSliceSize":       "8",
 	}
@@ -299,7 +279,6 @@ func TestProcTemplate_ShmLayoutMatchesKernel(t *testing.T) {
 }
 
 // stage 处理必须「拿锁 → 读 → handler → 只写脏字段 → 放锁」。
-//
 // 只写脏字段是消除 lost update 的核心：只读插件零写入，
 // 不可能覆盖其他插件的改写（对照 C ABI 副本模型实测 35.8~36.8% 丢失）。
 func TestProcTemplate_StageFlowUsesLockAndDirtyWrite(t *testing.T) {
@@ -336,10 +315,6 @@ func TestProcTemplate_StageFlowUsesLockAndDirtyWrite(t *testing.T) {
 }
 
 // 快照必须存序列化字符串而非 Go 值。
-//
-// ❗ 这是修 C ABI 侧 11.3 时踩过的坑：StageContext 的切片字段与读出的值
-// 共享底层内容，handler 原地改元素（sc.ToolResults[0].Result = x）时，
-// 直接持有 Go 值的快照会跟着变，脏字段计算失效、修复静默失效。
 func TestProcTemplate_SnapshotStoresSerializedStrings(t *testing.T) {
 	src := loadProcTemplate(t)
 
@@ -369,7 +344,6 @@ func TestProcTemplate_LogsToStderr(t *testing.T) {
 }
 
 // 请求必须在独立 goroutine 里处理。
-//
 // handler 内会反向调用内核并等应答；若在读循环里同步处理，
 // 就没人读应答帧 → 死锁。
 func TestProcTemplate_DispatchesRequestsConcurrently(t *testing.T) {
@@ -380,7 +354,6 @@ func TestProcTemplate_DispatchesRequestsConcurrently(t *testing.T) {
 }
 
 // 主版本与共享内存区域结构不匹配必须拒绝，不得半兼容运行。
-//
 // 注意：这里不再检查任何「协议版本」/「共享段版本」自定号 ——
 // 它们已废除。兼容性只认双方版本号的**主版本段**（跨主版本即破坏性变更），
 // 布局一致性由描述符个数把关。
@@ -400,7 +373,6 @@ func TestProcTemplate_RejectsIncompatiblePeer(t *testing.T) {
 }
 
 // 全平台统一产出 plugin.bin。
-//
 // 这是三套独立 ABI 实现（.so/.dylib/.dll）收敛为单一 RPC 实现的直接后果：
 // 进程边界本身就是 ABI 边界，不存在平台特有的动态库扩展名。
 // §9.2 记录的「Windows DLL 路径只下发 3 字段、无写回」随之消失——
@@ -488,7 +460,6 @@ func TestToolchain_NoCABIResiduals(t *testing.T) {
 }
 
 // Go 插件的构建不再读 plg.json 的 entry 值。
-//
 // 这是「外部插件零改动」的关键：17 个存量插件的 plg.json 都写着 "plugin.so"，
 // 若把 entry 当通道开关，迁移就得改 17 个文件。
 func TestToolchain_IgnoresEntryForGoPlugins(t *testing.T) {
@@ -507,15 +478,12 @@ func TestToolchain_IgnoresEntryForGoPlugins(t *testing.T) {
 }
 
 // 取消必须由运行时接住：模板要处理 call.cancel，并在取消后**不回应答**。
-//
 // 为什么要守住"不回应答"这一条：
 //
 //	内核取消时已把该调用的状态推进到 canceled（见内核 proc/callstate.go）。
 //	插件若照旧回一个正常应答，内核只能丢弃它——结果白算、还留一条
 //	"丢弃迟到应答"日志。取消本来就意味着"这次结果不要了"，
 //	插件静默退出才是正确收尾。
-//
-// 变异：把 `if untrackInflight(req.ID, cancel) { return }` 删掉 ⇒ 变红。
 func TestProcTemplate_HandlesCallCancel(t *testing.T) {
 	src := loadProcTemplate(t)
 

@@ -1,33 +1,20 @@
 package main
 
 // rawfile 外部依赖（url 来源）的判据。
-//
 // ## 为什么这一批判据值得写这么细
-//
 // 这个特性把"构建期从互联网取一段字节，然后原封不动打进发布包"引入了
 // 工具链。它同时踩三条红线：
-//
-//	① 供应链：不校验的下载 = 把发布包内容交给传输通道决定（sha256 强制）；
-//	② 可复现：断网、缓存命中、缓存被改，三种状态下同一个 plg.json 必须
-//	   产出同一个包（或明确失败），不能"有时有资源有时没有"；
-//	③ 路径穿越：归档条目名来自下载物，`../../plugin.bin` 能往插件目录外写。
-//
 // 所以每条判据都配了**变异**：把实现改坏一处，判据必须变红。判据的注释里
 // 写明"变异点"，便于以后有人重构时知道这条判据在守什么。
-//
 // ## ★ 缺 sha256 的两道守卫与各自变异（复核前必读）
-//
 // 缺 sha256 由**两道守卫**把守（语义文案 + 格式校验，见 rawfiles_fetch.go
 // 里那两段 if 上方的注释）。它们不能合并，否则要么对没写字段的人说"格式错"，
 // 要么让 `sha256: "abc"` 静默通过。实测三种变异：
-//
 //	A. 只短路空串守卫   → TestURLRawFileRequiresSha256 **红**（文案断言命中）
 //	B. 只短路格式守卫   → TestRawFileDeclStaticValidation **红**（长度/hex 用例）
 //	A+B 同时短路       → 两条都红
-//
 // 所以两个守卫都有判据。但**只看 TestURLRawFileRequiresSha256 施加单点变异 B
 // 会看到绿** —— 那不是判据漏了，而是该判据造的是空串，走不到格式分支。
-//
 // 全部判据用 httptest 起本地服务器 + t.Setenv 把缓存指到 t.TempDir()：
 // 不依赖外网、不在开发者机器上留缓存、可并发跑。
 
@@ -50,9 +37,7 @@ import (
 	"testing"
 )
 
-// ---------------------------------------------------------------------------
 // 测试脚手架
-// ---------------------------------------------------------------------------
 
 func shaOf(b []byte) string {
 	sum := sha256.Sum256(b)
@@ -60,7 +45,6 @@ func shaOf(b []byte) string {
 }
 
 // newTestCache 把缓存根指到临时目录，返回缓存根。
-//
 // ★ 必须隔离：不隔离的话判据会读到开发者本机 ~/.homeagent 里真实下载过的
 // 资源，于是"断网未命中"这类判据会因为恰好命中而变绿 —— 那是最典型的
 // "本地绿、CI 红"。
@@ -189,9 +173,7 @@ func hmapEntryNames(zr *zip.ReadCloser) []string {
 	return out
 }
 
-// ---------------------------------------------------------------------------
 // 判据 1：单文件 url → rawfile/<name>，路径语义不变（口径 6）
-// ---------------------------------------------------------------------------
 
 func TestURLRawFilePacksUnderName(t *testing.T) {
 	newTestCache(t)
@@ -241,9 +223,7 @@ func TestURLRawFilePacksUnderName(t *testing.T) {
 	// 变异点：把 zip 名写成 filepath.Base(d.Name) 则上面 want 找不到 → 红。
 }
 
-// ---------------------------------------------------------------------------
 // 判据 2：缺 sha256 必须报错，且**不发请求**
-// ---------------------------------------------------------------------------
 
 func TestURLRawFileRequiresSha256(t *testing.T) {
 	cacheDir := newTestCache(t)
@@ -258,12 +238,10 @@ func TestURLRawFileRequiresSha256(t *testing.T) {
 		t.Errorf("报错信息应点名 sha256，实际: %v", err)
 	}
 	// ★ 必须钉住**语义文案**，不能只要求"含 sha256"。
-	//
 	// 为什么：缺 sha256 有**两道守卫**（空串判定给语义文案；normalizeSHA256
 	// 给格式校验），两道都含 "sha256"。只断言 `Contains(err, "sha256")` 的
 	// 时候，短路掉空串守卫，归一点器的"必须是 64 位 hex（实际 0 位）"也能
 	// 满足它 —— 复核时就会误以为判据没咬住（实测发生）。
-	//
 	// 这条断言守的是：对着一个**根本没写字段**的人，绝对不能回一句
 	// "你的格式不对"。那句话会把人引到去数 hex 位数，而不是去补字段。
 	if !strings.Contains(err.Error(), "必须") || !strings.Contains(err.Error(), "声明") {
@@ -294,28 +272,22 @@ func TestURLRawFileRequiresSha256(t *testing.T) {
 	}
 
 	// ## 变异说明（给下一个复核的人）
-	//
 	// 缺 sha256 由**两道守卫**把守（语义文案 + 格式校验，见 rawfiles_fetch.go
 	// 里那两段 if 上方的注释）。实测三种变异的真实结果：
-	//
 	//	A. 只短路 `if TrimSpace(d.SHA256) == ""`   → **红**（文案断言命中：
 	//	   "必须是 64 位 hex（实际 0 位）"—— 对没写字段的人说格式错）
 	//	B. 只短路 `normalizeSHA256` 的报错            → **绿**（空串守卫已挡住，
 	//	   本条不感知；但 `TestRawFileDeclStaticValidation` 会红，见下面的分注）
 	//	A+B. 两道同时短路                           → **红**（err == nil，t.Fatal）
-	//
 	// 即：单点变异 A 已被咬住，单点变异 B 由另一条判据咬住。两条一起看，
 	// 每个守卫都有判据，不存在无人把守的分支。
-	//
 	// ★ B 为何不在本条里红：本条造的是**空串**，空串先被语义守卫挡下，
 	// 根本走不到格式校验。要观察 B，需要造一个"写了但格式错"的 sha256
 	// （那正是 TestRawFileDeclStaticValidation 的 "sha256 不是 64 位" /
 	// "sha256 非 hex" 两个子用例）。
 }
 
-// ---------------------------------------------------------------------------
 // 判据 3：sha256 不符必须报错，且不落缓存
-// ---------------------------------------------------------------------------
 
 func TestURLRawFileShaMismatchFails(t *testing.T) {
 	cacheDir := newTestCache(t)
@@ -346,9 +318,7 @@ func TestURLRawFileShaMismatchFails(t *testing.T) {
 	// 变异点：去掉 ensureCachedFile 里的 got != wantSHA 判断 → 红。
 }
 
-// ---------------------------------------------------------------------------
 // 判据 4：缓存命中 → 零网络；断网仍可构建（口径 4、5）
-// ---------------------------------------------------------------------------
 
 func TestURLRawFileCacheHitIsZeroNetwork(t *testing.T) {
 	newTestCache(t)
@@ -394,9 +364,7 @@ func TestURLRawFileCacheHitIsZeroNetwork(t *testing.T) {
 	// 这条的变异：把命中分支改成"文件名存在就重新下载" → 上面 hits 断言红。
 }
 
-// ---------------------------------------------------------------------------
 // 判据 5：缓存被改 → 联网时修好；断网时明确失败（不许把坏文件打进包）
-// ---------------------------------------------------------------------------
 
 func TestURLRawFileCacheCorruption(t *testing.T) {
 	cacheDir := newTestCache(t)
@@ -444,7 +412,6 @@ func TestURLRawFileCacheCorruption(t *testing.T) {
 	if !strings.Contains(err.Error(), "缓存") {
 		t.Errorf("报错应点名缓存损坏（否则用户会去查网络）: %v", err)
 	}
-	// 坏缓存已被删除，且不会进包
 	if _, statErr := os.Stat(cachePath); statErr == nil {
 		t.Error("★ 损坏的缓存文件没有被删除，下次仍会被误用")
 	}
@@ -454,9 +421,7 @@ func TestURLRawFileCacheCorruption(t *testing.T) {
 	// 变异点：命中判断去掉实算 sha 比较 → (a) hits 仍为 1 → 红。
 }
 
-// ---------------------------------------------------------------------------
 // 判据 6：平台不匹配 → 跳过且**不下载**（口径 3）
-// ---------------------------------------------------------------------------
 
 func TestURLRawFilePlatformMismatchSkipsDownload(t *testing.T) {
 	newTestCache(t)
@@ -498,12 +463,9 @@ func TestURLRawFilePlatformMismatchSkipsDownload(t *testing.T) {
 	if srv.Hits() != 1 {
 		t.Errorf("匹配的平台必须下载（hits=%d）", srv.Hits())
 	}
-	// 变异点：删掉 ensureRawFileDownloads 里的 declMatchesTargets 分支 → hits=1 → 红。
 }
 
-// ---------------------------------------------------------------------------
 // 判据 7：断网且未命中 → 明确失败（不许静默产出空资源包）
-// ---------------------------------------------------------------------------
 
 func TestURLRawFileOfflineWithoutCacheIsFatal(t *testing.T) {
 	newTestCache(t)
@@ -527,9 +489,7 @@ func TestURLRawFileOfflineWithoutCacheIsFatal(t *testing.T) {
 	// 变异点：把下载失败当作 optional 跳过 → 红（判据会拿到 err==nil）。
 }
 
-// ---------------------------------------------------------------------------
 // 判据 8：归档在**构建期**展开，包内路径 rawfile/<name>/<rel>，权限沿用归档
-// ---------------------------------------------------------------------------
 
 func TestArchiveExpandsIntoHmap(t *testing.T) {
 	newTestCache(t)
@@ -600,9 +560,7 @@ func TestArchiveExpandsIntoHmap(t *testing.T) {
 	// 变异点：把 materializeArchive 换成"单个文件落地" → 上面 wantSet 全红。
 }
 
-// ---------------------------------------------------------------------------
 // 判据 9：strip_prefix 剥完出现 .. 或绝对路径 → 报错（本次追加）
-// ---------------------------------------------------------------------------
 
 func TestArchiveStripPrefixTraversalRejected(t *testing.T) {
 	newTestCache(t)
@@ -652,14 +610,10 @@ func TestArchiveStripPrefixTraversalRejected(t *testing.T) {
 	//         → 第一个子判据会拿到 err==nil → 红。
 }
 
-// ---------------------------------------------------------------------------
 // 判据 10：归档内重复条目 → 报错（不许静默取一边）（本次追加）
-// ---------------------------------------------------------------------------
 
 func TestArchiveDuplicateEntriesRejected(t *testing.T) {
 	newTestCache(t)
-	// 同路径、不同内容：静默后写覆盖会让"哪个版本进包"取决于条目顺序，
-	// 而条目顺序由上游客打包器决定 —— 那是不可复现的。
 	arch := zipOf(t, []struct {
 		Name string
 		Body []byte
@@ -706,9 +660,7 @@ func TestArchiveDuplicateEntriesRejected(t *testing.T) {
 	// 变异点：把 archSink.emit 里的 seen 检查改成"直接覆盖写" → err==nil → 红。
 }
 
-// ---------------------------------------------------------------------------
 // 判据 11：name 路径穿越/非法形状 → 报错
-// ---------------------------------------------------------------------------
 
 func TestURLRawFileNameRejected(t *testing.T) {
 	newTestCache(t)
@@ -732,17 +684,12 @@ func TestURLRawFileNameRejected(t *testing.T) {
 	}
 }
 
-// ---------------------------------------------------------------------------
 // 判据 12：字段混用/optional/format 的静态校验
-// ---------------------------------------------------------------------------
 
 func TestRawFileDeclStaticValidation(t *testing.T) {
 	// ★ 本判据是「格式守卫」的唯一把守人：`sha256: "abc"` / 64 位非 hex
 	// 只有到这里才会被拒（空串先被 rawfiles_fetch.go 的语义守卫挡下，
 	// 那一条在 TestURLRawFileRequiresSha256 里验）。
-	//
-	// 变异：删掉 validateRawFileDecls 里的 normalizeSHA256 调用
-	//   → 下面「sha256 不是 64 位」与「sha256 非 hex」两个子用例红。
 	sha := strings.Repeat("d", 64)
 	cases := []struct {
 		name string
@@ -784,9 +731,7 @@ func TestRawFileDeclStaticValidation(t *testing.T) {
 	}
 }
 
-// ---------------------------------------------------------------------------
 // 判据 13：url 来源与本地同名条目
-// ---------------------------------------------------------------------------
 
 func TestURLRawFileCollidesWithLocalEntry(t *testing.T) {
 	newTestCache(t)
@@ -827,15 +772,12 @@ func TestURLRawFileCollidesWithLocalEntry(t *testing.T) {
 	}
 	// 变异点：去掉 sameFileContent 的去重分支（一律报错）→ (b) 红；
 	//         去掉冲突报错（一律后者覆盖）→ (a) 红。
-	//
 	// ★ 本条只覆盖 **local+url** 这一种组合的机制判定；专门文案见
 	// TestURLURLConflictErrorIsActionable（它同时反验 local+url 没被改坏）。
 }
 
-// ---------------------------------------------------------------------------
 // 判据 14：源码级 —— 三处 collectRawFiles 失败必须置 buildFailed；
 //           Lua 分支必须走 exitIfBuildFailed（我勘察出来的退出码洞）
-// ---------------------------------------------------------------------------
 
 func TestRawfileFailuresMarkBuildFailed(t *testing.T) {
 	src, err := os.ReadFile("cmd_build.go")
@@ -870,8 +812,6 @@ func TestRawfileFailuresMarkBuildFailed(t *testing.T) {
 		t.Fatal("未找到 Lua 打包调用点")
 	}
 	luaTail := s[luaIdx:]
-	// 只在**语句行**里找：注释里出现 "return" 这个词是正常的
-	// （实测被这一点误伤过一次 —— 判据自己读源码时也得区分注释与代码）。
 	luaLines := strings.Split(luaTail, "\n")
 	sawExit := false
 	sawReturn := false
@@ -906,21 +846,15 @@ func TestRawfileFailuresMarkBuildFailed(t *testing.T) {
 	if fnEnd < 0 || !strings.Contains(fnTail[:fnEnd], "os.Exit(1)") {
 		t.Error("★ exitIfBuildFailed 里没有 os.Exit(1)")
 	}
-	// 变异点：删掉任一处的 `buildFailed = true` → (1) 红；
-	//         删掉 Lua 分支的 exitIfBuildFailed() → (2) 红。
 }
 
-// ---------------------------------------------------------------------------
 // 判据 15：端到端 —— 真编译 hmapdev，真跑 build，退出码必须非零
-// ---------------------------------------------------------------------------
 
 // TestBuildExitsNonZeroOnRawfileFailure 是这个特性唯一的**端到端**判据。
-//
 // 为什么源码级判据不够：`buildFailed = true` 只是置位，真正让 shell 拿到
 // 非零退出码的是 `os.Exit(1)`。而 cmdBuild 里有多条 return 路径（Lua 分支
 // 甚至跳过末尾的收尾统计），"置位了但没走到 Exit"是完全可能的 ——
 // 我勘察时就在现有代码里发现了 3 处这样的洞。只有真跑二进制才能咬住它。
-//
 // 用 `--no-bundle --target linux/amd64`：不依赖交叉编译工具链的完整性，
 // 且 rawfile 校验在**编译之前**，所以判据不会变慢。
 func TestBuildExitsNonZeroOnRawfileFailure(t *testing.T) {
@@ -966,23 +900,14 @@ func TestBuildExitsNonZeroOnRawfileFailure(t *testing.T) {
 	if m, _ := filepath.Glob(filepath.Join(proj, "*", "*.hmap")); len(m) > 0 {
 		t.Errorf("★ 校验失败却产出了 .hmap: %v", m)
 	}
-	// 变异点：删掉 cmdBuild 里 validateRawFileDecls 失败分支的 exitIfBuildFailed()
-	//         → 上面 err == nil → 红（退出码 0）。
 }
 
-// ---------------------------------------------------------------------------
 // 判据 16：真 CLI 级端到端 —— 本地 from 声明在真实 build 路径上必须可用
-// ---------------------------------------------------------------------------
 
 // buildProbePlugin 造一个**能真正编译通过**的最小插件工程，返回工程目录。
-//
 // 为什么不能像上面那条判据一样只写 `package main`：那条只走到 rawfile
 // 校验就退出了（校验在编译之前），而本判据要走到**打包**，所以插件必须
 // 真的能编过。用 example/rtvoice 的 plugin.go 作源（只读复制，不改仓库）。
-//
-// 为什么是 rtvoice：2026-10-31 把 26 个插件迁到 GitHub 组织 HologramAgent
-// 后，example/ 下只剩 `rtvoice` 与 `feiyu_voice`（这两个未迁移）。
-// 原用 example/memo，迁移后目录被删 ⇒ 判据前提消失。
 func buildProbePlugin(t *testing.T, plgJSON string) string {
 	t.Helper()
 	repoRoot, err := filepath.Abs(filepath.Join("..", ".."))
@@ -1037,9 +962,7 @@ func hmapNames(t *testing.T, p string) map[string][]byte {
 }
 
 // TestCLILocalRawfileFromIsPackaged 是真 **CLI 级** 端到端判据。
-//
 // ## 它守的是什么（这是一个真实存在过的 100% 失效 bug）
-//
 // `rawfiles: ["legacy.txt"]` —— 文档里最朴素、`hmapdev init` 模板引导人写的
 // 形式 —— 在真实 build 路径上**必然失败**：
 //
@@ -1048,7 +971,6 @@ func hmapNames(t *testing.T, p string) map[string][]byte {
 // 根因：逃脱检查用 `HasPrefix(cleanAbs, cleanRoot+"/")`，而真实调用方传的
 // root 就是 "."。于是 cleanRoot="."、cleanAbs="legacy.txt"，
 // `HasPrefix("legacy.txt", "./")` 恒假 ⇒ 任何 from 都被判成逃逸。
-//
 // ★ 为什么既有单测全绿：它们给 collectRawFiles 传的是 t.TempDir()（绝对路径），
 // 永远踩不到 root="." 这条真实路径。**只有真跑二进制**才能暴露 —— 这正是
 // 本判据存在的理由，也是"直接调函数"一类判据的系统性盲区。
@@ -1094,7 +1016,6 @@ func TestCLILocalRawfileFromIsPackaged(t *testing.T) {
 		t.Fatalf("★ 本地 from 声明的构建失败（退出码非 0）—— 文档里的写法在真实 CLI 上不可用。\n"+
 			"构建输出:\n%s", out)
 	}
-	// 报错里不能出现"逃出工程目录"（修根因前的症状）
 	if strings.Contains(string(out), "逃出工程目录") {
 		t.Fatalf("★ 本地声明的合法路径被误判为逃逸。构建输出:\n%s", out)
 	}
@@ -1172,19 +1093,8 @@ func keysOfBytes(m map[string][]byte) []string {
 	return out
 }
 
-// ---------------------------------------------------------------------------
-// 判据 17：local 与 url 撞名的**端到端**版（原来只直接调函数）
-// ---------------------------------------------------------------------------
-
 // TestCLILocalAndURLNameCollision 把「本地条目与 url 条目落到同一包内路径」
 // 这件事放到真 CLI 上验一次。
-//
-// 为什么需要端到端版：直接调 collectRawFiles 的判据把 preflight
-// （ensureRawFileDownloads）绕过去了 —— 它手动填 decls[i].materialized。
-// 也就是说"真实 build 里 materialized 到底有没有被填上、撞名在真实路径上
-// 会不会被检出"这整条链，此前没有任何判据覆盖。而这条链上有一个隐性的
-// 顺序依赖：必须先预取、后收集（collectRawFiles 对未预取的 url 条目会报错）。
-//
 // 两种结局都必须在真 CLI 上成立：
 //
 //	· 内容不同 → 非零退出 + 报错点名冲突（不静默取一边）
@@ -1263,37 +1173,20 @@ func TestCLILocalAndURLNameCollision(t *testing.T) {
 		t.Errorf("★ 去重后 rawfile/dup.txt 应只有 1 条，实际 %d 条（内核解包后取哪份取决于顺序）", n)
 	}
 
-	// 变异点：把 collectRawFiles 里"内容相同则去重"改成一律报错 → (b) 红；
-	//         把冲突报错改成静默覆盖 → (a) 红。
-	//         把 cmdBuild 里的 ensureRawFileDownloads 删掉 → (a)(b) 都红
-	//         （collectRawFiles 会报"url 来源尚未预取"）。
+	// 变异点：把 collectRawFiles 里"内容相同则去重"改成一律报错 → (b) 红；把冲突报错改成静默覆盖 → (a) 红。
 }
 
-// ---------------------------------------------------------------------------
 // 判据 18：url+url 撞名的报错文案必须对当前来源组合成立
-// ---------------------------------------------------------------------------
 
 // TestURLURLConflictErrorIsActionable 守的是**文案指向**，不是机制判定。
-//
-// ## 缺陷背景（实测）
-//
-// 撞名冲突原先只有一句文案，url+url 和 local+url 共用：
-//
-//	rawfile 目标冲突: "rawfile/node/bin/node" 同时来自 /cache/264f21e0… 与 /cache/6eeb8c2e…
-//	且内容不同 —— 删掉其中一份（要保留打开后的本地目录请从 plg.json 去掉对应 url 声明）
-//
 // 而在 url+url 场景下**根本没有本地目录**：两个来源都是缓存里的 sha 文件。
 // 照它做等于原地打转。sha 相同时的去重日志说「本地与 url 来源内容一致」，
 // 同样把两个 url 源说成了一个本地源。
-//
 // ## 为什么这不只是措辞问题
-//
 // 错误信息是用户排查的**唯一入口**。指向错误的对象（"本地目录"）会让人
 // 去翻一个不存在的东西，而真正的解（改名 / 删一条 / 分平台构建）根本没被
 // 提到。这与本线一直在防的"静默失败"是同一族：都不让人到达正确结论。
-//
 // ## 断言设计
-//
 // 除了"必须含正确关键词"，还断言**不得出现**「本地目录」—— 后者才是这条
 // 判据的主力：变异（把 url/url 分支改回共用文案）会立刻踩中它。
 func TestURLURLConflictErrorIsActionable(t *testing.T) {
@@ -1397,7 +1290,6 @@ func TestURLURLConflictErrorIsActionable(t *testing.T) {
 		}
 	})
 
-	// (c) local + url 撞名：现有语义不能改坏（回归保护）
 	t.Run("local 与 url", func(t *testing.T) {
 		newTestCache(t)
 		root := mkProject(t)
@@ -1424,12 +1316,8 @@ func TestURLURLConflictErrorIsActionable(t *testing.T) {
 	})
 
 	// (d) ★ local + local 撞名：不得给出做不到的"去掉 url 声明"
-	//
 	// 这是**最常见的配置错误**（工程内两条声明撞了），而它早于本分支就拿到
 	// 了一条物理上做不到的指引。与 url/url 那支同一族：都把人指向不存在的对象。
-	//
-	// 主力断言是 **不得含「url」** —— 变异（删掉 local/local 那支、回落到通用
-	// 文案）会立刻踩中它。
 	t.Run("local 与 local", func(t *testing.T) {
 		root := mkProject(t)
 		// 默认目录里已有一个 dup.txt（mkProject 制造了 rawfile/main/...，这里自己建根级同名）
@@ -1467,17 +1355,4 @@ func TestURLURLConflictErrorIsActionable(t *testing.T) {
 		}
 	})
 
-	// 变异点（每条都需先确认 go build 退出码 0，再看红在哪句断言）：
-	//   A. conflictError 里删掉 url/url 那支（sameOriginURL 恒 false）
-	//      → 子用例 "sha 不同" 红（缺改名/删掉其中一条/--target + 出现"本地目录"）
-	//   B. 去重日志改回硬编码"本地与 url"
-	//      → 子用例 "sha 相同" 红
-	//   C. conflictError 里删掉 local/local 那支（回落到通用文案）
-	//      → 子用例 "local 与 local" 红在"不得含 url"断言上
-	//   D. local/local 那支文案里塞回"url 声明"字样
-	//      → 同一断言红
-
-	// 变异点：把 conflictError 里的 sameOriginURL 分支删掉（全部走共用文案）
-	//         → (a) 红（"本地目录" 出现 + 缺 "改名"/"--target"）；
-	//         把去重日志改回硬编码"本地与 url" → (b) 红。
 }

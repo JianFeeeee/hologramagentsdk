@@ -3,10 +3,8 @@
 package stdlibextra
 
 // Unix 专属的 syscall 符号（Windows 上不存在这些标识符）。
-//
 // 单独成文件的理由见 syscall.go 文件头：不拆开的话
 // `GOOS=windows go build` 会报 `undefined: syscall.Kill`。
-//
 // 这些符号是**进程组控制**的基础：插件 Stop 时要一次带走所有子进程
 // （Qt/QQ 会 fork 一大堆），靠的就是 Kill(-pid, SIGTERM/SIGKILL)。
 

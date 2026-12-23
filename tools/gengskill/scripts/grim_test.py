@@ -235,7 +235,7 @@ def main():
     if args.output:
         with open(args.output, 'w', encoding='utf-8') as f:
             f.write(output_json)
-        print(f"结果已保存至: {args.output}")
+        print(f"result saved to: {args.output}")
     else:
         print(output_json)
 

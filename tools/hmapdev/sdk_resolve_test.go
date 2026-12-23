@@ -24,7 +24,6 @@ func withSDKStore(t *testing.T, versions ...string) {
 }
 
 // 项目声明中版本 → 挑该接口线里最新的补丁；声明完整版本 → 精确命中。
-//
 // 为什么允许中版本是关键判据：patch 位只含工具链/打包修复（接口不变），
 // 让项目声明 "1.2" 而不是死钉 "1.2.0"，才能既跟得上工具链修复又不跨接口线。
 func TestResolveSDKForProject(t *testing.T) {
