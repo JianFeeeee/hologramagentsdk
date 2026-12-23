@@ -60,7 +60,7 @@ IsPluginDisabled(name string) bool
 
 IsPluginDisabled 查询插件是否被**持久**禁用。
 
-<small>`plugin.go:537`</small>
+<small>`plugin.go:521`</small>
 
 ### `PluginMgrAPI.IsPluginRuntimeStopped`
 
@@ -70,7 +70,7 @@ IsPluginRuntimeStopped(name string) bool
 
 IsPluginRuntimeStopped 查询插件是否处于运行态关闭。
 
-<small>`plugin.go:564`</small>
+<small>`plugin.go:540`</small>
 
 ### `PluginMgrAPI.ListLoadedPlugins`
 
@@ -80,7 +80,7 @@ ListLoadedPlugins() []string
 
 ListLoadedPlugins 列出已加载插件。
 
-<small>`plugin.go:535`</small>
+<small>`plugin.go:519`</small>
 
 ### `PluginMgrAPI.ReloadOne`
 
@@ -90,7 +90,7 @@ ReloadOne(name string) error
 
 ReloadOne 重载单个插件（停止后重新加载）。
 
-<small>`plugin.go:533`</small>
+<small>`plugin.go:517`</small>
 
 ### `PluginMgrAPI.StartPlugin`
 
@@ -99,11 +99,10 @@ StartPlugin(name string) error
 ```
 
 StartPlugin 运行态启动：现在拉起，**不解除持久禁用**。
-
 被持久禁用的插件会被拒绝（提示先用 EnablePlugin）——
 持久禁用是用户的明确决定，运行态操作不该绕过它。
 
-<small>`plugin.go:562`</small>
+<small>`plugin.go:538`</small>
 
 ### `PluginMgrAPI.StopPlugin`
 
@@ -113,10 +112,9 @@ StopPlugin(name string) error
 
 StopPlugin 运行态关闭：现在停掉，**不改持久状态**。重启后按
 auto_start + disabled_plugins 正常决定。
-
 拒绝作用于 pluginmgr 自身与 webui（自锁/失联，内核层面拦死）。
 
-<small>`plugin.go:557`</small>
+<small>`plugin.go:534`</small>
 
 ### `PluginSDK.AutoRestart`
 
@@ -126,7 +124,7 @@ func (s *PluginSDK) AutoRestart() bool
 
 AutoRestart 返回插件是否允许自动重启。
 
-<small>`plugin.go:1195`</small>
+<small>`plugin.go:1214`</small>
 
 ### `PluginSDK.PluginMgr`
 
@@ -137,7 +135,7 @@ func (s *PluginSDK) PluginMgr() PluginMgrAPI
 PluginMgr returns the plugin manager API (ReloadOne / ReloadPlugins / list).
 May be nil if the host did not wire it.
 
-<small>`plugin.go:1038`</small>
+<small>`plugin.go:1061`</small>
 
 ### `PluginSDK.PluginName`
 
@@ -147,7 +145,7 @@ func (s *PluginSDK) PluginName() string
 
 PluginName returns the name of the plugin.
 
-<small>`plugin.go:682`</small>
+<small>`plugin.go:659`</small>
 
 ### `PluginSDK.RegisterOnRemoveHandler`
 
@@ -155,12 +153,7 @@ PluginName returns the name of the plugin.
 func (s *PluginSDK) RegisterOnRemoveHandler(fn func())
 ```
 
-RegisterOnRemoveHandler 注册插件被删除（卸载）时的清理回调。
-注册的 handler 会在插件目录被移除前按"后注册先执行"的顺序调用，
-适用于清理外部资源、删除配置表、下线状态等删除后处理。
-可注册多个；执行后清空（一次删除只执行一次）。
-
-<small>`plugin.go:1230`</small>
+<small>`plugin.go:1245`</small>
 
 ### `PluginSDK.RegisterPluginAPI`
 
@@ -170,7 +163,7 @@ func (s *PluginSDK) RegisterPluginAPI(name string) error
 
 RegisterPluginAPI registers this plugin's API for access by other plugins.
 
-<small>`plugin.go:856`</small>
+<small>`plugin.go:886`</small>
 
 ### `PluginSDK.RegisterStopHandler`
 
@@ -183,7 +176,7 @@ RegisterStopHandler 注册插件停止阶段的清理回调。
 适用于释放资源、落盘状态、关闭子进程等停止时清理操作。
 可注册多个；执行后清空（进程停止前只执行一次）。
 
-<small>`plugin.go:1205`</small>
+<small>`plugin.go:1224`</small>
 
 ### `PluginSDK.RunOnRemoveHandlers`
 
@@ -194,7 +187,7 @@ func (s *PluginSDK) RunOnRemoveHandlers()
 RunOnRemoveHandlers 执行全部已注册的 onRemove handler（后注册先执行，执行后清空，幂等）。
 由内核在卸载插件（registry.RemovePlugin）时、插件 Stop() 之后执行。
 
-<small>`plugin.go:1241`</small>
+<small>`plugin.go:1256`</small>
 
 ### `PluginSDK.RunStopHandlers`
 
@@ -205,7 +198,7 @@ func (s *PluginSDK) RunStopHandlers()
 RunStopHandlers 执行全部已注册的 stop handler（后注册先执行，执行后清空，幂等）。
 由内核（内置插件）或插件桥接层（外部插件 z_bridge 的 StopPlugin）在调用插件 Stop() 前执行。
 
-<small>`plugin.go:1216`</small>
+<small>`plugin.go:1235`</small>
 
 ### `PluginSDK.SetAutoRestart`
 
@@ -215,7 +208,6 @@ func (s *PluginSDK) SetAutoRestart(enabled bool)
 
 SetAutoRestart 设置插件崩溃后内核是否自动重启它。
 默认 true。如果插件有无法恢复的状态（如外部连接），应设为 false。
-
 重启是有限度的：线性退避（第 n 次等 n×1s，即 1s→2s→3s），
 且同一 5 分钟窗口内第 4 次崩溃就停下不再拉起（详见 README）。
 注意这与「重载」（换 plugin.bin 后重新加载）是两回事。
@@ -224,7 +216,7 @@ SetAutoRestart 设置插件崩溃后内核是否自动重启它。
 
 | 插件 | 位置 | 代码 |
 |---|---|---|
-| [`feiyu_voice`](../examples/index.md#feiyu_voice) | `example/feiyu_voice/plugin.go:63` | `s.SetAutoRestart(true)` |
+| [`feiyu_voice`](../examples/index.md#feiyu_voice) | `example/feiyu_voice/plugin.go:54` | `s.SetAutoRestart(true)` |
 
-<small>`plugin.go:1188`</small>
+<small>`plugin.go:1207`</small>
 

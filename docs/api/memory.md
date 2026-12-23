@@ -22,7 +22,7 @@ DocMemoryAPI provides access to the document vector store.
 Insert(doc *Doc) error
 ```
 
-<small>`memory.go:76`</small>
+<small>`memory.go:74`</small>
 
 ### `DocMemoryAPI.InsertWithMedia`
 
@@ -35,7 +35,7 @@ InsertWithMedia 写入文档并关联媒体。attachments 里带 Data 的会落�
 媒体成为文档直接持有的一等记忆块：文档向量会融合它们的原生向量，
 因此图片按自己的向量被召回，不依赖任何生成的描述文本。
 
-<small>`memory.go:81`</small>
+<small>`memory.go:79`</small>
 
 ### `DocMemoryAPI.Query`
 
@@ -43,7 +43,7 @@ InsertWithMedia 写入文档并关联媒体。attachments 里带 Data 的会落�
 Query(text string, topK int) []*Doc
 ```
 
-<small>`memory.go:75`</small>
+<small>`memory.go:73`</small>
 
 ### `DocMemoryAPI.Remove`
 
@@ -51,7 +51,7 @@ Query(text string, topK int) []*Doc
 Remove(id string)
 ```
 
-<small>`memory.go:82`</small>
+<small>`memory.go:80`</small>
 
 ### `DocMemoryAPI.Stats`
 
@@ -59,7 +59,7 @@ Remove(id string)
 Stats() map[string]interface{}
 ```
 
-<small>`memory.go:83`</small>
+<small>`memory.go:81`</small>
 
 ## `KnowledgeAPI`
 
@@ -166,7 +166,7 @@ External plugins can query person traits and social networks but cannot modify t
 GetNetwork(name string, depth int) ([]*PersonProfile, error)
 ```
 
-<small>`memory.go:104`</small>
+<small>`memory.go:101`</small>
 
 ### `SocialAPI.GetPerson`
 
@@ -174,7 +174,7 @@ GetNetwork(name string, depth int) ([]*PersonProfile, error)
 GetPerson(name string) (*PersonProfile, error)
 ```
 
-<small>`memory.go:101`</small>
+<small>`memory.go:98`</small>
 
 ### `SocialAPI.GetRelations`
 
@@ -182,7 +182,7 @@ GetPerson(name string) (*PersonProfile, error)
 GetRelations(name string) ([]SocialRelation, error)
 ```
 
-<small>`memory.go:103`</small>
+<small>`memory.go:100`</small>
 
 ### `SocialAPI.GetTrait`
 
@@ -190,7 +190,7 @@ GetRelations(name string) ([]SocialRelation, error)
 GetTrait(name, trait string) (string, bool)
 ```
 
-<small>`memory.go:102`</small>
+<small>`memory.go:99`</small>
 
 ### `SocialAPI.ListPersons`
 
@@ -198,7 +198,7 @@ GetTrait(name, trait string) (string, bool)
 ListPersons() ([]string, error)
 ```
 
-<small>`memory.go:105`</small>
+<small>`memory.go:102`</small>
 
 ## `TextMemoryAPI`
 
@@ -214,7 +214,7 @@ TextMemoryAPI provides access to chronological text event storage.
 Append(evt TextEvent) error
 ```
 
-<small>`memory.go:44`</small>
+<small>`memory.go:43`</small>
 
 ### `Doc`
 
@@ -223,10 +223,9 @@ type Doc struct { ID string `json:"id"` Title string `json:"title"` Content stri
 ```
 
 Doc represents a document in the document store.
-
 MediaDigests / Attachments 在 Query 返回时由内核填充（仅元数据，不带字节）。
 
-<small>`memory.go:89`</small>
+<small>`memory.go:86`</small>
 
 ### `PluginSDK.DocMemory`
 
@@ -236,7 +235,7 @@ func (s *PluginSDK) DocMemory() DocMemoryAPI
 
 DocMemory returns the document memory API (may be nil if not available).
 
-<small>`plugin.go:703`</small>
+<small>`plugin.go:680`</small>
 
 ### `Entity`
 
@@ -251,7 +250,7 @@ Entity represents a named entity in the knowledge graph.
 ### `Knowledge`
 
 ```go
-type Knowledge struct { Name string `json:"name"` // Category 是该条目的父分类路径（如 "tech/go"），根下条目为空。 // // 为何加这个字段：对�� …
+type Knowledge struct { Name string `json:"name"` // Category 是该条目的父分类路径（如 "tech/go"），根下条目为空。 // 为何加这个字段：对外服 …
 ```
 
 Knowledge represents a knowledge entry.
@@ -266,7 +265,7 @@ func (s *PluginSDK) Knowledge() KnowledgeAPI
 
 Knowledge returns the knowledge store API (may be nil if not available).
 
-<small>`plugin.go:710`</small>
+<small>`plugin.go:687`</small>
 
 ### `MediaAttachment`
 
@@ -276,7 +275,6 @@ type MediaAttachment struct { Digest string `json:"digest,omitempty"` MIME strin
 
 TextEvent represents a single text memory event.
 MediaAttachment 描述一份与记忆关联的媒体。
-
 两个方向共用一个类型：
   - 写入（InsertWithMedia）：给 Data + MIME 就是新内容；只给 Digest 则是引用已有内容。
   - 读出（Query）：内核只填 Digest/MIME，**不回 Data**——
@@ -286,7 +284,7 @@ MediaAttachment 描述一份与记忆关联的媒体。
 刻意没有 Description 字段：媒体不作为文本被索引，也不带任何生成的描述。
 它只按自己的原生向量被检索与召回；附加文字请写在文档 / 三元组的文本里。
 
-<small>`memory.go:58`</small>
+<small>`memory.go:56`</small>
 
 ### `PluginSDK.Memory`
 
@@ -296,7 +294,7 @@ func (s *PluginSDK) Memory() MemoryAPI
 
 Memory returns the graph memory API (may be nil if not available).
 
-<small>`plugin.go:689`</small>
+<small>`plugin.go:666`</small>
 
 ### `PersonProfile`
 
@@ -306,7 +304,7 @@ type PersonProfile struct { Name string `json:"name"` Traits map[string]string `
 
 PersonProfile represents a person's complete profile (traits + social relations).
 
-<small>`memory.go:109`</small>
+<small>`memory.go:106`</small>
 
 ### `Relation`
 
@@ -324,7 +322,7 @@ Relation represents a relationship between two entities.
 func (s *PluginSDK) Social() SocialAPI
 ```
 
-<small>`plugin.go:762`</small>
+<small>`plugin.go:736`</small>
 
 ### `SocialRelation`
 
@@ -334,7 +332,7 @@ type SocialRelation struct { Person string `json:"person"` Relation string `json
 
 SocialRelation represents a social relationship between two persons.
 
-<small>`memory.go:116`</small>
+<small>`memory.go:113`</small>
 
 ### `TextEvent`
 
@@ -342,7 +340,7 @@ SocialRelation represents a social relationship between two persons.
 type TextEvent struct { Role string `json:"role"` Content string `json:"content"` Timestamp int64 `json:"timestamp"` Channel …
 ```
 
-<small>`memory.go:65`</small>
+<small>`memory.go:63`</small>
 
 ### `PluginSDK.TextMemory`
 
@@ -352,7 +350,7 @@ func (s *PluginSDK) TextMemory() TextMemoryAPI
 
 TextMemory returns the text memory API (may be nil if not available).
 
-<small>`plugin.go:696`</small>
+<small>`plugin.go:673`</small>
 
 ### `Triple`
 
@@ -361,9 +359,8 @@ type Triple struct { Subject string `json:"subject"` Relation string `json:"rela
 ```
 
 Triple represents a subject-relation-object triple for the knowledge graph.
-
 SentenceText 是这条三元组的原句，会写进 sentences 表；媒体引用挂在句子上，
 所以 MediaDigests 非空时内核会保证句子存在（不给就自动合成一句）。
 
-<small>`memory.go:31`</small>
+<small>`memory.go:30`</small>
 

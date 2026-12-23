@@ -10,7 +10,7 @@
 func (c *StageContext) IsResponded() bool
 ```
 
-<small>`plugin.go:342`</small>
+<small>`plugin.go:323`</small>
 
 ### `StageContext.Lock`
 
@@ -22,9 +22,9 @@ func (c *StageContext) Lock()
 
 | 插件 | 位置 | 代码 |
 |---|---|---|
-| [`rtvoice`](../examples/index.md#rtvoice) | `example/rtvoice/plugin_test.go:29` | `r.mu.Lock()` |
+| [`rtvoice`](../examples/index.md#rtvoice) | `example/rtvoice/plugin_test.go:25` | `r.mu.Lock()` |
 
-<small>`plugin.go:340`</small>
+<small>`plugin.go:321`</small>
 
 ### `StageContext.RLock`
 
@@ -32,7 +32,7 @@ func (c *StageContext) Lock()
 func (c *StageContext) RLock()
 ```
 
-<small>`plugin.go:338`</small>
+<small>`plugin.go:319`</small>
 
 ### `StageContext.RUnlock`
 
@@ -40,7 +40,7 @@ func (c *StageContext) RLock()
 func (c *StageContext) RUnlock()
 ```
 
-<small>`plugin.go:339`</small>
+<small>`plugin.go:320`</small>
 
 ### `PluginSDK.RegisterStage`
 
@@ -53,7 +53,7 @@ RegisterStage registers a handler for a pipeline stage.
 	scope: StageScopeGlobal (default) — receives all stage events.
 	       StageScopeOwnTools — only before_toolcall/after_toolcall for this plugin's tools.
 
-<small>`plugin.go:821`</small>
+<small>`plugin.go:851`</small>
 
 ### `Stage`
 
@@ -63,17 +63,17 @@ type Stage string
 
 Stage represents a point in the message processing pipeline.
 
-<small>`plugin.go:60`</small>
+<small>`plugin.go:54`</small>
 
 ### `StageContext`
 
 ```go
-type StageContext struct { mu sync.RWMutex RawMessage string UserID string GroupID string ContextMsgs []map[string]interface{} L …
+type StageContext struct { mu sync.RWMutex // AgentID / AgentType / IsChild 标明**这次阶段属于哪个 agent**。 // ## 为什么必须在 ctx 里，而不是让插件�� …
 ```
 
 StageContext provides context for stage handlers.
 
-<small>`plugin.go:318`</small>
+<small>`plugin.go:282`</small>
 
 ### `StageHandler`
 
@@ -83,7 +83,7 @@ type StageHandler func(ctx *StageContext) error
 
 StageHandler is a function that handles a pipeline stage event.
 
-<small>`plugin.go:57`</small>
+<small>`plugin.go:51`</small>
 
 ### `StageRegistrar`
 
@@ -93,7 +93,7 @@ type StageRegistrar func(stage Stage, handler StageHandler)
 
 StageRegistrar registers a stage handler.
 
-<small>`plugin.go:582`</small>
+<small>`plugin.go:558`</small>
 
 ### `StageScope`
 
@@ -103,7 +103,7 @@ type StageScope int
 
 StageScope controls which events a stage handler receives.
 
-<small>`plugin.go:568`</small>
+<small>`plugin.go:544`</small>
 
 ### `StageContext.Unlock`
 
@@ -115,7 +115,7 @@ func (c *StageContext) Unlock()
 
 | 插件 | 位置 | 代码 |
 |---|---|---|
-| [`rtvoice`](../examples/index.md#rtvoice) | `example/rtvoice/plugin_test.go:31` | `r.mu.Unlock()` |
+| [`rtvoice`](../examples/index.md#rtvoice) | `example/rtvoice/plugin_test.go:27` | `r.mu.Unlock()` |
 
-<small>`plugin.go:341`</small>
+<small>`plugin.go:322`</small>
 

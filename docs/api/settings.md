@@ -35,7 +35,7 @@ DataDir returns the plugin-specific data directory (guaranteed to exist):
 <daemon data>/plugin_data/<plugin_name>. Plugins should persist any
 runtime files (generated images, caches, downloads) here.
 
-<small>`settings.go:40`</small>
+<small>`settings.go:38`</small>
 
 ### `SettingsAPI.Defs`
 
@@ -45,7 +45,7 @@ Defs(prefix string) []*ConfigDef
 
 Defs returns config definitions matching the prefix.
 
-<small>`settings.go:55`</small>
+<small>`settings.go:53`</small>
 
 ### `SettingsAPI.Dump`
 
@@ -55,7 +55,7 @@ Dump() map[string]interface{}
 
 Dump returns all config values.
 
-<small>`settings.go:58`</small>
+<small>`settings.go:56`</small>
 
 ### `SettingsAPI.Get`
 
@@ -75,7 +75,7 @@ GetCore(key string) (interface{}, error)
 
 GetCore reads the core config table.
 
-<small>`settings.go:29`</small>
+<small>`settings.go:27`</small>
 
 ### `SettingsAPI.GetPlugin`
 
@@ -85,7 +85,7 @@ GetPlugin(plugin, key string) (interface{}, error)
 
 GetPlugin reads another plugin's config table.
 
-<small>`settings.go:43`</small>
+<small>`settings.go:41`</small>
 
 ### `SettingsAPI.GetSecret`
 
@@ -95,7 +95,7 @@ GetSecret(key string) (string, error)
 
 GetSecret reads a value written by SetSecret (transparently decrypted).
 
-<small>`settings.go:23`</small>
+<small>`settings.go:21`</small>
 
 ### `SettingsAPI.List`
 
@@ -105,7 +105,7 @@ List(prefix string) ([]string, error)
 
 List returns all keys matching the given prefix.
 
-<small>`settings.go:26`</small>
+<small>`settings.go:24`</small>
 
 ### `SettingsAPI.ListCore`
 
@@ -115,7 +115,7 @@ ListCore(prefix string) ([]string, error)
 
 ListCore lists core config keys matching the prefix.
 
-<small>`settings.go:35`</small>
+<small>`settings.go:33`</small>
 
 ### `SettingsAPI.ListPlugin`
 
@@ -125,7 +125,7 @@ ListPlugin(plugin, prefix string) ([]string, error)
 
 ListPlugin lists another plugin's config keys matching the prefix.
 
-<small>`settings.go:49`</small>
+<small>`settings.go:47`</small>
 
 ### `SettingsAPI.Plugins`
 
@@ -135,7 +135,7 @@ Plugins() []string
 
 Plugins returns a list of all plugin config namespaces.
 
-<small>`settings.go:61`</small>
+<small>`settings.go:59`</small>
 
 ### `SettingsAPI.RegisterDef`
 
@@ -145,7 +145,7 @@ RegisterDef(def ConfigDef)
 
 RegisterDef registers a config definition for UI display.
 
-<small>`settings.go:52`</small>
+<small>`settings.go:50`</small>
 
 ### `SettingsAPI.Set`
 
@@ -165,7 +165,7 @@ SetCore(key string, value interface{}) error
 
 SetCore writes to the core config table.
 
-<small>`settings.go:32`</small>
+<small>`settings.go:30`</small>
 
 ### `SettingsAPI.SetPlugin`
 
@@ -175,7 +175,7 @@ SetPlugin(plugin, key string, value interface{}) error
 
 SetPlugin writes to another plugin's config table.
 
-<small>`settings.go:46`</small>
+<small>`settings.go:44`</small>
 
 ### `SettingsAPI.SetSecret`
 
@@ -186,15 +186,13 @@ SetSecret(key string, value interface{}) error
 SetSecret writes a value that is ALWAYS encrypted at rest, regardless of
 the key name. Use it when the key name is neutral (e.g. "blob", "conn")
 and so cannot be detected as sensitive automatically.
-
 Returns an error (not a silent plaintext write) when no master key is
 installed — a plugin that believes it stored a secret must not end up
 with plaintext on disk.
-
 The companion read is GetSecret. ConfigDef.Secret/Type=="password" and
 sensitive key names are encrypted automatically and do NOT need this.
 
-<small>`settings.go:20`</small>
+<small>`settings.go:18`</small>
 
 ### `ConfigDef`
 
@@ -204,7 +202,7 @@ type ConfigDef struct { Key string `json:"key"` Default interface{} `json:"defau
 
 ConfigDef describes a configuration field for the WebUI.
 
-<small>`settings.go:65`</small>
+<small>`settings.go:63`</small>
 
 ### `PluginSDK.Settings`
 
@@ -219,8 +217,8 @@ sett 在 New 时一次性写入且无 setter，故不需要加锁。
 
 | 插件 | 位置 | 代码 |
 |---|---|---|
-| [`feiyu_voice`](../examples/index.md#feiyu_voice) | `example/feiyu_voice/plugin.go:65` | `s.Settings().RegisterDef(sdk.ConfigDef{Key: "base_url", Default: "http://127.0.0.1:8765", Type: "string",` |
-| [`rtvoice`](../examples/index.md#rtvoice) | `example/rtvoice/plugin.go:256` | `s.Settings().RegisterDef(sdk.ConfigDef{` |
+| [`feiyu_voice`](../examples/index.md#feiyu_voice) | `example/feiyu_voice/plugin.go:56` | `s.Settings().RegisterDef(sdk.ConfigDef{Key: "base_url", Default: "http://127.0.0.1:8765", Type: "string",` |
+| [`rtvoice`](../examples/index.md#rtvoice) | `example/rtvoice/plugin.go:226` | `s.Settings().RegisterDef(sdk.ConfigDef{` |
 
-<small>`plugin.go:686`</small>
+<small>`plugin.go:663`</small>
 

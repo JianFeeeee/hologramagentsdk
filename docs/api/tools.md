@@ -14,7 +14,7 @@ ContentBlock 是多模态内容块（OpenAI 格式：text/image_url/audio_url）
 插件工具返回结果时可用 PluginSDK.SetToolBlocks 注入，让下一轮 LLM
 请求在 tool message 的 content 数组里带上图片/音频，实现"模型看图/听音频"。
 
-<small>`plugin.go:1254`</small>
+<small>`plugin.go:1269`</small>
 
 ### `PluginSDK.RegisterTool`
 
@@ -28,10 +28,10 @@ RegisterTool registers a tool that the LLM can call.
 
 | 插件 | 位置 | 代码 |
 |---|---|---|
-| [`feiyu_voice`](../examples/index.md#feiyu_voice) | `example/feiyu_voice/plugin.go:83` | `s.RegisterTool(p.name+"_say", sdk.ToolDef{` |
-| [`rtvoice`](../examples/index.md#rtvoice) | `example/rtvoice/plugin.go:225` | `s.RegisterTool(p.name+"_say", sdk.ToolDef{` |
+| [`feiyu_voice`](../examples/index.md#feiyu_voice) | `example/feiyu_voice/plugin.go:74` | `s.RegisterTool(p.name+"_say", sdk.ToolDef{` |
+| [`rtvoice`](../examples/index.md#rtvoice) | `example/rtvoice/plugin.go:195` | `s.RegisterTool(p.name+"_say", sdk.ToolDef{` |
 
-<small>`plugin.go:807`</small>
+<small>`plugin.go:837`</small>
 
 ### `ToolCall`
 
@@ -41,7 +41,7 @@ type ToolCall struct { ID string `json:"id"` Name string `json:"name"` Plugin st
 
 ToolCall represents a model's request to call a tool.
 
-<small>`plugin.go:356`</small>
+<small>`plugin.go:337`</small>
 
 ### `ToolDef`
 
@@ -51,7 +51,7 @@ type ToolDef struct { Name string `json:"name"` Plugin string `json:"plugin,omit
 
 ToolDef describes a tool that the plugin exposes.
 
-<small>`plugin.go:408`</small>
+<small>`plugin.go:386`</small>
 
 ### `ToolHandler`
 
@@ -71,5 +71,5 @@ type ToolResult struct { CallID string `json:"call_id"` Name string `json:"name"
 
 ToolResult represents the result of a tool call.
 
-<small>`plugin.go:364`</small>
+<small>`plugin.go:345`</small>
 
