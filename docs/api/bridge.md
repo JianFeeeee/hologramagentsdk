@@ -12,7 +12,7 @@ type APIRegistrar func(name string) error
 
 APIRegistrar registers a plugin API for external access.
 
-<small>`plugin.go:585`</small>
+<small>`plugin.go:561`</small>
 
 ### `InputChannelRegistrar`
 
@@ -22,7 +22,7 @@ type InputChannelRegistrar func(name string, def ChannelDef) error
 
 InputChannelRegistrar registers an input channel with its memory behavior.
 
-<small>`plugin.go:588`</small>
+<small>`plugin.go:564`</small>
 
 ### `OutputChannelRegistrar`
 
@@ -32,7 +32,7 @@ type OutputChannelRegistrar func(name string, caps int, desc string, def Channel
 
 OutputChannelRegistrar registers an output channel that the output_send tool can use.
 
-<small>`plugin.go:591`</small>
+<small>`plugin.go:567`</small>
 
 ### `OutputChannelUnregistrar`
 
@@ -41,12 +41,11 @@ type OutputChannelUnregistrar func(name string) error
 ```
 
 OutputChannelUnregistrar 注销一个输出通道。
-
 为什么需要它：输出通道不止有"启动时注册一次"的静态通道，还有**随外部资源生灭**的
 动态通道 —— 典型是远程设备：`device/<id>` 只在设备在线期间存在，设备掉线后
 必须注销，否则 output_list_channels 会一直列着它、模型会往一个死通道发消息。
 
-<small>`plugin.go:598`</small>
+<small>`plugin.go:573`</small>
 
 ### `PluginSDK.SetDocMemoryAPI`
 
@@ -57,7 +56,7 @@ OutputChannelUnregistrar 注销一个输出通道。
 func (s *PluginSDK) SetDocMemoryAPI(dm DocMemoryAPI)
 ```
 
-<small>`plugin.go:999`</small>
+<small>`plugin.go:1022`</small>
 
 ### `PluginSDK.SetEventSubscriber`
 
@@ -68,7 +67,7 @@ func (s *PluginSDK) SetDocMemoryAPI(dm DocMemoryAPI)
 func (s *PluginSDK) SetEventSubscriber(es EventSubscriber)
 ```
 
-<small>`plugin.go:1023`</small>
+<small>`plugin.go:1046`</small>
 
 ### `PluginSDK.SetIOInjector`
 
@@ -81,7 +80,7 @@ func (s *PluginSDK) SetIOInjector(io IOInjector)
 
 SetIOInjector sets the IO injector (called by the core at startup).
 
-<small>`plugin.go:949`</small>
+<small>`plugin.go:973`</small>
 
 ### `PluginSDK.SetInputChannelRegistrar`
 
@@ -94,7 +93,7 @@ func (s *PluginSDK) SetInputChannelRegistrar(r InputChannelRegistrar)
 
 SetInputChannelRegistrar sets the input channel registrar (called by the core at startup).
 
-<small>`plugin.go:942`</small>
+<small>`plugin.go:966`</small>
 
 ### `PluginSDK.SetKernelControlAPI`
 
@@ -105,7 +104,7 @@ func (s *PluginSDK) SetKernelControlAPI(k KernelControlAPI)
 SetKernelControlAPI sets the kernel control API (restart/shutdown).
 Called by the bridge at startup; nil means "not available".
 
-<small>`plugin.go:1046`</small>
+<small>`plugin.go:1069`</small>
 
 ### `PluginSDK.SetKnowledgeAPI`
 
@@ -116,7 +115,7 @@ Called by the bridge at startup; nil means "not available".
 func (s *PluginSDK) SetKnowledgeAPI(kn KnowledgeAPI)
 ```
 
-<small>`plugin.go:1005`</small>
+<small>`plugin.go:1028`</small>
 
 ### `PluginSDK.SetLLMAPI`
 
@@ -127,7 +126,7 @@ func (s *PluginSDK) SetKnowledgeAPI(kn KnowledgeAPI)
 func (s *PluginSDK) SetLLMAPI(llm LLMAPI)
 ```
 
-<small>`plugin.go:1011`</small>
+<small>`plugin.go:1034`</small>
 
 ### `PluginSDK.SetMemoryAPI`
 
@@ -138,7 +137,7 @@ func (s *PluginSDK) SetLLMAPI(llm LLMAPI)
 func (s *PluginSDK) SetMemoryAPI(mem MemoryAPI)
 ```
 
-<small>`plugin.go:987`</small>
+<small>`plugin.go:1010`</small>
 
 ### `PluginSDK.SetOutputChannelRegistrar`
 
@@ -151,7 +150,7 @@ func (s *PluginSDK) SetOutputChannelRegistrar(r OutputChannelRegistrar)
 
 SetOutputChannelRegistrar sets the output channel registrar (called by the core at startup).
 
-<small>`plugin.go:928`</small>
+<small>`plugin.go:952`</small>
 
 ### `PluginSDK.SetOutputChannelUnregistrar`
 
@@ -164,7 +163,7 @@ func (s *PluginSDK) SetOutputChannelUnregistrar(r OutputChannelUnregistrar)
 
 SetOutputChannelUnregistrar sets the output channel unregistrar (called by the core at startup).
 
-<small>`plugin.go:935`</small>
+<small>`plugin.go:959`</small>
 
 ### `PluginSDK.SetPluginMgrAPI`
 
@@ -177,7 +176,7 @@ func (s *PluginSDK) SetPluginMgrAPI(pm PluginMgrAPI)
 
 SetPluginMgrAPI sets the plugin manager API (called by the bridge at startup).
 
-<small>`plugin.go:1030`</small>
+<small>`plugin.go:1053`</small>
 
 ### `PluginSDK.SetRawFilesAPI`
 
@@ -187,7 +186,7 @@ func (s *PluginSDK) SetRawFilesAPI(v RawFilesAPI)
 
 SetRawFilesAPI 由内核装配时注入（插件不调用它）。
 
-<small>`plugin.go:967`</small>
+<small>`plugin.go:990`</small>
 
 ### `PluginSDK.SetSecretsAPI`
 
@@ -197,7 +196,7 @@ func (s *PluginSDK) SetSecretsAPI(v SecretsAPI)
 
 SetSecretsAPI 由内核装配时注入（插件不调用它）。
 
-<small>`plugin.go:974`</small>
+<small>`plugin.go:997`</small>
 
 ### `PluginSDK.SetSecurityAPI`
 
@@ -207,7 +206,7 @@ func (s *PluginSDK) SetSecurityAPI(v SecurityAPI)
 
 SetSecurityAPI 由内核注入策略声明面的实现（插件不调用）。
 
-<small>`plugin.go:981`</small>
+<small>`plugin.go:1004`</small>
 
 ### `PluginSDK.SetSocialAPI`
 
@@ -218,7 +217,7 @@ SetSecurityAPI 由内核注入策略声明面的实现（插件不调用）。
 func (s *PluginSDK) SetSocialAPI(social SocialAPI)
 ```
 
-<small>`plugin.go:1017`</small>
+<small>`plugin.go:1040`</small>
 
 ### `PluginSDK.SetSystemPromptAPI`
 
@@ -228,7 +227,7 @@ func (s *PluginSDK) SetSystemPromptAPI(v SystemPromptAPI)
 
 SetSystemPromptAPI 由内核注入声明面的实现（插件不调用）。
 
-<small>`plugin.go:756`</small>
+<small>`plugin.go:730`</small>
 
 ### `PluginSDK.SetTextMemoryAPI`
 
@@ -239,7 +238,7 @@ SetSystemPromptAPI 由内核注入声明面的实现（插件不调用）。
 func (s *PluginSDK) SetTextMemoryAPI(tm TextMemoryAPI)
 ```
 
-<small>`plugin.go:993`</small>
+<small>`plugin.go:1016`</small>
 
 ### `ToolRegistrar`
 
@@ -249,5 +248,5 @@ type ToolRegistrar func(name string, def ToolDef, handler ToolHandler) error
 
 ToolRegistrar registers a tool dynamically.
 
-<small>`plugin.go:579`</small>
+<small>`plugin.go:555`</small>
 

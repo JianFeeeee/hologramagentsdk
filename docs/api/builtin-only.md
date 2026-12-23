@@ -17,41 +17,18 @@ const PriorityL4
 
 PriorityL4 仅内核级（内置）插件可用；外部插件声明会被夹到 L3。
 
-<small>`plugin.go:280`</small>
-
-### `PluginSDK.SystemPrompt`
-
-!!! warning "仅内核内置插件可用"
-    桥接模板 `tools/hmapdev/templates/proc_main.go.tmpl` 里 `SetSystemPromptAPI` 出现 **0 次** ⇒ 外部插件的 `sysPrompt` 恒未装配，`SystemPrompt()` **恒返回 nil**。所以在外部插件里写 `s.SystemPrompt().DeclarePromptSection(...)` 会在 **nil 接口上调用方法 ⇒ panic**，而不是返回一个可处理的错误 —— 而 `sdk/systemprompt.go` 的文件头写的是「**每个**插件都可以声明」，承诺与实现相反。标 builtin 而非 bridge：连桥接运行时都不注入它。
-
-    **外部插件使用前必须先判 nil**：
-
-    ```go
-    if api := s.SystemPrompt(); api != nil {
-        _ = api.DeclarePromptSection(...)
-    }
-    ```
-
-    要让插件声明的段真正进内核提示词，需要给 proc 桥加一条 RPC（尚未实现）。
-
-```go
-func (s *PluginSDK) SystemPrompt() SystemPromptAPI
-```
-
-SystemPrompt 返回系统提示词声明面。外部插件拿到的是会报错的桩；要让插件声明的段真正进内核提示词，需要给 proc 桥加一条 RPC（尚未实现）。
+<small>`plugin.go:248`</small>
 
 ### `PluginSDK.Events`
 
 !!! warning "仅内核内置插件可用"
-    实测全仓 SetEventSubscriber 只有定义、无任何调用点（grep -rn SetEventSubscriber --include=*.go 仅命中 sdk/plugin.go 的定义与 lua_plugin.go 的一句注释）。外部插件拿到的 Events() 恒为 nil。外部插件订阅事件走的是桥接运行时的 events.subscribe RPC（proc_main.go.tmpl:1421 在插件侧分发、内核 protocol.go MethodEventsSubscribe），Lua 插件则走内部 SDK 的 Subscribe。这正是 PLUGIN_DEV.md 里没有说清的一处。
+    SetEventSubscriber 全仓无调用点（grep -rn SetEventSubscriber --include=*.go 仅命中 sdk/plugin.go 的定义与 lua_plugin.go 的一句注释）。外部插件拿到的 Events() 恒为 nil；外部插件订阅事件走桥接运行时的 events.subscribe RPC（proc_main.go.tmpl:1421 在插件侧分发、内核 protocol.go MethodEventsSubscribe），Lua 插件则走内部 SDK 的 Subscribe。
 
 ```go
 func (s *PluginSDK) Events() EventSubscriber
 ```
 
-Events returns the event subscriber for listening to kernel events (may be nil if not available).
-
-<small>`plugin.go:769`</small>
+<small>`plugin.go:801`</small>
 
 ### `PluginSDK.SetEventSubscriber`
 
@@ -62,7 +39,7 @@ Events returns the event subscriber for listening to kernel events (may be nil i
 func (s *PluginSDK) SetEventSubscriber(es EventSubscriber)
 ```
 
-<small>`plugin.go:1023`</small>
+<small>`plugin.go:1046`</small>
 
 ### `PluginSDK.SetOutputChannelUnregistrar`
 
@@ -75,7 +52,23 @@ func (s *PluginSDK) SetOutputChannelUnregistrar(r OutputChannelUnregistrar)
 
 SetOutputChannelUnregistrar sets the output channel unregistrar (called by the core at startup).
 
-<small>`plugin.go:935`</small>
+<small>`plugin.go:959`</small>
+
+### `PluginSDK.SystemPrompt`
+
+!!! warning "仅内核内置插件可用"
+    桥接模板 tools/hmapdev/templates/proc_main.go.tmpl 里 SetSystemPromptAPI 出现 0 次（grep = 0）⇒ 外部插件的 sysPrompt 恒未装配，SystemPrompt() 恒返回 nil。外部插件写 s.SystemPrompt().DeclarePromptSection(...) 会在 nil 接口上调用方法 ⇒ panic。标 builtin 而非 bridge：连桥接运行时都不注入它。要让声明的段真正生效需给 proc 桥加 RPC（未实现）。
+
+```go
+func (s *PluginSDK) SystemPrompt() SystemPromptAPI
+```
+
+SystemPrompt 返回**系统提示词声明面**（插件声明自己的段；渲染由内核做）。
+★ 只声明、不渲染：本接口没有"设置整个 system prompt"的方法。
+插件能改的只有自己那段（段名以插件名开头，内核强制），
+否则任一插件都能改写别人的人格/安全说明。
+
+<small>`plugin.go:723`</small>
 
 ### `PluginSDK.UnregisterOutputChannel`
 
@@ -88,7 +81,7 @@ func (s *PluginSDK) UnregisterOutputChannel(name string) error
 
 UnregisterOutputChannel 注销一个输出通道（动态通道随资源生灭时必须调用）。
 
-<small>`plugin.go:893`</small>
+<small>`plugin.go:920`</small>
 
 ### `EventSubscriber.Subscribe`
 

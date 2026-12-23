@@ -32,9 +32,9 @@
 零值 `InjectOptions` 与旧的三参数方法完全等价，因此存量插件**不需要改、也不需要重编**；
 想用新字段的重编即可。
 
-### SDK 1.4.0 → 本轮新增（PluginMgr 运行态启停）⚠️ 有一个例外
+### SDK 1.4.0 新增 PluginMgr 运行态启停（有一个例外）
 
-本轮给 `PluginMgrAPI` 新增 3 个方法（`StopPlugin` / `StartPlugin` /
+`PluginMgrAPI` 新增 3 个方法（`StopPlugin` / `StartPlugin` /
 `IsPluginRuntimeStopped`，见 `docs/zh/kernel-modularization-design.md` §2.6.7）。
 
 按上面的规则，这属于"**插件调用、内核实现**"的纯追加 ⇒ 无需重编。**但有一个例外**：
@@ -47,7 +47,7 @@
 
 !!! warning "为什么这次和 1.1/1.2 不一样"
     1.1/1.2 只改了 `sdk/`（插件**调用**的一侧）与内核实现。
-    本轮还改了 **`tools/hmapdev/templates/proc_main.go.tmpl`** ——
+    这次还改了 **`tools/hmapdev/templates/proc_main.go.tmpl`** ——
     那是**生成插件代码**的模板，属于"插件**被编译**的一侧"。
 
     `plugin.bin` 里的 `procPluginMgr` 是**编译期**由模板生成的具体类型，
@@ -65,31 +65,10 @@
 （SDK 侧 `log.SetOutput(os.Stderr)`）。这条纪律**必须写进脚手架**，
 否则每个新插件作者都会踩。
 
-### 曾踩的坑（2026-10-16 实测）
+### 规则
 
-`hmapdev init` 生成的 `plugin.go` 原先用 `fmt.Printf` 打日志 ⇒ 写进 stdout
-⇒ 内核 readLoop 收到非 JSON 文本：
-
-```
-[proc] final_probe 收到非法 JSON 帧（21 字节）: invalid character 'i' in literal false
-```
-
-两个后果叠加、都很难定位：
-
-1. 那句日志**丢了**（内核把它当坏帧丢弃）；
-2. 多了一条看起来像**协议故障**的报错 —— 而真因是"插件自己 printf"。
-
-**A/B 实证**（同一内核，两个插件）：
-
-| 插件 | 脚手架 | 非法 JSON 帧 | 日志可见 |
-|---|---|---|---|
-| `final_probe` | 旧（`fmt.Printf`） | **1 次** | ❌ 丢失 |
-| `fixed_probe` | 新（`log.Printf`） | **0 次** | ✅ `[fixed_probe] started` |
-
-### 修法
-
-模板改成 `log.Printf`，并把这条纪律写进生成物的**头部注释**
-（让每个插件作者第一眼就看到）。
+`hmapdev init` 生成的 `plugin.go` 必须用 `log.Printf`（stderr）写日志，不得使用
+`fmt.Printf`/`fmt.Println`（stdout 是 JSON-RPC 协议通道，裸文本会被内核当作非法帧丢弃）。
 
 ### 判据（`tools/hmapdev/scaffold_stdout_test.go`，3 条）
 
@@ -101,60 +80,28 @@
 
 **变异 2/2 咬住**：改回 `fmt.Printf` ⇒ 红；删光日志 ⇒ 红。
 
-!!! warning "判据自身踩的坑（值得记住）"
-    第一版判据直接扫描模板字符串 ⇒ **被模板里的注释判红**（注释**故意**
-    提到 `fmt.Printf` 来讲这个坑）。必须**先剥注释**再扫代码行。
-
-    这是"源码扫描判据"的固有脆弱性：本仓规范要求把坑写进注释，
-    而注释里必然出现那些符号名 ⇒ **任何时候用字符串扫描判据，
-    都要先想"注释里会不会也有这个串"**（同类事故见
-    `docs/zh/kernel-modularization-design.md` §8.6，那里连续骗过三次）。
+!!! warning "判据必须区分代码与注释"
+    字符串扫描判据必须**先剥注释**再扫代码行：模板注释里可能提到 `fmt.Printf`
+    作为示例，直接扫描会被误判红。
 
 
-## 示例插件的协议通道纪律（已修）
+## 示例插件的协议通道纪律
 
-上面的脚手架纪律同样适用于**示例插件** —— 它们是**子进程插件**
-（`package main` + `plugin.bin`），stdout 即协议通道。
-
-### 生产环境实测的缺陷（不是理论问题）
-
-`journalctl -u hologramagent | grep -c "非法 JSON 帧"` ⇒ **1038 条**，来源：
-
-| 插件 | 次数 | 本仓？ |
-|---|---|---|
-| `huawei_smarthome` | 720 | 第三方（内核侧报错就是为它准备的） |
-| **`weather`** | 113 | ✅ 示例 |
-| **`rss`** | 103 | ✅ 示例 |
-| **`calendar`** | 102 | ✅ 示例 |
-
-**根因**：这三个示例插件（以及 `ai_image`）用了 `fmt.Printf` 打日志 ⇒
-裸文本进入 stdout 协议流 ⇒ 内核报非法帧并**丢弃该日志**。
-
-### 修法（已完成）
-
-4 个插件共 **14 处** `fmt.Printf` → `log.Printf`，并补 `"log"` import
-（`calendar`/`rss`/`weather` 原先没 import log；`ai_image` 已有）。
-
-★ 注意：`internal/plugins/cli` 里也有一处 `fmt.Println`，但它是
-**进程内插件**（`plugin.RegisterFactory`，编译进内核），
-写的是内核的真实终端 ⇒ **不是缺陷**。判据只针对"子进程插件"
-（`package main`）。
+示例插件是**子进程插件**（`package main` + `plugin.bin`），stdout 即协议通道。
+示例插件必须用 `log.Printf`（stderr）写日志，不得使用 `fmt.Printf`/`fmt.Println`；
+进程内插件（编译进内核）写内核终端不受此限，判据只针对子进程插件。
 
 ### 判据（`tools/hmapdev/example_stdout_test.go`，2 条）
 
 1. `TestExamplePluginsDoNotWriteStdout` —— 扫描全部**子进程**示例插件
-   （实测 20 个），剥注释后不得含 `fmt.Printf/Println/Print/os.Stdout`；
+   （全部子进程示例插件），剥注释后不得含 `fmt.Printf/Println/Print/os.Stdout`；
    报错时给出**文件:行号**
 2. `TestExamplePluginsUseStderrLogging` —— 反向钉住：至少 weather/rss/calendar
    真的在用 `log.Printf`（否则"删光日志"也能过第一条）
 
-### 内核侧：让非法帧报错**可定位**（这是对第三方插件的通用修复）
+### 内核侧：非法帧报错必须**可定位**
 
-原报错只有 `收到非法 JSON 帧（N 字节）: invalid character 'x'`：
-不显示内容（不知是哪句话）、不提原因（看起来像内核故障）。
-1038 条报错的定位花了一整轮排查 —— 就因为缺这两样。
-
-现在报错含**三要素**：
+报错含**三要素**：
 
 ```
 [proc] bad_probe 收到非法 JSON 帧（19 字节）: invalid character 'b' looking for beginning of value
@@ -167,7 +114,6 @@
 
 判据在 `internal/plugin/proc/process_test.go`：
 `TestSummarizeFrameIsReadable`、`TestIllegalFrameErrorIsActionable`。
-**变异 2/2 咬住**（去掉 summarizeFrame 调用 ⇒ 红；报错不提原因 ⇒ 红）。
 
 ## 升级已装的 SDK store 与 hmapdev 二进制（操作步骤）
 
@@ -187,7 +133,7 @@
 ### 步骤（本机，用源码）
 
 ```bash
-# 1) 用**当前**hmapdev 把本机源码装成 store（--from 在旧版也支持）
+# 1) 用**当前**hmapdev 把本机源码装成 store（用 --from 指定 SDK 源码目录）
 hmapdev sdk install --from <SDK 源码目录>     # 例：third_party/hologramagentsdk
 
 # 2) 重编 hmapdev 二进制（模板 embed 进去了，必须重编）
@@ -244,10 +190,8 @@ diff <源码>/tools/hmapdev/templates/proc_main.go.tmpl \
 | 1.4.0 | 2.0.0 | ❌ 拒绝（跨主版本） |
 
 **为什么不设独立的协议号**：语义版本变动频繁（修 bug、加字段），如果每个
-这类改动都要人去升一个额外的号，那个号必然会被漏升而腐烂（历史实证：
-曾有一个 `ProtocolVersion` 常量，多次布局变更里只升过一次，而对应的守卫
-测试长期处于失败状态、无人察觉）。让兼容性只挂在**始终会被发的那个号**上，
-就没有「忘同步」这个失效模式。
+这类改动都要人去升一个额外的号，那个号必然会被漏升而腐烂。让兼容性只挂在
+**始终会被发的那个号**上，就没有「忘同步」这个失效模式。
 
 跨主版本错配**不会静默失效**——握手时会显式拦下，并提示用配套 `hmapdev` 重编。
 此外握手还会比对 `field_count`（StageContext 描述符个数）：它决定标志位基址，

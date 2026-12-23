@@ -1,8 +1,6 @@
 # 流式多 `tool_call`：适配器必须透传 `index`
 
 > 面向在 Lua 里写适配器（`transform_stream_chunk`）的插件作者。
->
-> 状态：已随 2026-09 的并行内核落地；生产 `openai.lua` 等适配器已修复。
 
 ## 1. 问题
 
@@ -65,8 +63,8 @@ StreamIndex int `json:"stream_index,omitempty"`
 | 报"参数不是合法 JSON" | 上面拼接的产物解析失败 |
 | 工具被当成**空参数**调用 | 同上 |
 
-2026-09-27 的对照压测里，旧适配器耗时**更短**但**实际处理 0 个工具** ——
-每个工具都因参数非法失败。⇒ 压测**必须同时统计实际执行数**，不能只看耗时。
+压测**必须同时统计实际执行数**，不能只看耗时：适配器缺 `stream_index` 时耗时可能**更短**，
+但实际处理 0 个工具（每个工具都因参数非法失败）。
 
 ## 4. 还有两个容易踩的点
 
@@ -91,7 +89,7 @@ if tc.function and tc.function.name then ... end
 # 1) 适配器是否透传
 grep -n "stream_index" /home/newqqagent/adapters/<你的>.lua
 
-# 2) 实测：发一个同轮多工具的请求，看是否两个都真被执行
+# 2) 验证：发一个同轮多工具的请求，看是否两个都真被执行
 #    内核日志里 executing tool 应出现两次（可能并发）
 journalctl -u homeagent.service --since "-2 min" | grep "executing tool"
 

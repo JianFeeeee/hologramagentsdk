@@ -8,8 +8,7 @@
     "  bridge  —— 由桥接运行时注入的装配点（SetXxxAPI），插件业务代码不该调；",
     "             但它是公开 SDK 的一部分，故列出并标注用途。",
     "",
-    "**每条判断都必须能追溯到源码**，依据记在 reason 里。不要凭文档注释推测——",
-    "实测发现文档与源码有三处不符（见下 tier_overrides 的注释）。"
+    "**每条判断都必须能追溯到源码**，依据记在 reason 里，不凭文档注释推测。"
   ],
 
   "public": {
@@ -53,7 +52,7 @@
 
     "Events": {
       "tier": "builtin",
-      "reason": "实测全仓 SetEventSubscriber 只有定义、无任何调用点（grep -rn SetEventSubscriber --include=*.go 仅命中 sdk/plugin.go 的定义与 lua_plugin.go 的一句注释）。外部插件拿到的 Events() 恒为 nil。外部插件订阅事件走的是桥接运行时的 events.subscribe RPC（proc_main.go.tmpl:1421 在插件侧分发、内核 protocol.go MethodEventsSubscribe），Lua 插件则走内部 SDK 的 Subscribe。这正是 PLUGIN_DEV.md 里没有说清的一处。"
+      "reason": "SetEventSubscriber 全仓无调用点（grep -rn SetEventSubscriber --include=*.go 仅命中 sdk/plugin.go 的定义与 lua_plugin.go 的一句注释）。外部插件拿到的 Events() 恒为 nil；外部插件订阅事件走桥接运行时的 events.subscribe RPC（proc_main.go.tmpl:1421 在插件侧分发、内核 protocol.go MethodEventsSubscribe），Lua 插件则走内部 SDK 的 Subscribe。"
     },
 
     "SetEventSubscriber": {
@@ -77,7 +76,7 @@
 
     "PluginMgr": {
       "tier": "public",
-      "reason": "proc_main.go.tmpl:692 显式注入 base.SetPluginMgrAPI(procPluginMgr{})，且 sdk/plugin.go:282 注释写明「外部插件可调用」。注意返回的 PluginMgrAPI 只有 3 个方法（ReloadOne / ListLoadedPlugins / IsPluginDisabled），与 internal/sdk 的完整 PluginManager（含 ReloadPlugins / DisablePlugin / RemovePlugin / ListDisabledPlugins / IsBuiltinPlugin 等）**不是同一个接口**——同名不同包，文档必须分清。PLUGIN_DEV.md:786 写「PluginMgr() 仅内置插件可用」是**错的**，已在本站更正。"
+      "reason": "proc_main.go.tmpl:692 显式注入 base.SetPluginMgrAPI(procPluginMgr{})，且 sdk/plugin.go:282 注释写明「外部插件可调用」。注意返回的 PluginMgrAPI 只有 3 个方法（ReloadOne / ListLoadedPlugins / IsPluginDisabled），与 internal/sdk 的完整 PluginManager（含 ReloadPlugins / DisablePlugin / RemovePlugin / ListDisabledPlugins / IsBuiltinPlugin 等）**不是同一个接口**——同名不同包，文档必须分清。PLUGIN_DEV.md 应说明 PluginMgr 的公开面只有 3 个方法。"
     },
 
     "SetToolBlocks": {

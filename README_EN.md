@@ -31,8 +31,7 @@ forced to chase releases or suspect your version is stale, when not one characte
 has changed.
 
 The SDK repository therefore publishes **exactly once per minor version** (`vX.Y.0`); kernel patches
-such as `v1.3.1` do not trigger an SDK release. (A `v1.3.1` tag was mistakenly cut on 2026-09-13 and
-has been withdrawn — any SDK tag with a non-zero patch position is wrong.)
+such as `v1.3.1` do not trigger an SDK release. Any SDK tag with a non-zero patch position is wrong.
 
 ## New in 1.3.0: Injection Priority and Dynamic Output Channels
 
@@ -42,17 +41,15 @@ has been withdrawn — any SDK tag with a non-zero patch position is wrong.)
   (queued, never preempting), so existing plugins need neither a code change nor a rebuild.
   Queued input has no level: anything can jump ahead of it.
 - **`UnregisterOutputChannel` / `OutputChannelUnregistrar` / `SetOutputChannelUnregistrar`** —
-  channels that die with their resource (one channel per remote device) can now be unregistered;
-  previously they lingered and the model kept "successfully" sending into a dead channel.
+  channels that die with their resource (one channel per remote device) can be unregistered;
+  otherwise they linger and the model keeps "successfully" sending into a dead channel.
 - **Channel names must be legal and unique.** The name is spliced into the LLM function name
-  `output_send__<name>`, so it may only contain `[A-Za-z0-9_-]`. A real production incident
-  (2026-09-13): `device/<id>` made every LLM request fail with 403. Derive channel names from
-  external IDs — never use the raw ID.
+  `output_send__<name>`, so it may only contain `[A-Za-z0-9_-]`. For example, `device/<id>` makes
+  every LLM request fail with 403. Derive channel names from external IDs — never use the raw ID.
 
 **Upgrading a 1.0.x plugin to 1.1.x: no code changes, no rebuild.** Everything added in 1.1.0 is
 in the "plugin calls, kernel implements" direction, so not calling it means not being affected
-(verified with an old `plugin.bin` built against SDK 0.9.2: it handshakes fine on the new kernel,
-because the handshake validates the **major** version, not the exact SDK version). Rebuild only when you want
+(the handshake validates the **major** version, not the exact SDK version). Rebuild only when you want
 the new fields.
 
 **Upgrading a 1.1.x plugin to 1.2.x: the interface is purely additive, but a rebuild is required.**
@@ -66,9 +63,8 @@ degrades silently).
 
 ## Injection Behaviour and Context Pruning (1.2.0)
 
-"Should this go into memory" and "should the context be pruned based on this" used to be
-something only `ToolDef` could declare. Since 1.2.0 **injections can declare them too**, sharing
-the same semantics and values.
+"Should this go into memory" and "should the context be pruned based on this" can be declared on
+`ToolDef`, and on injections too, sharing the same semantics and values.
 
 ```go
 type InjectOptions struct {
@@ -353,7 +349,7 @@ chmod +x hmapdev
 cd tools/hmapdev && go build -o hmapdev .
 ```
 
-> Binaries no longer ship inside the repository (the old `bin/` directory is retired): five
+> Binaries are not shipped inside the repository: five
 > platforms at 26-28MB each piled another copy into git history on every rebuild, and they are
 > reproducible from source anyway.
 
@@ -417,7 +413,7 @@ Supports both **Go** and **Lua** plugin languages.
   the one matching the current platform and renames it to `plugin.bin`
 - `main.lua` — Lua plugin entry (for Lua plugins)
 
-> Since v1.0.0 `plugin.so`/`plugin.dll`/`plugin.dylib` are no longer used—the process boundary
+> `plugin.so`/`plugin.dll`/`plugin.dylib` are not used—the process boundary
 > *is* the ABI boundary, so there is no platform-specific shared-library distinction. The new
 > kernel will not load old artifacts; it emits an explicit rebuild hint instead.
 
