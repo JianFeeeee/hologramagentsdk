@@ -5,7 +5,7 @@ package main
 // **stdout 是 JSON-RPC 协议通道**。用 `fmt.Printf` 打日志 ⇒ 裸文本进入
 // 协议流 ⇒ 内核报「收到非法 JSON 帧」并丢弃该日志。
 // ## 这是**生产环境正在发生**的缺陷（不是理论问题）
-// 实测 `journalctl -u homeagent`：**1038 条**非法帧报错，来源：
+// 生产日志上出现的非法帧报错，来源：
 //     huawei_smarthome 720 / weather 113 / rss 103 / calendar 102
 // weather / rss / calendar 正是本仓示例插件 ⇒ 已全部修为 log.Printf。
 //（huawei_smarthome 是第三方插件，源码不在本仓 —— 内核侧的可定位报错
@@ -86,7 +86,7 @@ func TestExamplePluginsDoNotWriteStdout(t *testing.T) {
 	if checked == 0 {
 		t.Fatal("没找到任何子进程示例插件 —— 判据会永远绿（请检查目录名/结构）")
 	}
-	t.Logf("检查了 %d 个子进程示例插件", checked)
+	t.Logf("checked %d subprocess example plugins", checked)
 }
 
 // ★★★ 判据：**反向钉住** —— 必须有示例插件真的在用 log.Printf。
@@ -125,5 +125,5 @@ func TestExamplePluginsUseStderrLogging(t *testing.T) {
 	if checked == 0 {
 		t.Fatal("没找到任何子进程示例插件 —— 判据会永远绿（请检查目录名/结构）")
 	}
-	t.Logf("检查了 %d 个子进程示例插件的日志写法", checked)
+	t.Logf("checked logging style of %d subprocess example plugins", checked)
 }

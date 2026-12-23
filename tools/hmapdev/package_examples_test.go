@@ -76,7 +76,7 @@ func TestPackagingScriptPicksTargetArchArtifact(t *testing.T) {
 	mustMkdir(t, filepath.Join(mirror, "build"))
 	copyFile(t, scriptSrc, filepath.Join(mirror, "package", "build-examples.sh"))
 	// ★ symlink 目标必须是**绝对路径**：脚本与插件内部有 `cd`，
-	// 相对目标会相对**链接所在目录**解析（实测 `../../example/rtvoice` 从
+	// 相对目标会相对**链接所在目录**解析（`../../example/rtvoice` 从
 	// mirror/example/ 解析成了 mirror 的父目录 ⇒ 循环匹配不到任何插件，
 	// 表现为「成功 0 / 失败 0」而不报错）。
 	if err := os.Symlink(absOf(t, exampleSrc), filepath.Join(mirror, "example", "rtvoice")); err != nil {
@@ -99,7 +99,7 @@ func TestPackagingScriptPicksTargetArchArtifact(t *testing.T) {
 			continue
 		}
 		if err := os.Symlink(src, filepath.Join(mirror, name)); err != nil {
-			t.Logf("symlink %s（非致命）: %v", name, err)
+			t.Logf("symlink %s (non-fatal): %v", name, err)
 		}
 	}
 	// 脚本在找不到工具链时会尝试 `cd <sdk>/tools/hmapdev && go build`。
@@ -107,19 +107,19 @@ func TestPackagingScriptPicksTargetArchArtifact(t *testing.T) {
 	mustMkdir(t, filepath.Join(mirror, "tools"))
 	if err := os.Symlink(filepath.Join(absOf(t, sdkRoot), "tools", "hmapdev"),
 		filepath.Join(mirror, "tools", "hmapdev")); err != nil {
-		t.Logf("symlink tools/hmapdev（非致命）: %v", err)
+		t.Logf("symlink tools/hmapdev (non-fatal): %v", err)
 	}
 
 	// ★ OUT_DIR 必须传**绝对路径**：脚本内部有 `cd "$dir"`（进插件目录构建），
 	// 若 OUT_DIR 是相对的，后续 `mkdir -p`/`cp` 会解析到插件目录下 ——
-	// 实测那样会得到「脚本报成功、但 outDir 里只有 MANIFEST/SHA256SUMS」，
+	// 那样会得到「脚本报成功、但 outDir 里只有 MANIFEST/SHA256SUMS」，
 	// 看起来像"没有插件被构建"，其实产物落到了别处。
 	outDir := filepath.Join(mirror, "out")
 	cmd := exec.Command("bash", filepath.Join(mirror, "package", "build-examples.sh"), target, outDir)
 	cmd.Dir = mirror
 	cmd.Env = append(os.Environ(), "CGO_ENABLED=0")
 	scriptOut, err := cmd.CombinedOutput()
-	t.Logf("脚本输出:\n%s", scriptOut)
+	t.Logf("script output:\n%s", scriptOut)
 	if err != nil {
 		t.Fatalf("脚本失败: %v\n%s", err, scriptOut)
 	}

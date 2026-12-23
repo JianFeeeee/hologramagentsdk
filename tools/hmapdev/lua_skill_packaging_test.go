@@ -31,7 +31,7 @@ func TestLuaPackagingCollectsSkillAndRawfiles(t *testing.T) {
 		t.Fatal("找不到 Lua 打包分支")
 	}
 	// ★ 结束边界必须是 Lua 分支自己的 `return` + `}`，不能用
-	// "// Resolve build config" —— 实测那个注释在文件里**出现多次**
+	// "// Resolve build config" —— 那个注释在文件里**出现多次**
 	// （Go 路径里也有），用它截取会把 Go 分支一起包进来，
 	// 于是"Lua 分支没传 skills"这种变异测不出来。
 	endMark := "\t\tfmt.Printf(\"  packaged %s\\n\", hmapName)"

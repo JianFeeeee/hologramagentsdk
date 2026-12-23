@@ -9,7 +9,7 @@ package main
 // ## ★ 缺 sha256 的两道守卫与各自变异（复核前必读）
 // 缺 sha256 由**两道守卫**把守（语义文案 + 格式校验，见 rawfiles_fetch.go
 // 里那两段 if 上方的注释）。它们不能合并，否则要么对没写字段的人说"格式错"，
-// 要么让 `sha256: "abc"` 静默通过。实测三种变异：
+// 要么让 `sha256: "abc"` 静默通过。三种变异：
 //	A. 只短路空串守卫   → TestURLRawFileRequiresSha256 **红**（文案断言命中）
 //	B. 只短路格式守卫   → TestRawFileDeclStaticValidation **红**（长度/hex 用例）
 //	A+B 同时短路       → 两条都红
@@ -241,7 +241,7 @@ func TestURLRawFileRequiresSha256(t *testing.T) {
 	// 为什么：缺 sha256 有**两道守卫**（空串判定给语义文案；normalizeSHA256
 	// 给格式校验），两道都含 "sha256"。只断言 `Contains(err, "sha256")` 的
 	// 时候，短路掉空串守卫，归一点器的"必须是 64 位 hex（实际 0 位）"也能
-	// 满足它 —— 复核时就会误以为判据没咬住（实测发生）。
+	// 满足它 —— 复核时就会误以为判据没咬住。
 	// 这条断言守的是：对着一个**根本没写字段**的人，绝对不能回一句
 	// "你的格式不对"。那句话会把人引到去数 hex 位数，而不是去补字段。
 	if !strings.Contains(err.Error(), "必须") || !strings.Contains(err.Error(), "声明") {
@@ -273,7 +273,7 @@ func TestURLRawFileRequiresSha256(t *testing.T) {
 
 	// ## 变异说明（给下一个复核的人）
 	// 缺 sha256 由**两道守卫**把守（语义文案 + 格式校验，见 rawfiles_fetch.go
-	// 里那两段 if 上方的注释）。实测三种变异的真实结果：
+	// 里那两段 if 上方的注释）。三种变异的真实结果：
 	//	A. 只短路 `if TrimSpace(d.SHA256) == ""`   → **红**（文案断言命中：
 	//	   "必须是 64 位 hex（实际 0 位）"—— 对没写字段的人说格式错）
 	//	B. 只短路 `normalizeSHA256` 的报错            → **绿**（空串守卫已挡住，

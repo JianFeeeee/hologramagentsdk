@@ -453,8 +453,8 @@ def main():
     print(f"\n  {summary['overall_risk_level_cn']}")
     print(f"  overall risk score: {summary['overall_risk_score']}/100")
     print(f"  high-risk items: {summary['n_high_risk']} | "
-          f"中风险项: {summary['n_medium_risk']} | "
-          f"低风险项: {summary['n_low_risk']}")
+          f"medium-risk items: {summary['n_medium_risk']} | "
+          f"low-risk items: {summary['n_low_risk']}")
     print(f"\n  {summary['conclusion']}")
     print(f"\n{'='*60}")
 

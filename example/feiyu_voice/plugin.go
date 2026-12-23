@@ -85,7 +85,7 @@ func (p *Plugin) Start(s *sdk.PluginSDK) error {
 			},
 			"required": []string{"text"},
 		},
-		// 显式声明超时：内核默认 60s，CPU 上说话约 40s、唱歌 135s+（实测 sing 在 60s 被杀）。
+		// 显式声明超时：内核默认 60s，CPU 上说话约 40s、唱歌 135s+。
 		Timeout: "10m",
 	}, p.handleSay)
 
@@ -104,7 +104,7 @@ func (p *Plugin) Start(s *sdk.PluginSDK) error {
 			},
 			"required": []string{"score"},
 		},
-		// 显式声明超时：内核默认 60s，CPU 上说话约 40s、唱歌 135s+（实测 sing 在 60s 被杀）。
+		// 显式声明超时：内核默认 60s，CPU 上说话约 40s、唱歌 135s+。
 		Timeout: "10m",
 	}, p.handleSing)
 
@@ -119,7 +119,7 @@ func (p *Plugin) Start(s *sdk.PluginSDK) error {
 			},
 			"required": []string{"audio"},
 		},
-		// 显式声明超时：内核默认 60s，CPU 上说话约 40s、唱歌 135s+（实测 sing 在 60s 被杀）。
+		// 显式声明超时：内核默认 60s，CPU 上说话约 40s、唱歌 135s+。
 		Timeout: "10m",
 	}, p.handleConvert)
 

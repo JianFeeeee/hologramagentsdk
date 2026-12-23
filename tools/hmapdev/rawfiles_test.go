@@ -288,7 +288,7 @@ func TestAbsolutePathOutsideProjectIsRejected(t *testing.T) {
 	// ★ 关键：必须**造出真实存在的逃逸目标**。
 	// 初版用 `/etc/passwd` 之类的固定路径 —— 那是错的：在没有该文件的
 	// 环境里（如临时目录的父级），实现会因"文件不存在"报错，
-	// 于是**判据通过但那不是因为拒绝了逃逸**。实测变异（去掉前缀检查）
+	// 于是**判据通过但那不是因为拒绝了逃逸**。变异检查（去掉前缀检查）
 	// 没被咬住，正是这个原因：报错来自 Stat 失败，不是来自安全检查。
 	outside := t.TempDir()
 	if err := os.WriteFile(filepath.Join(outside, "secret.txt"), []byte("REDACTED"), 0o644); err != nil {

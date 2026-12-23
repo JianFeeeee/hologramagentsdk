@@ -26,7 +26,7 @@ type BuildConfig struct {
 // buildFailed 记录本次构建是否有平台失败。
 // 为什么要它：这两个构建函数遇到错误只是 Printf 后 return，而 cmdBuild 返回
 // void，于是**构建失败却以 0 退出**。调用方（批量重编脚本、CI、发版脚本）
-// 只能靠翻日志发现失败——实测中一个示例的 windows 目标编译失败，脚本却报
+// 只能靠翻日志发现失败——一个示例的 windows 目标编译失败，脚本却报
 // 「17/17 全绿」，并因此少产出 16 个 .hmap。
 // 判成功要看退出码，不能靠人读日志。
 var buildFailed bool
@@ -292,7 +292,6 @@ func buildBundle(plg *PlgConfig, outDir string, sdkPath string) {
 		// ★ 必须置 buildFailed。初版是 Printf + return，而 cmdBuild 的退出码
 		// 只由 buildFailed 决定 ⇒ 收集失败时**退出码 0 且没有产物**，
 		// 调用方（build-examples.sh / CI / 发版脚本）会把它当成成功。
-		// 实测就是这个洞让"rawfile 缺资源"一直没被发现。
 		fmt.Printf("  error: rawfiles: %v\n", rerr)
 		buildFailed = true
 		return
