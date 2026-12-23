@@ -280,7 +280,7 @@ func TestProcTemplate_ShmLayoutMatchesKernel(t *testing.T) {
 
 // stage 处理必须「拿锁 → 读 → handler → 只写脏字段 → 放锁」。
 // 只写脏字段是消除 lost update 的核心：只读插件零写入，
-// 不可能覆盖其他插件的改写（对照 C ABI 副本模型实测 35.8~36.8% 丢失）。
+// 不可能覆盖其他插件的改写（对照 C ABI 副本模型会丢失 35.8~36.8%）。
 func TestProcTemplate_StageFlowUsesLockAndDirtyWrite(t *testing.T) {
 	src := loadProcTemplate(t)
 

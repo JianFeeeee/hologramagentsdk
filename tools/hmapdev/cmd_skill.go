@@ -17,7 +17,7 @@ import (
 //     保留用户改过的版本会让它与工具链脱节 —— 而工具链的命令面会随版本变。
 //     （对比：`hmapdev build` 写出的适配器更新会**保护**用户修改，
 //     因为那是运行时代码；skill 只是说明文档。）
-//  2. **只装已实测存在的目标**，不扫 glob。不认识的目录建出来也没用，
+//  2. **只装已知存在的目标**，不扫 glob。不认识的目录建出来也没用，
 //     还会让用户以为装上了。
 
 // skillTarget 描述一个 agent 的 skills 目录。
@@ -26,7 +26,7 @@ type skillTarget struct {
 	rel  string // 相对 home
 }
 
-// knownSkillTargets 是已实测存在的 agent skills 目录。
+// knownSkillTargets 是已知存在的 agent skills 目录。
 var knownSkillTargets = []skillTarget{
 	{"pi", ".pi/agent/skills"},
 	{"claude", ".claude/skills"},

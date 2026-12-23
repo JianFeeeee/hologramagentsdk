@@ -12,13 +12,13 @@ import (
 // 知识属于 SDK（跟工具链同源、随 SDK 版本走），所以：
 //   · 源在 SDK 仓的 `skills/`
 //   · 装到各 agent 的 skills 目录由 `hmapdev skill install` 负责
-// ## 三条设计约束（都来自实际踩过的坑）
+// ## 三条设计约束
 //  1. **skill 要带版本**。SDK 与插件是协议绑定，工具链同理：
 //     旧 SDK 里的 skill 描述的命令面可能已经变了。所以 skill 目录名带
 //     版本（`skills/<name>/`），且安装时**总是覆盖**，不留"用户改过就保留"
 //     的分支 —— skill 是**工具生成物**，不是用户数据。
 //  2. **只装已知的 agent 目录**。agent 的 skills 路径没有统一标准，
-//     我们只能装到已实测存在的四个；不认识的目录宁可报告也不乱建。
+//     只装到已知存在的四个；不认识的目录宁可报告也不乱建。
 //  3. **幂等**。重复安装必须得到同一结果，否则「重装工具链」会
 //     在用户不知情时产生差异。
 // 运行：go test ./tools/hmapdev/ -run TestSkill -v
@@ -86,7 +86,7 @@ func listSkillNamesForTest(t *testing.T, dir string) []string {
 }
 
 // 每个 skill 必须是「目录 + SKILL.md」，且 frontmatter 有 name/description。
-// 这是各 agent 都能识别的最小契约（实测本机四个 agent 都用这个格式）。
+// 这是各 agent 都能识别的最小契约（四个 agent 都用这个格式）。
 func TestSkillSourceHasValidLayout(t *testing.T) {
 	// ★ 必须验**真实仓库**里的 skills/，而不是 TempDir。
 	src := repoSkillsDir(t)

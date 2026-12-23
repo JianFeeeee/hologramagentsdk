@@ -161,7 +161,7 @@ func validateRawFileDecls(decls []RawFileDecl) error {
 // checkStripPrefix 校验 strip_prefix 自身。
 // ★ 必须单独校验：`strip_prefix: ".."` 配条目 `../evil.txt` 时，
 // 剥完得到 `evil.txt` —— 看似合法，实际已经把穿越段"消化"掉了，
-// 而人读配置只会以为写错了目录。实测就是这个组合让穿越检查失效过一次。
+// 而人读配置只会以为写错了目录。
 func checkStripPrefix(p string) error {
 	v := strings.TrimSpace(p)
 	if strings.Contains(v, "\\") {

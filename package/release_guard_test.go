@@ -67,7 +67,7 @@ func TestNoStaleReleaseTagForDevVersion(t *testing.T) {
 		t.Fatal("读不到 meta.Version")
 	}
 	ver := string(m[1])
-	t.Logf("meta.Version = %s（开发阶段）", ver)
+	t.Logf("meta.Version = %s (development build)", ver)
 
 	// 不在这里调 git（CI 里可能没有完整历史）；只做静态提醒。
 	// 真正的 tag 检查在 TestReleaseWorkflowGuardsVersionMismatch 的路由保护里。

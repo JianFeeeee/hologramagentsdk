@@ -25,9 +25,8 @@ go {{.GoVersion}}
 require {{.SDKModule}} {{.SDKVersion}}
 {{if .SDKLocalPath}}
 // SDK 指向本机源码。
-// ★ 为何默认走 replace 而不是直接拉模块（2026-10-08 更新）：
-//   SDK 已从 gitcode 迁到 GitHub（module 路径 github.com/JianFeeeee/hologramagentsdk）。
-//   仓库虽在 GitHub，但本工程模板仍默认指向**本机源码**，原因与托管地无关：
+// ★ 为何默认走 replace 而不是直接拉模块：
+//   本工程模板默认指向**本机源码**：
 //   （1）hmapdev 装的是本机 SDK（~/.hologram/hmapdev/sdk），离线也能构建；
 //   （2）插件必须与内核的 SDK 版本严格一致，走网络拉会引入版本漂移；
 //   （3）内网/受限出口环境拉不到公共 proxy。
@@ -43,7 +42,7 @@ import (
 	"{{.SDKModule}}/sdk"
 )
 
-// ★★ 插件里**绝不能往 stdout 打印任何东西**（本注释是踩坑记录，2026-10-16）。
+// ★★ 插件里**绝不能往 stdout 打印任何东西**。
 // 子进程插件的 **stdout 是 JSON-RPC 协议通道**（与内核的帧都走它），
 // stderr 才是日志通道（SDK 侧 log.SetOutput(os.Stderr)）。
 // 用 fmt.Printf 打一行日志 ⇒ 内核 readLoop 收到一段非 JSON 文本，

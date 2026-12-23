@@ -76,7 +76,7 @@ func reg(s *sdk.PluginSDK, p *P) {
 	}
 	if len(dups) != 0 {
 		t.Fatalf("★ 注释里的示例注册被当成真注册，实际 %v —— "+
-			"这会让\"已修好\"的插件照样告警（实测踩过）", dups)
+			"这会让\"已修好\"的插件照样告警", dups)
 	}
 }
 
