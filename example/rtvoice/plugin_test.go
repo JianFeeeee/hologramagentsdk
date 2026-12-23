@@ -1,9 +1,6 @@
 package main
 
-// 插件侧策略判据（plan.md 十一.四 空白 1 的"策略归插件"那一侧）。
-//
 // 这些判据钉的是**攒批与当前态**的语义，与内核的 rt 契约互相独立：
-//
 //	内核保证：新输入能打断旧输出（rtSlot 单槽）
 //	本插件保证：喂进去的东西是**当前态**，不是事件流水
 
@@ -15,7 +12,6 @@ import (
 )
 
 // outRecorder 是 emit 的并发安全记录器。
-//
 // ★ 为什么不能把 []string 直接挂在测试里（初版就这么写，-race 当场抓到）：
 // emit 会被**定时器 goroutine**（armWindow 的 AfterFunc）调用，而测试主
 // goroutine 同时在读 —— 两个 goroutine 访问同一 slice，一个 append 一个
@@ -48,7 +44,6 @@ func newTestPlugin(t *testing.T) (*Plugin, *outRecorder) {
 
 // TestPlugin_KeyOverwritesKeepOnlyLatest 是「当前态表」的核心判据：
 // 同 key 多次更新，批次里**只有最新那个值**，旧值不得出现。
-//
 // 若把 table 改成 append 的列表，本判据会看到旧值 —— 那正是计划明令禁止的
 // "积压即过期"（§一：rt 的处理表是 key → 最新值 的覆盖表）。
 func TestPlugin_KeyOverwritesKeepOnlyLatest(t *testing.T) {
@@ -79,7 +74,6 @@ func TestPlugin_KeyOverwritesKeepOnlyLatest(t *testing.T) {
 
 // TestPlugin_TurnpointClosesWindowImmediately 钉住拐点强制关窗：
 // 说完（speech_done）到达时**立刻**送出，不等窗口到点。
-//
 // 若去掉拐点判断，要等满窗口（这里设 5s）才送出 —— 本判据会超时。
 func TestPlugin_TurnpointClosesWindowImmediately(t *testing.T) {
 	p, out := newTestPlugin(t)
@@ -126,7 +120,6 @@ func TestPlugin_EmptyValueDoesNotOverwrite(t *testing.T) {
 }
 
 // TestPlugin_EmptyBatchIsNotEmitted 钉住：没有内容时**不投空消息**。
-//
 // 空批次会对 rtchild 产生一次无意义的打断（它要求"有输入就打断"），
 // 那会让用户在静默期也看到模型空跑一轮。
 func TestPlugin_EmptyBatchIsNotEmitted(t *testing.T) {
@@ -196,8 +189,6 @@ func TestPlugin_BatchRenderingIsCurrentStateOnly(t *testing.T) {
 	}
 }
 
-// TestPlugin_OutputIsTextOnly 钉住用户裁定 R6：
-// 内核写进 outputch(rt) 的是**文本**，插件负责怎么展示。
 func TestPlugin_OutputIsTextOnly(t *testing.T) {
 	p, _ := newTestPlugin(t)
 

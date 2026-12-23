@@ -70,9 +70,6 @@ func exprString(fset *token.FileSet, e ast.Expr) string {
 
 // normalize 归一化类型串：抹掉包路径与指针/切片等修饰差异，只比基础类型。
 func normalize(s string) string {
-	// 抹掉所有空白：gofmt 打印 "interface{}" 而反射给 "interface {}"，
-	// 这是**打印格式差异**，不是类型差异 —— 我第一版没抹空白，
-	// 结果判据把每个复合类型都误报成"类型不符"。
 	s = strings.Join(strings.Fields(s), "")
 	if i := strings.LastIndex(s, "."); i >= 0 && !strings.Contains(s, "]") {
 		s = s[i+1:]
@@ -83,11 +80,9 @@ func normalize(s string) string {
 var _ = fmt.Sprintf
 
 // TestMockSDKToolDefMatchesSDK 保证 mocksdk 的 ToolDef 与公共 SDK **逐字段对齐**。
-//
 // 为什么必须有：mocksdk 是 yaegi 解释执行时的替身 SDK。插件作者用它本地调试，
 // 少一个字段就会"写了声明却不报错"，直到编译安装后才发现声明没被内核读到。
 // 这种不一致极难察觉，且**不会让任何现有测试失败** —— 所以要显式钉住。
-//
 // 这不是理论风险：RecallPolicy、ParallelSafe、Serial 三个字段就是先后漂移的
 // （主 SDK 先加，mocksdk 没跟上）。
 func TestMockSDKToolDefMatchesSDK(t *testing.T) {

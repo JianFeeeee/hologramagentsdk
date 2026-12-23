@@ -1,28 +1,12 @@
 package main
 
 // 构建期检查：同一 stage 被重复注册。
-//
 // ## 为什么在构建期（而不是运行期）
-//
 // 工具链生成的 proc_main 把 stage handler 存在 map 里（stage 名为键）：
-//
 //	stageHandlers[string(stage)] = handler   // 后者静默覆盖前者
-//
-// 于是写成两行注册就会丢功能 —— 更糟的是，如果其中一个是**权限门**，
-// 覆盖就意味着**权限被静默关掉**（2026-10-18 真实事故：那几版 QQ 插件里
-// 任何人发消息都能调任何工具）。
-//
 // 这类错误编译器不报、运行时不报错、内核日志看着正常（`2 handlers [qq qq]`），
 // 只有**源码静态检查**能发现。
-//
-// ## 为什么告警在构建期而非运行期
-//
-// 用户原话：「本身工具链这个编译器警告就是给开发者看的」。
-// 运行期日志是给**运维/用户**看的，开发者看不到；而构建是开发者必经的一步，
-// 告警打在构建输出里他必然看见。
-//
 // ## 为什么是告警而不是错误
-//
 // 存量插件里重复注册可能是本意（权限门 + 埋点分两处写）。
 // 直接 fail 会让它们升 SDK 后无法构建。告警足够达到"开发者能发现"的目的，
 // 想消除告警就把多个功能合并进同一个 handler。
@@ -41,7 +25,6 @@ var stageRegRe = regexp.MustCompile(`\.RegisterStage\(\s*(?:sdk\.)?(Stage[A-Za-z
 
 // duplicateStageRegs 扫描目录下的 .go 源码（排除测试与生成文件），
 // 返回 "Stage名 -> 出现次数" 中次数 > 1 的项。
-//
 // 只看 RegisterStage 的第一个参数是否为**同一个 stage 常量**。
 // 不做语义分析（不需要）：同一 stage 注册两次就是这个 bug 的充要形态。
 func duplicateStageRegs(dir string) (map[string]int, error) {
@@ -64,11 +47,6 @@ func duplicateStageRegs(dir string) (map[string]int, error) {
 			continue
 		}
 		// ★ 必须**逐行跳注释**：注释掉的示例注册不计入。
-		//
-		// 这个检查器第一版直接对全文跑正则，把插件里“当初写错了、现在
-		// 保留在注释里当教训”的那几行也统计进去，于是修好之后照样报
-		// “注册了 3 次”（实测）。而“注释里有、代码里没有”这个陷阱
-		// 在本项目已经绊倒过好几次 —— 这次轮到检查器自己。
 		inBlock := false
 		for _, ln := range strings.Split(string(b), "\n") {
 			code := strings.TrimSpace(ln)
@@ -112,7 +90,6 @@ func duplicateStageRegs(dir string) (map[string]int, error) {
 }
 
 // warnDuplicateStageRegs 打印构建期告警（不中断构建）。
-//
 // 返回是否有重复（供调用方决定是否在汇总里体现）。
 func warnDuplicateStageRegs(dir string) bool {
 	dups, err := duplicateStageRegs(dir)

@@ -1,12 +1,9 @@
 package main
 
 // 随包 skill 打包的判据。
-//
 // 约定（与 rawfile/ 平行但**意图不同**）：
-//
 //	skill/<name>/SKILL.md   每个子目录一个 skill，登记给 skillmgr
 //	skill/<name>/skill.json
-//
 // 为什么与 rawfile 分开：内核需要知道**哪些是要注册的**。
 // 靠子路径名猜（rawfile/skills/）是隐式约定，本仓为此吃过亏。
 
@@ -82,7 +79,6 @@ func TestNoSkillDirIsFine(t *testing.T) {
 }
 
 // ★★ 判据：skill/ 下放**文件**要报错（几乎肯定是放错了）。
-//
 // 静默跳过会让"我加的 skill 没生效"变成无提示的谜题。
 func TestFileInSkillDirIsRejected(t *testing.T) {
 	root := mkSkillProject(t, map[string]string{

@@ -10,7 +10,6 @@ import (
 )
 
 // sdkVersionEntry 是本地 SDK 存储里的一个版本。
-//
 // Dir 是存储目录名（历史上有 "v0.8.0" 与 "1.2.0" 两种写法都出现过，所以
 // 目录名与规范化版本号要分开存），Version 是去掉 v 前缀的 x.y.z。
 type sdkVersionEntry struct {
@@ -89,12 +88,10 @@ func listInstalledSDKs() []sdkVersionEntry {
 }
 
 // ResolveSDKForProject 按项目声明的 SDK 版本（plg.json 的 "sdk" 字段）在本地存储里定位 SDK。
-//
 // 声明必须是**完整版本号**（x.y.z，如 "1.2.0"）：SDK 的版本纪律是「跟随内核中版本，
 // patch 位恒为 .0」（内核的 patch 不碰公开接口 → SDK 不跟版），所以一条内核线
 // 只对应一个 SDK 版本号，写 "1.2" 这种区间写法既不必要、又容易让人以为
 // 「同一条线里还能挑不同 SDK」。工具链直接拒它，顺便把这条规矩说清楚。
-//
 // 找不到时必须报**可执行**的错误：列出已装版本 + 可直接粘贴的安装命令 ——
 // 只说 "not found" 会让人以为是工具链坏了。
 func ResolveSDKForProject(declared string) (dir, version string, err error) {

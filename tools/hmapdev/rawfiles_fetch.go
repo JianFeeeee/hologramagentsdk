@@ -1,56 +1,36 @@
 package main
 
 // rawfile 的**外部依赖**：url 下载 + sha256 强制校验 + 构建期展开。
-//
 // ## 为什么需要这一段
-//
 // `rawfile/` 里的东西**不进版本库**（见 rawfile/.gitignore 的理由：上百兆
 // 二进制 + 每次升级一个巨型 diff）。代价是干净克隆拿不到资源，打出的包
 // 缺 sidecar / 缺内嵌 node，而构建日志照旧写着"成功"。
-//
 // 解法不是把二进制塞进 git，而是让 plg.json **声明**它们从哪来：
-//
 //	"rawfiles": [
 //	  { "name": "runtime/pi", "url": "https://host/pi-1.2.3.tar.gz",
 //	    "sha256": "…64 hex…", "os": "linux", "arch": "amd64",
 //	    "format": "tar.gz", "strip_prefix": "package/" }
-//	]
-//
 // 构建时：下载 → 校验 sha256 → （归档则）展开到暂存目录 → 逐条目打进 .hmap。
 // 包内路径仍是 `rawfile/<name>`（归档展开后是 `rawfile/<name>/<归档内相对路径>`），
 // 所以**运行期读取代码零改动**，`{rawfile}` 的语义也一字不变。
-//
 // ## 为什么拆成"预取"与"收集"两段
-//
-// `collectRawFiles` 原来的契约是**纯本地遍历**：它只 `os.Stat` 磁盘，不联网。
-// 保留这条契约很重要 —— 打包循环里（bundle 模式每平台一次、单目标模式每个
-// target 一次）重跑它不会产生网络副作用，且它的单测不需要任何服务器。
-//
 // 于是新增 `ensureRawFileDownloads`（**只在 cmdBuild 开头调一次**）负责全部
 // I/O：校验声明、按平台过滤、下载、验 sha、展开，把结果记账在 decl 上
 // （`resolved` / `materialized` / `skipped`）。`collectRawFiles` 随后只读账。
-//
 // 反过来做（在 collectRawFiles 里下载）会带来三个具体问题：同一资源被下载
 // N 次、单测被迫起 HTTP 服务、以及"打包到一半才联网失败"导致已写出的
 // .hmap 是半成品。
-//
 // ## 缓存
-//
 // `${HOMEAGENT_RAWFILE_CACHE}` 或 `~/.homeagent/hmapdev/cache/rawfiles/`
 // （与 `hmapdev sdk install` 的 store 同级，不新开概念）。
-//
 //   <cache>/<sha256>            下载到的原始字节，**文件名就是校验和**
 //   <cache>/<sha256>-<key8>/    归档展开结果 + .ready 标记（key8 = format+strip 的摘要）
-//
 // 内容寻址带来三条性质，都是判据要的：
-//
 //  1. 命中判据是"文件存在**且**实算 sha256 等于文件名" —— 缓存被改/截断
 //     不会被当成命中（只判 Stat 会让改过的缓存静默进包）。
 //  2. 命中即返回 ⇒ 全程零网络 ⇒ 断网可重跑（口径 5）。
 //  3. 展开结果也按 (sha, format, strip_prefix) 记账 ⇒ 重复构建不重复解压。
-//
 // ## 校验对象
-//
 // sha256 校验的是**下载到的原始归档字节**，不是展开后的内容。
 // 展开是不可逆的（mode/symlink/顺序都可能丢），校验展开结果等于换了个
 // 更弱且更难对上上游发布的判据。归档字节可被上游直接发布与核对。
@@ -77,10 +57,7 @@ import (
 const rawFileCacheEnv = "HOMEAGENT_RAWFILE_CACHE"
 
 // rawFileDownloadTimeout 是单个资源的下载上限。
-//
 // 5 分钟不是拍的：内嵌 node 单文件 122MB，慢链路（500KB/s）也要 4 分钟。
-// 曾经用 30s（沿用 sdk install 的值）—— 那对 SDK 源码包够，对 122MB 二进制
-// 必然超时，表现为"断网"这种完全错误的归因。
 const rawFileDownloadTimeout = 5 * time.Minute
 
 // rawFileCacheDir 返回缓存根目录。
@@ -97,12 +74,9 @@ func rawFileCacheDir() (string, error) {
 	return filepath.Join(home, ".homeagent", "hmapdev", "cache", "rawfiles"), nil
 }
 
-// ---------------------------------------------------------------------------
 // 声明校验
-// ---------------------------------------------------------------------------
 
 // validateRawFileDecls 做**静态**校验（不联网、不碰缓存）。
-//
 // 为什么要在下载之前单独做：配置错误（缺 sha256、字段混用）是最常见的一类，
 // 而它们的正确报错时机是"编译之前、下载之前" —— 否则用户先等一次 122MB
 // 下载或一次交叉编译，才看到"你少写了个字段"。
@@ -118,8 +92,6 @@ func validateRawFileDecls(decls []RawFileDecl) error {
 			return fmt.Errorf("%s: 既没有 from 也没有 url（不知道资源从哪来）", where)
 		}
 		if hasFrom {
-			// 本地来源不允许挂"外部依赖"的字段：挂了也不会生效，
-			// 而"我设了 os 却没生效"是最难查的那类缺陷。
 			for k, v := range map[string]string{
 				"name":         d.Name,
 				"sha256":       d.SHA256,
@@ -139,18 +111,14 @@ func validateRawFileDecls(decls []RawFileDecl) error {
 			return fmt.Errorf("%s: %w", where, err)
 		}
 		// ★ 口径 2：缺 sha256 直接失败，不允许 warning 后继续。
-		//
 		// ## 下面两道守卫**故意冗余**，不要"化简"成一道
-		//
 		// 第一道（空串判定）负责**语义文案**：告诉人"你没写这个字段"。
 		// 第二道（normalizeSHA256）负责**格式校验**：64 位、合法 hex。
-		//
 		// 为什么两者不能合并：
 		//   · 只留第二道：空串的报错会变成"sha256 必须是 64 位 hex（实际 0 位）"
 		//     —— 对着一个**根本没写**字段的人说"格式不对"，方向全错；
 		//   · 只留第一道：`sha256: "abc"` 会静默通过，然后在下载后比对时
 		//     变成一个永远不相等的神秘校验失败（而不是"你写错了"）。
-		//
 		// ★ 副作用（必读，复核时会碰到）：因为是两道，**单点变异**（短路掉
 		// 任一道）都不会让判据变红 —— 空串会被另一道以"长度 0"挡下，
 		// 报错里同样含 "sha256"。要看到判据红必须**两点同时短路**。
@@ -158,9 +126,6 @@ func validateRawFileDecls(decls []RawFileDecl) error {
 		// 文案断言：单点短路时它不会红，但它守住了"别在重构里把这句好文案
 		// 删成归一化器的附带消息"。
 		if strings.TrimSpace(d.SHA256) == "" {
-			// 为什么不能"没写就不校验"：不校验的下载是**信任传输通道**，
-			// 一次中间人/一次上游覆盖就换掉了进包的可执行文件；而 SHA 缺失
-			// 不会在运行期暴露成任何症状 —— 它只会让"包内容"悄悄变成别的东西。
 			return fmt.Errorf(
 				"%s（name=%q）: url 来源**必须**声明 sha256（64 位 hex）—— "+
 					"不校验的下载等于信任传输通道，且出问题不会有任何症状", where, d.Name)
@@ -194,7 +159,6 @@ func validateRawFileDecls(decls []RawFileDecl) error {
 }
 
 // checkStripPrefix 校验 strip_prefix 自身。
-//
 // ★ 必须单独校验：`strip_prefix: ".."` 配条目 `../evil.txt` 时，
 // 剥完得到 `evil.txt` —— 看似合法，实际已经把穿越段"消化"掉了，
 // 而人读配置只会以为写错了目录。实测就是这个组合让穿越检查失效过一次。
@@ -215,7 +179,6 @@ func checkStripPrefix(p string) error {
 }
 
 // checkRawFileName 校验声明的包内名（相对 rawfile/ 根）。
-//
 // 为什么这么严：它会被拼成 `rawfile/<name>` 写进 .hmap，而 .hmap 由内核
 // 解包到插件目录。`../` 或绝对路径在这里就等于**往插件目录外写文件**
 // （与 sdk/rawfiles.go 里"必须拒绝路径穿越"是同一个面）。
@@ -288,12 +251,9 @@ func inferFormatFromURL(rawurl string) string {
 	return ""
 }
 
-// ---------------------------------------------------------------------------
 // 平台过滤
-// ---------------------------------------------------------------------------
 
 // effectiveTargets 返回"本次构建真正要产出的平台"。
-//
 // ★ 关键：过滤器按**构建目标**判，不是按宿主。
 // 交叉编译 linux/amd64 插件时，配一台 darwin 宿主不该决定打进哪个 node。
 func effectiveTargets(plg *PlgConfig, bundle bool, targets []string) []string {
@@ -325,7 +285,6 @@ func normalizeTarget(t string) string {
 }
 
 // declMatchesTargets 报告某条声明是否适用于本次构建的任一平台。
-//
 // 空 os/arch = 不限。都声明则必须**同时**匹配（AND），与 Go 的 build tag 同义。
 func declMatchesTargets(d RawFileDecl, targets []string) bool {
 	wantOS := strings.ToLower(strings.TrimSpace(d.OS))
@@ -349,12 +308,9 @@ func declMatchesTargets(d RawFileDecl, targets []string) bool {
 	return false
 }
 
-// ---------------------------------------------------------------------------
 // 缓存 + 下载
-// ---------------------------------------------------------------------------
 
 // ensureCachedFile 保证 dst 处有一份**校验通过**的文件，返回是否走了网络。
-//
 // corrupted 报告"缓存存在但校验不符" —— 这个事实必须传到错误信息里：
 // 断网 + 缓存损坏时，用户需要知道是"缓存被改过"，而不是"网断了"。
 func ensureCachedFile(dst, url, wantSHA string) (downloaded, corrupted bool, err error) {
@@ -363,8 +319,6 @@ func ensureCachedFile(dst, url, wantSHA string) (downloaded, corrupted bool, err
 		if hashErr == nil && got == wantSHA {
 			return false, false, nil // 命中：零网络
 		}
-		// 不命中就删掉：留着一个内容与方法名（= sha）不符的文件，
-		// 下次仍不命中，且占着空间让人以为缓存是好的。
 		_ = os.Remove(dst)
 		corrupted = true
 	}
@@ -445,13 +399,10 @@ func shortSHA(s string) string {
 	return s
 }
 
-// ---------------------------------------------------------------------------
 // 预取：cmdBuild 开头调一次
-// ---------------------------------------------------------------------------
 
 // ensureRawFileDownloads 处理全部 url 声明：平台过滤 → 下载/校验/缓存 →
 // （归档则）展开 → 记账到 decls[i].materialized。
-//
 // 幂等：第二次调用不会重复下载（缓存命中）也不会重复展开（.ready 标记）。
 func ensureRawFileDownloads(decls []RawFileDecl, targets []string) error {
 	if len(decls) == 0 {
@@ -499,11 +450,6 @@ func ensureRawFileDownloads(decls []RawFileDecl, targets []string) error {
 		}
 		if format == "" {
 			// 非归档：单文件按现状直接落地。
-			//
-			// 权限统一 0755：没有 mode 字段可声明（本版口径），而随包资源里
-			// 最典型的就是 node 可执行文件 —— 用缓存目录的默认权限（0600）
-			// 会让包里出现一个"存在但不可执行"的 node，症状是 agent_up 报
-			// “找不到 node”而文件明明就在那里。
 			d.materialized = []rawEntry{{
 				src:    archivePath,
 				zip:    filepath.ToSlash(path.Join(RawFilesPrefix, d.Name)),
@@ -529,7 +475,6 @@ func orAny(s string) string {
 }
 
 // materializeArchive 把归档展开到缓存里的暂存目录，返回逐条目清单。
-//
 // 暂存目录名带上 (format, strip_prefix) 的摘要：同一份归档用不同
 // strip_prefix 声明两次（不同 name）不会互相踩。
 func materializeArchive(archivePath, sha, format, stripPrefix, name, cacheRoot string) ([]rawEntry, error) {
@@ -599,12 +544,9 @@ func sha256Hex(s string) string {
 	return hex.EncodeToString(sum[:])
 }
 
-// ---------------------------------------------------------------------------
 // 归档展开（构建期；运行期仍是零解压）
-// ---------------------------------------------------------------------------
 
 // checkArchiveRelPath 校验归档条目/剥前缀后的相对路径。
-//
 // ★ 这是安全边界：条目名来自**下载来的归档**（可能被替换过），
 // `../../plugin.bin` 这种条目能往插件目录外写任意文件。
 func checkArchiveRelPath(rel string) error {
@@ -629,7 +571,6 @@ func checkArchiveRelPath(rel string) error {
 }
 
 // extractArchiveTo 展开归档到 dst。
-//
 // 规则：
 //   - strip_prefix 剥完必须仍在 dst 内（含 `..` / 绝对路径直接报错）；
 //   - 同一路径出现两次 → 报错（不静默取一边：后写覆盖会让"哪个版本进包"

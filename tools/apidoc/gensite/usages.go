@@ -10,7 +10,6 @@ import (
 )
 
 // Usage 是一条真实用法：某个示例插件在某行用了这个 API。
-//
 // 为什么要有它：API 参考最容易变成「签名罗列」——读者看得到参数，
 // 却不知道该怎么用。SDK 的源码注释里几乎没有可运行示例（实测只有 7 行缩进
 // 代码块），但 example/ 下有 21 个**真实可编译**的示例插件。把它们里的调用点
@@ -25,7 +24,6 @@ type Usage struct {
 var callRe = regexp.MustCompile(`\.([A-Z][A-Za-z0-9_]*)\s*\(`)
 
 // scanUsages 遍历 example/ 下所有 .go 文件，找出每个 API 的真实调用点。
-//
 // names 是要找的符号名集合（越小越快）。只扫 example/，不扫 tools/——
 // 工具链自己也会调 SDK，那属于内部实现，不是「用法示例」。
 func scanUsages(exDir string, names map[string]bool) map[string][]Usage {

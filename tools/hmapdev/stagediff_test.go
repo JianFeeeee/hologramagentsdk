@@ -9,11 +9,6 @@ import (
 
 // 本测试验证 tmplLinuxBridge 中 snapshotWritable + changedFieldsOnly 的语义。
 // 该语义于 2026-09 落地并经本测试锁定（历史依据见 git log --grep=hmapdev）。
-// 模板字符串本身无法直接单测，这里以同一份逻辑复刻，防止回归。
-// ❗ 模板与本文件须同步修改。
-//
-// 关键陷阱（第一版实现踩过）：stageContextWritable 返回的切片字段与 sc 共享底层数组，
-// handler 原地改元素时"before 快照"会跟着变，diff 看不到变更 → 修复静默失效。
 // 故 before 必须是**序列化后的字符串快照**。
 
 func writable(sc *sdk.StageContext) map[string]interface{} {
@@ -85,7 +80,6 @@ func diffOnly(before map[string]string, after map[string]interface{}) map[string
 }
 
 // 只读插件（如 weather 的 AfterToolcall）不改任何字段 → 零回传。
-// 这是修复 lost update 的关键：旧实现会回传它收到的旧快照，覆盖 sanitizer 的清洗结果。
 func TestChangedFieldsOnly_ReadOnlyPluginReturnsNothing(t *testing.T) {
 	sc := &sdk.StageContext{
 		RawMessage: "hello",
@@ -182,7 +176,6 @@ func TestChangedFieldsOnly_ClearedSliceIsReturnedAsEmpty(t *testing.T) {
 }
 
 // 复刻现网场景（实验 13）：sanitizer 清洗后 weather 只读回传，清洗结果不得被覆盖。
-// 旧实现下 weather 会回传自己收到的旧快照（含脏数据），覆盖 sanitizer 的清洗（丢失率 1.6~4.3%）。
 func TestChangedFieldsOnly_ProductionScenarioNoOverwrite(t *testing.T) {
 	dirty := "天气：晴 \x1b[31m28°C\x1b[0m"
 	clean := "天气：晴 28°C"

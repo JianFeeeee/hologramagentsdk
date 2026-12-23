@@ -1,22 +1,13 @@
 package main
 
 // Lua 插件的打包路径也必须收集 skill。
-//
-// ## 缺陷（2026-10-18 实测）
-//
 // `buildTarget` 里 Go 路径会调 collectRawFiles + collectSkillFiles，
 // 而 **Lua 路径是另一段代码**，直接 `createHmap(out, pkgFiles)` ——
 // 完全不走 rawfile/skill 收集。
-//
-// 实测：给 luademo 加了 skill/luademo-tools/SKILL.md 后，
-// 打出的 `linux_amd64_lua_demo_lua.hmap` 里 skill 条目数为 **0**。
-//
 // 这对 Lua 插件伤害更大：Go 插件至少有 RegisterTool 的 Description
 // 作为文档位，而 Lua 插件向 agent 说明自己的**唯一**途径就是 skill。
 // 缺了它，一个功能完整的 Lua 插件对模型来说是隐形的。
-//
 // ## 判据
-//
 // 断言 Lua 分支里出现 collectRawFiles + collectSkillFiles，
 // 并且最终走 createHmapWithRaw（而不是只包 pkgFiles 的 createHmap）。
 
@@ -52,9 +43,6 @@ func TestLuaPackagingCollectsSkillAndRawfiles(t *testing.T) {
 	lua := src[i : i+j]
 	_ = endMark
 
-	// ★★ 只查符号存在是不够的（实测：把 createHmapWithRaw 换回 createHmap，
-	// 判据依然通过 —— 因为那行 `createHmapWithRaw` 的字符串还在注释里）。
-	// 必须断言：收集到的 raws/skills 确实**传给了** createHmapWithRaw。
 	for _, want := range []struct{ sym, why string }{
 		{"collectRawFiles", "Lua 插件带不上 rawfile（随包资源全部丢失）"},
 		{"collectSkillFiles", "Lua 插件带不上 skill（它对模型来说是隐形的）"},

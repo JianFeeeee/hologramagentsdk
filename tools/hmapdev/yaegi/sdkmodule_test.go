@@ -3,9 +3,6 @@ package yaegi
 import "testing"
 
 // isSDKModule 必须同时认新旧两个 SDK module 名。
-//
-// 迁移（gitcode → github）后只认新名会让 findSDKGoPath 对**存量插件**
-// （go.mod 里仍是旧名）找不到 SDK 源码路径，且**静默**退化到兜底分支。
 func TestIsSDKModuleAcceptsBothNames(t *testing.T) {
 	cases := []struct {
 		s    string

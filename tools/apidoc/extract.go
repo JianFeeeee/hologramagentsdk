@@ -1,5 +1,4 @@
 // Command apidoc 从 SDK 源码提取公开 API 面，输出 JSON 供文档站生成使用。
-//
 // 设计约束：
 //   - **只用标准库**（go/ast、go/parser、go/token）——不需要网络、不依赖
 //     golang.org/x/tools，clone 下来就能跑。
@@ -93,7 +92,7 @@ func main() {
 		return !strings.HasSuffix(fi.Name(), "_test.go")
 	}, parser.ParseComments)
 	if err != nil {
-		log.Fatalf("解析 %s 失败: %v", *pkgdir, err)
+		log.Fatalf("failed to parse %s: %v", *pkgdir, err)
 	}
 
 	var result Package
@@ -139,7 +138,7 @@ func main() {
 	}
 
 	if err := applyTiers(&result); err != nil {
-		log.Fatalf("应用能力分层失败: %v", err)
+		log.Fatalf("failed to apply capability tiers: %v", err)
 	}
 
 	data, err := json.MarshalIndent(result, "", "  ")
@@ -153,7 +152,7 @@ func main() {
 	if err := os.WriteFile(*out, append(data, '\n'), 0o644); err != nil {
 		log.Fatal(err)
 	}
-	fmt.Fprintf(os.Stderr, "提取 %d 个符号 → %s\n", len(result.Symbols), *out)
+	fmt.Fprintf(os.Stderr, "extracted %d symbols → %s\n", len(result.Symbols), *out)
 }
 
 func oneLine(s string) string {
@@ -260,7 +259,6 @@ func makeValue(fset *token.FileSet, v *doc.Value, kind, pkgdir string) []Symbol 
 }
 
 // makeInterface 从接口类型的 AST 直接读方法。
-//
 // 注意：不能用 doc.Type.Methods —— 那个字段只收集**具名类型的方法声明**
 // （即 `func (x T) M()`），不含接口内嵌的方法列表。接口成员只能在 AST 的
 // InterfaceType.Methods 里拿到。

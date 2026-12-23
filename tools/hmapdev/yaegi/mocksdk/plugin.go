@@ -92,7 +92,6 @@ type ToolDef struct {
 	ContextPolicy string                 `json:"context_policy,omitempty"`
 	RecallPolicy  string                 `json:"recall_policy,omitempty"`
 	// ParallelSafe / Serial 与公共 SDK 的同名声明项**逐字对齐**。
-	//
 	// ⚠️ 不要只补主 SDK 就以为完事：mocksdk 是 yaegi 解释执行用的**替身**，
 	// 少一个字段，插件作者在本地调试时"写了声明却不报错"，编译安装后才发现
 	// 声明没生效 —— 这种不一致极难察觉（黑名单不会自动跟上新执行能力）。
@@ -101,7 +100,6 @@ type ToolDef struct {
 	Serial       bool `json:"serial,omitempty"`
 
 	// Timeout 是工具自声明的超时（如 "5m"）。
-	//
 	// 与公共 SDK 的 ToolDef.Timeout 逐字对齐：内核按
 	// max(声明值, 参数里的 timeout) 计算，并夹到 10 分钟上限。
 	// 缺这个字段，本地 yaegi 调试时写 Timeout 不报错，
@@ -109,7 +107,6 @@ type ToolDef struct {
 	Timeout string `json:"timeout,omitempty"`
 
 	// PathArgs 声明本工具的参数里**哪些是文件系统路径**（参数名列表）。
-	//
 	// 与公共 SDK 逐字对齐：内核据此在执行前做沙箱判定与写前留档。
 	// 缺这个字段的后果与上面 Timeout 完全同类 —— 本地 yaegi 调试时写了
 	// `PathArgs` 不报错，编成 plugin.bin 装进内核后声明被忽略、
@@ -117,7 +114,6 @@ type ToolDef struct {
 	PathArgs []string `json:"path_args,omitempty"`
 
 	// NetworkArgs 声明本工具的参数里**哪些是网络地址**（参数名列表）。
-	//
 	// 与公共 SDK 逐字对齐：内核据此在执行前判 allow_network。
 	NetworkArgs []string `json:"network_args,omitempty"`
 }
@@ -141,9 +137,6 @@ type IOInjector interface {
 	InjectText(source, channel, text string)
 	InjectTextNoMemory(source, channel, text string)
 	// InjectInputSync 注入输入事件并同步等待 agent 回复（无回复时返回空串）。
-	// 通道类插件（qq / a2a 等）靠它完成「收到入站 → agent 处理 → 回复取回」闭环，
-	// 而 mock 此前只有带 flags 的 InjectInputSyncOpts、没有这个零值糖——
-	// 于是一个能在 plugin.bin 里编译通过、在 yaegi 下却调不通的方法就长住了。
 	InjectInputSync(source, channel, text string) string
 	// 1.1.0 媒体注入。与公共 SDK 同构：插件在 yaegi 下调得通的方法，
 	// 编成 plugin.bin 后必须也调得通，否则调试期与真实运行行为不一致。
@@ -289,7 +282,6 @@ type Relation struct {
 }
 
 // Triple 与公共 SDK 同构。
-//
 // ❗字段名曾是 `Predicate`，而公共 SDK 一直叫 `Relation`。
 // yaegi 解释器下插件写 `Relation:` 会报未知字段，写 `Predicate:` 则在
 // 编成 plugin.bin 时报错——谁都不对。没人发现是因为没有任何代码

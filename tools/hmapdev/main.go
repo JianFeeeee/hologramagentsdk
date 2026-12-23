@@ -35,11 +35,6 @@ func main() {
 }
 
 // printVersion 输出工具链自身的版本身份。
-//
-// 为何必须有：此前工具链不报版本，而插件产物与内核是**协议绑定**的——
-// 手里是哪一版工具链、能不能配当前内核，只能靠翻文件名或猜。
-// 版本号来自 meta.Version（与 SDK 发布同源，由 -ldflags -X 注入）；
-// lnflags 未注入时它是源码里的默认值，此时提示它可能是开发构建。
 func printVersion() {
 	printVersionTo(os.Stdout)
 }

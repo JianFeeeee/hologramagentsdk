@@ -270,7 +270,7 @@ def main():
     args = parser.parse_args()
     
     if not os.path.isdir(args.input_dir):
-        print(f"错误：目录不存在: {args.input_dir}", file=sys.stderr)
+        print(f"error: directory does not exist: {args.input_dir}", file=sys.stderr)
         sys.exit(1)
     
     result = find_duplicates(args.input_dir, args.threshold)
@@ -280,7 +280,7 @@ def main():
     if args.output:
         with open(args.output, 'w', encoding='utf-8') as f:
             f.write(output_json)
-        print(f"结果已保存至: {args.output}")
+        print(f"result saved to: {args.output}")
     else:
         print(output_json)
 

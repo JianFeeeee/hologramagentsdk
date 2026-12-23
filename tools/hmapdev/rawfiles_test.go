@@ -1,7 +1,6 @@
 package main
 
 // rawfile 打包判据。
-//
 // 规则（用户拍板）：
 //  ① 工程根 `rawfile/` 目录**默认全收**（无需在 plg.json 声明）
 //  ② plg.json 的 `rawfiles` 数组声明**额外**的外部路径
@@ -95,7 +94,6 @@ func TestDeclaredExternalPathsAlsoCollected(t *testing.T) {
 }
 
 // ★★ 判据：目录递归展开时**保留结构**（不是拍平）。
-//
 // 这是 rawfile 与既有 createHmap 的关键区别：后者用 filepath.Base()，
 // 目录进去会全部拍平成一层，`main/nested/data.json` 与另一处的 `data.json` 撞名。
 func TestDirectoryStructureIsPreserved(t *testing.T) {
@@ -136,8 +134,6 @@ func TestExcludeWorks(t *testing.T) {
 }
 
 // ★★ 判据：声明路径**逃出工程目录**必须报错。
-//
-// 不挡的话既让构建不可复现，也可能无意把凭据/密钥打进发布包。
 func TestPathEscapeIsRejected(t *testing.T) {
 	root := mkProject(t)
 	if _, err := collectRawFiles(root, []RawFileDecl{{From: "../../etc/passwd"}}); err == nil {
@@ -146,7 +142,6 @@ func TestPathEscapeIsRejected(t *testing.T) {
 }
 
 // ★★ 判据：两条来源落到同一包内路径 ⇒ **报错**（不静默覆盖）。
-//
 // 不报的话"我改的没生效"极难查（后写的覆盖前者，且无任何提示）。
 func TestConflictingTargetsAreRejected(t *testing.T) {
 	root := mkProject(t)
@@ -181,7 +176,6 @@ func TestOptionalMissingSource(t *testing.T) {
 }
 
 // ★★ 判据：输出**确定有序**（同样输入产出同样字节）。
-//
 // 不稳定的话每次构建的 .hmap 都不同，校验和与 diff 全无意义。
 func TestCollectionIsDeterministic(t *testing.T) {
 	root := mkProject(t)
@@ -225,7 +219,6 @@ func TestRawFileDeclAcceptsBothForms(t *testing.T) {
 }
 
 // ★★ 判据：**真正写进 zip 后，条目名保留完整路径**。
-//
 // 这条是端到端的：前面的判据只看收集结果，这里看 zip 里的真实条目。
 func TestRawEntriesWrittenWithFullPath(t *testing.T) {
 	root := mkProject(t)
@@ -287,15 +280,12 @@ func zipNames(ents []rawEntry) []string {
 	return out
 }
 
-// ★★★ 判据：**绝对路径也必须挡在工程外**（实测发现的真 bug）。
-//
 // 初版只在相对路径分支里检查 `../`，于是 `{"from": "/etc/passwd"}`
 // 被原样打进发布包 —— 那是把宿主机凭据/密钥带进发行的真实通道。
 // `filepath.Join(root, "/etc/passwd")` 也不会逃出（Join 会把绝对路径
 // 当相对处理），所以这条走的是"根 + 绝对路径"这条更隐蔽的入口。
 func TestAbsolutePathOutsideProjectIsRejected(t *testing.T) {
 	// ★ 关键：必须**造出真实存在的逃逸目标**。
-	//
 	// 初版用 `/etc/passwd` 之类的固定路径 —— 那是错的：在没有该文件的
 	// 环境里（如临时目录的父级），实现会因"文件不存在"报错，
 	// 于是**判据通过但那不是因为拒绝了逃逸**。实测变异（去掉前缀检查）
@@ -339,9 +329,6 @@ func TestAbsolutePathOutsideProjectIsRejected(t *testing.T) {
 }
 
 // ★★ 判据：**外部声明的目录也要保留结构**（不只是默认目录）。
-//
-// 最初只对默认 rawfile/ 目录验了结构保留，于是"外部目录被拍平"
-// 这个变异没有咬住 —— 判据必须覆盖**每一条**会产生 zip 路径的分支。
 func TestDeclaredDirectoryKeepsStructure(t *testing.T) {
 	root := mkProject(t)
 	if err := os.MkdirAll(filepath.Join(root, "assets/sub/deep"), 0o755); err != nil {
@@ -366,10 +353,6 @@ func TestDeclaredDirectoryKeepsStructure(t *testing.T) {
 }
 
 // ★★ 判据：脚手架文件（.gitkeep/.gitignore/.DS_Store）**不进包**。
-//
-// 实测发现：init 出的空工程第一次 build 就报"已打包 2 个 rawfile"，
-// 里面只有 .gitkeep 与 .gitignore。既是噪声（误导开发者以为有资源），
-// 也是把工程内部约定发给了运行期。
 func TestScaffoldFilesAreExcluded(t *testing.T) {
 	root := mkProject(t)
 	for _, f := range []string{".gitkeep", ".gitignore", ".DS_Store", "main/.gitkeep"} {

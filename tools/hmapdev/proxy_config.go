@@ -1,11 +1,6 @@
 package main
 
 // ProxyConfig 是 plugin.json 里的反代声明项（工具链侧镜像，对应 sdk.ProxyDef）。
-//
-// 为什么不直接 import SDK 的 sdk.ProxyDef：工具链是**独立可执行**，
-// 打包机可能只装了工具链而没有 SDK 源码树（旧版本常见）。镜像一份最小结构
-// 能让 hmapdev 单机可用；两者的字段名必须保持一致，由
-// tools/hmapdev/proxy_config_test.go 的对照测试钉住，防止单边漂移。
 type ProxyConfig struct {
 	Name      string `json:"name,omitempty"`
 	Host      string `json:"host,omitempty"`

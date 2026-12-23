@@ -1,10 +1,8 @@
 // Command gensite 把 apidoc 提取出的 api.json 渲染成文档站的 Markdown 页面，
 // 并额外产出一份供浏览器即时检索的索引。
-//
 // 为什么要「生成」而不是手写：API 面有 100+ 个符号，手抄必然与源码漂移。
 // 这里的每个签名、每段说明都直接来自源码注释，因此文档只在「人写的指南」
 // 部分才需要人工维护。
-//
 // 用法：
 //
 //	go run ./tools/apidoc -pkgdir ./sdk -out /tmp/api.json           # 先提取
@@ -168,11 +166,11 @@ func main() {
 
 	raw, err := os.ReadFile(*apiPath)
 	if err != nil {
-		log.Fatalf("读取 %s: %v", *apiPath, err)
+		log.Fatalf("read %s: %v", *apiPath, err)
 	}
 	var pkg Package
 	if err := json.Unmarshal(raw, &pkg); err != nil {
-		log.Fatalf("解析 %s: %v", *apiPath, err)
+		log.Fatalf("parse %s: %v", *apiPath, err)
 	}
 
 	apiDir := filepath.Join(*outDir, "api")
@@ -195,7 +193,7 @@ func main() {
 	// 中文检索关键词（弥补英文注释搜不到中文的问题）。
 	kw, err := loadKeywords()
 	if err != nil {
-		log.Printf("警告：未加载中文检索关键词（%v），中文检索将只能命中中文注释", err)
+		log.Printf("warning: Chinese search keywords not loaded (%v); Chinese search will only match Chinese comments", err)
 	}
 
 	used := map[string]bool{}
@@ -243,8 +241,7 @@ func main() {
 				G: kw.lookup(s.Name, s.DocBrief),
 			})
 		}
-		// 接口本身与其方法也要进索引。此前只加了顶层符号，导致
-		// `MemoryAPI.Recall` 这类接口方法搜不到（只能靠页面浏览）。
+		// 接口本身与其方法也要进索引。
 		for _, it := range ifaces {
 			index = append(index, indexEntry{
 				N: it.Name, S: "type " + it.Name + " interface",
@@ -285,11 +282,9 @@ func main() {
 	}
 
 	// 客户端即时检索索引。
-	//
 	// 除了「按名称」与「按签名」，还带 examples/ 里的真实调用点，
 	// 因为用户的核心诉求是「按描述搜到 API」——描述文本与用法片段
 	// 一起进索引，搜「发消息」能找到 InjectText，搜「注册工具」能找到 RegisterTool。
-	//
 	// 去重：同一符号可能同时作为「顶层方法」与「接口方法」被扫到
 	// （如 PluginSDK 方法与接口方法共享名字）。按 接收者.名称 去掉重复，
 	// 否则搜索结果里同一 API 会出现两次。
@@ -308,12 +303,12 @@ func main() {
 	// 每个页面的 .md 副本由 build.sh 在 docs/ 定稿后统一复制进站点产物。
 	pages, err := writeAgentEntrypoints(*outDir, "")
 	if err != nil {
-		log.Fatalf("生成 agent 入口失败: %v", err)
+		log.Fatalf("failed to generate agent entry: %v", err)
 	}
-	fmt.Fprintf(os.Stderr, "agent 入口：llms.txt + llms-full.txt（覆盖 %d 个页面）\n", pages)
+	fmt.Fprintf(os.Stderr, "agent entry: llms.txt + llms-full.txt (covering %d pages)\n", pages)
 
 	sort.Slice(pkg.Symbols, func(i, j int) bool { return pkg.Symbols[i].Name < pkg.Symbols[j].Name })
-	fmt.Fprintf(os.Stderr, "生成 %d 个章节 + 检索索引 %d 条 → %s\n",
+	fmt.Fprintf(os.Stderr, "generated %d sections + %d search index entries → %s\n",
 		len(sections), len(index), apiDir)
 }
 
@@ -328,7 +323,6 @@ type indexEntry struct {
 	F string `json:"f"` // 源文件
 	L int    `json:"l"` // 行号
 	// G 是中文检索关键词（同义词/功能词）。
-	//
 	// 为什么需要：SDK 里 100 个有摘要的符号中 **66 个是英文注释**
 	// （`RegisterTool registers a tool that the LLM can call.`），
 	// 于是搜「注册工具」根本找不到 RegisterTool —— 而中文是主要受众。
@@ -354,7 +348,6 @@ func briefOf(doc string) string {
 }
 
 // genBanner 是生成页的首页标记。
-//
 // 必须有：docs/api/*.md 会被提交进仓，而它们下次构建就被覆盖。
 // 没有这行提示，别人手改一处再发现改动消失，会以为是自己弄错了。
 const genBanner = "<!-- 本页由 tools/apidoc/gensite 从源码生成，请勿手改；要改文档就改 sdk/*.go 的注释。 -->\n\n"
@@ -539,9 +532,6 @@ func renderExamples(usages map[string][]Usage) string {
 	var b strings.Builder
 	b.WriteString(genBanner)
 	b.WriteString("# 示例插件\n\n")
-	// ★ 2026-10-31：26 个插件已迁到 GitHub 组织 HologramAgent（一插件一仓），
-	// 本仓 example/ 只剩未迁移的少数。旧文案写"下有多个示例，覆盖工具注册、
-	// 通道、记忆读写、LLM 调用、生命周期"—— 在只剩两个示例时是**误导**。
 	b.WriteString("SDK 仓 `example/` 里保留的是**未迁移到组织仓**的示例插件，" +
 		"都能用 `hmapdev build` 打成 `.hmap` 装进内核直接跑。\n\n")
 	b.WriteString("其余 26 个插件在 GitHub 组织 " +
@@ -563,12 +553,10 @@ func renderExamples(usages map[string][]Usage) string {
 }
 
 // dedupeIndex 按「接收者.名称.类别」去重。
-//
 // 为什么带类别：接口会被两条路径加进索引——一次作为 `type` 符号（来自
 // pkg.Symbols），一次作为接口本身（来自 pkg.Interfaces）。两者名字相同、
 // 接收者都为空，只用「名称」做键漏不掉；带上类别才能区分（并且保留两条
 // 也不算错，但会让结果重复，所以统一按 kind 去重）。
-//
 // 同名但不同接收者的（如 MemoryAPI.Recall 与 IOInjector.InjectText）都保留。
 func dedupeIndex(in []indexEntry) []indexEntry {
 	seen := map[string]bool{}
@@ -592,11 +580,6 @@ func codeList(items []string) string {
 	return strings.Join(parts, " · ")
 }
 
-// anchor 复现 python-markdown 的 toc slugify：小写，去掉非字母数字与下划线
-// **以外**的字符（点号、反引号、括号都在此列），空格与下划线**保留为原形**。
-//
-// 实测确认：`### \`SettingsAPI.DataDir\“ → id="settingsapidatadir"；
-// `## \`ai_image\“ → id="ai_image"（下划线保留，不转连字符）。
 // 所以调用方必须传**完整标题文本**（如 "SettingsAPI.DataDir"），不是裸方法名。
 func anchor(s string) string {
 	var b strings.Builder

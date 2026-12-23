@@ -1,25 +1,9 @@
 package main
 
 // 构建期检查的判据：同 stage 重复注册必须被**构建期**发现。
-//
-// ## 为什么是构建期
-//
-// 用户原话：「本身工具链这个编译器警告就是给开发者看的」。
-// 运行期日志给运维看，开发者看不到；构建是开发者必经的一步。
-//
 // ## 这类错误为什么只能静态查
-//
-// 插件侧 stageHandlers 是 `map[string]StageHandler`（stage 名为键）⇒
-// 同 stage 注册两次，**后者静默覆盖前者**。编译器不报、运行时不报错、
-// 内核日志还显示 `2 handlers [qq qq]`（看着正常，实际只派发一次）。
-// 2026-10-18 因此把 QQ 的**权限门**覆盖掉了。
-//
-// ## 判据覆盖的点
-//
-//  · 同 stage 两次 ⇒ 报出来
-//  · 不同 stage 各一次 ⇒ 不误报
-//  · **注释里的示例注册不计入**（这个检查器第一版就栽在这，
-//    把"当初写错了、留在注释里当教训"的代码算进去，修好之后照样告警）
+// 插件侧 stageHandlers 是 `map[string]StageHandler`（stage 名为键）⇒同 stage 注册两次，**后者静默覆盖前者**。
+// 编译器不报、运行时不报错、内核日志还显示 `2 handlers [qq qq]`（看着正常，实际只派发一次）。
 
 import (
 	"os"
@@ -72,10 +56,6 @@ func reg(s *sdk.PluginSDK, p *P) {
 }
 
 // ★★★ 判据：注释里的示例注册**不计入**。
-//
-// 这个检查器第一版直接对全文跑正则，于是把插件里
-// 「当初写错了、现在留在注释里当教训」的那几行也统计进去，
-// 修好之后照样报"注册了 3 次"（实测）。
 func TestDuplicateStageRegsIgnoresComments(t *testing.T) {
 	dir := t.TempDir()
 	writeGo(t, dir, "plugin.go", `
@@ -109,7 +89,6 @@ func reg(s *sdk.PluginSDK, p *P) {
 	s.RegisterStage(sdk.StageBeforeToolcall, p.a, sdk.StageScopeGlobal)
 }
 `)
-	// 测试文件里故意造重复（是判据的需要，不是真缺陷）
 	writeGo(t, dir, "plugin_test.go", `
 package main
 func t1(s *sdk.PluginSDK) {

@@ -24,7 +24,6 @@ type BuildConfig struct {
 }
 
 // buildFailed 记录本次构建是否有平台失败。
-//
 // 为什么要它：这两个构建函数遇到错误只是 Printf 后 return，而 cmdBuild 返回
 // void，于是**构建失败却以 0 退出**。调用方（批量重编脚本、CI、发版脚本）
 // 只能靠翻日志发现失败——实测中一个示例的 windows 目标编译失败，脚本却报
@@ -115,9 +114,6 @@ func cmdBuild(args []string) {
 		plg.ResolvedSDK = normalizeSDKVersion(readMetaVersion(sdkPath))
 	}
 
-	// SDK 能力前置校验：proc 桥的模板（z_proc_gen.go）会透传 InjectOptions.Priority，
-	// 而旧版 SDK 没有这个字段。不校验的话，用户看到的是 z_proc_gen.go 里两条
-	// "opts.Priority undefined" 编译错误——错误信息指向生成物，完全看不出是 SDK 版本问题。
 	if sdkPath != "" && !sdkHasInjectPriority(sdkPath) {
 		fmt.Printf("error: 当前 SDK（%s）缺少 sdk.InjectOptions.Priority\n", plg.ResolvedSDK)
 		fmt.Printf("  子进程模式（proc 桥）的模板需要它来透传注入优先级 L1-L4。\n")
@@ -152,13 +148,11 @@ func cmdBuild(args []string) {
 	}
 
 	// ★ rawfile 外部依赖的前置处理（下载/校验/展开）必须在**编译之前**。
-	//
 	// 两个理由：
 	//   ① 配置错（缺 sha256、sha 写错、平台写错）是最常见的一类，应该在
 	//      白等一次 122MB 下载或一次交叉编译之前就报出来；
 	//   ② collectRawFiles 的契约是纯本地遍历（见 rawfiles_fetch.go 文件头），
 	//      它不联网。全部 I/O 集中在这里做一次，打包循环里只读账。
-	//
 	// 目标集用**真正要产出的平台**（不是宿主）：交叉编译 linux/amd64 时，
 	// 一台 darwin 机器不该决定打进哪个 node。
 	if err := validateRawFileDecls(plg.RawFiles); err != nil {
@@ -183,17 +177,10 @@ func cmdBuild(args []string) {
 	}
 
 	// 以非零码退出：调用方（批量重编、CI、发版脚本）靠退出码判成败。
-	// 以前这里直接 return，失败也退 0，于是「构建失败」只能靠人翻日志发现——
-	// 实测中就因此把一次部分失败当成了全绿。
 	exitIfBuildFailed()
 }
 
 // exitIfBuildFailed 是本文件里**唯一**的失败退出点。
-//
-// 抽成函数而不是内联，是因为 Lua 分支在 cmdBuild 中途 return（不经过
-// 末尾的收尾统计）—— 那里以前直接 return，于是「Lua 插件编译失败」
-// 表现为退出码 0。凡是新增的失败路径（如 rawfile 下载/校验失败）都必须
-// 走这里，否则口径「sha256 不符必须报错退出」在 shell 层就不成立。
 func exitIfBuildFailed() {
 	if buildFailed {
 		fmt.Println("error: 至少一个目标构建失败（详见上面日志）")
@@ -202,11 +189,9 @@ func exitIfBuildFailed() {
 }
 
 // allBundleTargets 是 --bundle 模式构建的全部平台。
-//
 // 子进程模式下各平台产物同名（plugin.bin）——进程边界即 ABI 边界，
 // 不存在平台特有扩展名，故 zip 内按平台加后缀区分；
 // 内核安装时按当前平台挑对应条目重命名为 plugin.bin。
-//
 // **不含 windows**：插件只能运行在 homed 能跑的平台上，而 homed 已明确放弃
 // Windows 原生支持（插件体系依赖 fd 继承 + 统一共享内存区的段内偏移，
 // Windows 句柄模型无法表达）。Windows 用户走 WSL2，而 WSL2 就是 linux/amd64。
@@ -219,7 +204,6 @@ var allBundleTargets = []struct {
 }
 
 // checkTargetSupported 在构建前拦下**已知不支持**的目标，给出可执行的报错。
-//
 // 为什么要有它：插件运行在 homed 的进程里，所以目标平台必须是 homed 能跑的。
 // homed 已放弃 Windows 原生（原因：插件依赖 fd 继承与统一共享内存区段内偏移，
 // Windows 句柄模型无法表达），却还去构建 windows 插件，结果是死在一句
@@ -301,7 +285,6 @@ func buildBundle(plg *PlgConfig, outDir string, sdkPath string) {
 	writePluginJSON(plg, plats, procEntryFile)
 
 	// package single .hmap with correctly named entries
-	//
 	// rawfile：工程根 rawfile/ 默认全收 + plg.json 声明的外部路径。
 	// 收集失败即**整包失败**（少资源就是个坏包，却仍会产出 .hmap 让人以为成功）。
 	raws, rerr := collectRawFiles(".", plg.RawFiles)
@@ -328,12 +311,10 @@ func buildBundle(plg *PlgConfig, outDir string, sdkPath string) {
 }
 
 // IsLua 判断是否为 Lua 插件（走解释器，不经过 Go 编译）。
-//
 // 这是 entry 字段唯一仍在使用的用途：Go 插件不再看 entry 值，一律产出 plugin.bin。
 func (p *PlgConfig) IsLua() bool { return p.Entry == luaEntryFile }
 
 // checkLuaSyntax 在打包前对 Lua 源码做语法预检。
-//
 // 为什么不只是“能做就做”：Lua 分支不经过编译器，语法错会被原样包进 .hmap，
 // 直到内核加载时才报错，且错误现场是内核日志而不是构建日志。
 // 有 luac 用 luac -p（只解析不执行）；只有 lua 时用 loadfile 同样只解析；
@@ -403,15 +384,11 @@ func writePluginJSON(plg *PlgConfig, platforms []string, entry string) {
 	if plg.ResolvedSDK != "" {
 		m["sdk"] = plg.ResolvedSDK
 	}
-	// 反代声明必须写进产物：内核靠读 plugin.json 的 proxies 才知道该把
-	// 哪个服务反向代理出去。漏写的话插件**装得上、启动正常、就是不出现** ——
-	// 没有任何报错，只有「访问不到」。这正是当初新增该字段时踩过的坑。
+	// 反代声明必须写进产物：内核靠读 plugin.json 的 proxies 才知道该把哪个服务反向代理出去。
+	// 漏写的话插件**装得上、启动正常、就是不出现** ——没有任何报错，只有「访问不到」。
 	if len(plg.Proxies) > 0 {
 		m["proxies"] = plg.Proxies
 	}
-	// ★ 启动时机声明**必须透传**（与 proxies 同一类"漏了插件作者会静默踩坑"）：
-	// 内核读 plugin.json 的 requires_facilities 决定"何时拉起该插件"。
-	// 不透传 ⇒ 插件照常装上运行，但启动时机与作者预期不符，**无任何提示**。
 	if len(plg.RequiresFacilities) > 0 {
 		// 打包期校验：名字必须是内核已知设施（拼错在打包时报错，
 		// 而不是让用户装上一个"永不等不到就绪"因而**永不启动**的插件）。
@@ -423,24 +400,19 @@ func writePluginJSON(plg *PlgConfig, platforms []string, entry string) {
 		m["requires_facilities"] = plg.RequiresFacilities
 	}
 	// repository：插件源码仓库地址，供内核 plugin_update 从仓库拉源码重编。
-	//
 	// ★ 产物里的键名用 repository 而不是 repo：PluginManifest.Repository 与
 	// plugin_install 的输出早已用这个名字，另立一套必然漂移。
 	if plg.Repo != "" {
 		m["repository"] = plg.Repo
 	}
-	// auto_start：只有**显式 false** 才写（缺省 true 与旧行为一致，不写字段最兼容）
 	if plg.AutoStart != nil && !*plg.AutoStart {
 		// ★★ auto_start=false 的插件**必须**带 skill，否则等价于没装。
-		//
 		// 逻辑链：
 		//   auto_start=false ⇒ 内核启动时不拉起它 ⇒ 它的工具不出现在
 		//   工具的初始清单里 ⇒ 模型不知道它存在 ⇒ 永远不会被调用，
 		//   也永远不会被拉起。
-		//
 		// 也就是说缺 skill 的按需插件**等价于没装**，但比没装更糟：
 		// 它占着磁盘和安装记录，让人以为它可用。
-		//
 		// 所以这不是"建议配 skill"，而是"没有 skill 就不该声明按需加载"。
 		// 在**打包期**拦住，比等用户装上后困惑早得多。
 		if !hasSkillDir(".") {
@@ -462,7 +434,6 @@ type buildConfig struct {
 }
 
 // resolveBuild 解析目标平台。
-//
 // 全平台统一产出 plugin.bin：子进程模式下不存在 .so/.dylib/.dll 的区分，
 // 因为进程边界本身就是 ABI 边界——这正是三套独立 ABI 实现收敛为
 // 单一 RPC 实现的直接后果（§9.2：Windows 不再是能力退化的第三套实现）。
@@ -530,10 +501,7 @@ func ensureGoMod(plg *PlgConfig, sdkPath string) string {
 		// 构建时会生成 z_proc_gen.go，它 import 的就是 SDK 的 sdk 包。
 		// Go 1.27 默认 -mod=readonly，生成文件引入新 import 而 go.mod 没有对应
 		// require ⇒ "updates to go.mod needed; to update it: go mod tidy"，构建直接失败。
-		//
-		// 现场（2026-10-25 起 SDK 仓 CI 五个平台全红）：Go 1.25 → 1.27 之后
-		// 这类"能混过去"的写法变成硬失败。所以这里由 hmapdev **主动补 require**，
-		// 而不是要求每个插件作者的 go.mod 都写对。
+		// 所以这里由 hmapdev **主动补 require**，而不是要求每个插件作者的 go.mod 都写对。
 		sdkModule = sdkModuleFromPath(sdkPath)
 		if sdkModule == "" {
 			return ""
@@ -566,9 +534,6 @@ func ensureGoMod(plg *PlgConfig, sdkPath string) string {
 		}
 		keep = append(keep, line)
 	}
-	// 同步 require 版本：replace 指向 1.2.1 而 require 还写 1.2.0 是自相矛盾的
-	// —— 有人删掉 replace 就会静默退回旧版本去编（`go list -m` 报的也是假版本）。
-	// 以本次真正选中的版本为准改写 require 行。
 	requireChanged := false
 	if v := normalizeSDKVersion(plg.ResolvedSDK); v != "" {
 		want := "require " + sdkModule + " v" + v
@@ -610,13 +575,7 @@ func ensureGoMod(plg *PlgConfig, sdkPath string) string {
 }
 
 // ensureSDKResolvable 保证 SDK 模块在编译前可解析。
-//
-// 为何需要这个函数：gitcode 的模块不在 proxy.golang.org 上。只要 go.mod
-// 里的 SDK 靠 require 版本号解析，而本地又没 go.sum 条目，go build 就报
-// "missing go.sum entry"；而原来那句 `go mod download <mod>` 会去公共 proxy
-// 拉一个永远拉不到的条目，超时后只打一行 warn 就继继编译，紧接着死在
-// 同一个错误上——新用户拿到的是两段无关的报错。
-//
+// 为何需要这个函数：gitcode 的模块不在 proxy.golang.org 上。
 // 三级策略，按代价递增：
 //  1. go.mod 已有指向本地目录的 replace —— 什么都不用做（replace 到目录时
 //     go 不需要也不校验 go.sum）。
@@ -676,7 +635,6 @@ func ensureSDKResolvable(plg *PlgConfig, sdkModule, sdkPath string) {
 }
 
 // findLocalSDK 探测本机 SDK 源码根目录，找不到返回空串。
-//
 // 与 resolveSDKPath 的区别：后者找不到就 os.Exit，适合“必须有”的调用点；
 // 这里是“有则更好”的探测，不能把构建搞挂。
 func findLocalSDK(sdkPath string) string {
@@ -765,12 +723,7 @@ func buildTarget(plg *PlgConfig, target, outDir, sdkPath string) {
 	os.MkdirAll(outDir, 0755)
 
 	// ★ 构建期静态检查：同一 stage 被重复注册。
-	//
-	// 这类错误编译器不报、运行时不报错、内核日志看着正常
-	// （`2 handlers [qq qq]`），只有源码检查能发现。
-	// 告警打在构建输出里 —— 开发者必然看见（用户原话：
-	// 「工具链这个编译器警告就是给开发者看的」）。
-	//
+	// 这类错误编译器不报、运行时不报错、内核日志看着正常（`2 handlers [qq qq]`），只有源码检查能发现。
 	// 不中断构建：存量插件里重复注册可能是本意，直接 fail 会让它们
 	// 升 SDK 后无法构建。
 	warnDuplicateStageRegs(".")
@@ -797,12 +750,6 @@ func buildTarget(plg *PlgConfig, target, outDir, sdkPath string) {
 		}
 		hmapName := fmt.Sprintf("%s_lua.hmap", toSnake(plg.NameEn))
 
-		// ★ Lua 插件以前**完全不走** rawfile/skill 收集（直接 createHmap），
-		// 于是 luademo 这类 Lua 插件永远带不上 skill —— 而 skill 是 Lua
-		// 插件唯一能向 agent 说明自己的途径（它没有 Go 侧 RegisterTool 那么
-		// 直观的文档位）。实测：加了 skill/luademo-tools/SKILL.md 后，
-		// 打出的 linux_amd64_lua_demo_lua.hmap 里 skill 条目数为 0。
-		//
 		// 与 Go 路径对齐：收集 rawfile（工程根 rawfile/ 默认全收）与 skill。
 		raws, rerr := collectRawFiles(".", plg.RawFiles)
 		if rerr != nil {
@@ -863,8 +810,6 @@ func buildTarget(plg *PlgConfig, target, outDir, sdkPath string) {
 	// Write plugin.json with the correct entry for this target
 	writePluginJSON(plg, nil, cfg.entryFile)
 
-	// 普通 go build + 零 cgo：交叉编译不再需要目标平台的 C 工具链
-	// （旧路径靠 detectWindowsCC 找 MinGW，现在整个问题消失）。
 	cmd := exec.Command("go", "build", "-trimpath", "-o", outPath)
 	cmd.Env = os.Environ()
 	cmd.Env = append(cmd.Env, "GOOS="+cfg.goos, "GOARCH="+cfg.goarch, "CGO_ENABLED=0")
@@ -1194,10 +1139,6 @@ func sdkHasInjectPriority(sdkPath string) bool {
 }
 
 // unknownFacilities 返回**内核未知**的设施名（打包期校验，防拼错）。
-//
-// ★ 为什么在打包期校验而不是留给内核：拼错的后果是插件**永不启动**
-// （永远等不到那个名字就绪），且内核侧此前无任何报错。在这里报错时
-// 用户还没装它，代价最小。
 func unknownFacilities(declared []string) []string {
 	known := map[string]bool{}
 	for _, f := range pubsdk.KnownFacilities() {
@@ -1214,7 +1155,6 @@ func unknownFacilities(declared []string) []string {
 }
 
 // sdkModuleFromPath 从 SDK 源码目录的 go.mod 读出 module 名。
-//
 // 为什么需要：go.mod 里可能压根没写 SDK 的 require（见 ensureGoMod 的说明），
 // 这时得从 SDK 源码本身取真实 module 名 —— 不能猜，猜的名字一旦与 SDK 实际
 // module 不符，写进去的 require 反而会制造新的解析失败。
@@ -1236,11 +1176,9 @@ func sdkModuleFromPath(sdkPath string) string {
 }
 
 // goModTidy 在当前插件目录跑一次 `go mod tidy`。
-//
 // 为什么由 hmapdev 做而不是要求作者自己跑：z_proc_gen.go 是**我们**生成的，
 // 它引入的依赖也只有我们知道。让每个插件作者为内核生成的代码去维护 go.mod，
 // 是把内部实现细节变成对外契约。
-//
 // 失败不中断构建：tidy 失败的原因（网络/私有模块）与"能否编译"不一定相同，
 // 让真正的编译错误来报，比在这里提前 return 更有信息量。
 func goModTidy() {
