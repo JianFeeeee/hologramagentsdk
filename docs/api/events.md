@@ -184,11 +184,11 @@ EventType identifies the kind of system event.
 ### `PluginSDK.Events`
 
 !!! warning "仅内核内置插件可用"
-    SetEventSubscriber 全仓无调用点（grep -rn SetEventSubscriber --include=*.go 仅命中 sdk/plugin.go 的定义与 lua_plugin.go 的一句注释）。外部插件拿到的 Events() 恒为 nil；外部插件订阅事件走桥接运行时的 events.subscribe RPC（proc_main.go.tmpl:1421 在插件侧分发、内核 protocol.go MethodEventsSubscribe），Lua 插件则走内部 SDK 的 Subscribe。
+    SetEventSubscriber 在 proc_main.go.tmpl 中无调用点（grep = 0）⇒ 外部插件 Events() 恒为 nil；外部插件订阅事件由桥接运行时通过 events.subscribe RPC 完成，Lua 插件走内部 SDK。
 
 ```go
 func (s *PluginSDK) Events() EventSubscriber
 ```
 
-<small>`plugin.go:801`</small>
+<small>`plugin.go:809`</small>
 

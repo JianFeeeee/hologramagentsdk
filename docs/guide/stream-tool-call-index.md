@@ -87,7 +87,7 @@ if tc.function and tc.function.name then ... end
 
 ```bash
 # 1) 适配器是否透传
-grep -n "stream_index" /home/newqqagent/adapters/<你的>.lua
+grep -n "stream_index" <DATA_DIR>/adapters/<你的>.lua
 
 # 2) 验证：发一个同轮多工具的请求，看是否两个都真被执行
 #    内核日志里 executing tool 应出现两次（可能并发）

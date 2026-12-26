@@ -19,6 +19,7 @@
 | [`ListCore`](#settingsapilistcore) | ListCore lists core config keys matching the prefix. |
 | [`ListPlugin`](#settingsapilistplugin) | ListPlugin lists another plugin's config keys matching the prefix. |
 | [`Plugins`](#settingsapiplugins) | Plugins returns a list of all plugin config namespaces. |
+| [`RegisterConfigWarning`](#settingsapiregisterconfigwarning) | RegisterConfigWarning 为一条配置注册警告 handler。 |
 | [`RegisterDef`](#settingsapiregisterdef) | RegisterDef registers a config definition for UI display. |
 | [`Set`](#settingsapiset) | Set writes a config value to the plugin's own config table. |
 | [`SetCore`](#settingsapisetcore) | SetCore writes to the core config table. |
@@ -45,7 +46,7 @@ Defs(prefix string) []*ConfigDef
 
 Defs returns config definitions matching the prefix.
 
-<small>`settings.go:53`</small>
+<small>`settings.go:59`</small>
 
 ### `SettingsAPI.Dump`
 
@@ -55,7 +56,7 @@ Dump() map[string]interface{}
 
 Dump returns all config values.
 
-<small>`settings.go:56`</small>
+<small>`settings.go:62`</small>
 
 ### `SettingsAPI.Get`
 
@@ -135,7 +136,20 @@ Plugins() []string
 
 Plugins returns a list of all plugin config namespaces.
 
-<small>`settings.go:59`</small>
+<small>`settings.go:65`</small>
+
+### `SettingsAPI.RegisterConfigWarning`
+
+```go
+RegisterConfigWarning(key string, handler ConfigWarningHandler) error
+```
+
+RegisterConfigWarning 为一条配置注册警告 handler。
+key 是本插件的局部键（内核自动加 plugin.<插件名>. 前缀，不能跨插件注册）。
+内核会在读取设置、保存设置前把当前值/前值/同作用域配置传给 handler，
+并读取返回的 OK/WARN/ERROR。handler 传 nil 取消注册。
+
+<small>`settings.go:56`</small>
 
 ### `SettingsAPI.RegisterDef`
 
@@ -202,7 +216,47 @@ type ConfigDef struct { Key string `json:"key"` Default interface{} `json:"defau
 
 ConfigDef describes a configuration field for the WebUI.
 
-<small>`settings.go:63`</small>
+<small>`settings.go:69`</small>
+
+### `ConfigWarning`
+
+```go
+type ConfigWarning struct { Level ConfigWarningLevel `json:"level"` Message string `json:"message,omitempty"` }
+```
+
+ConfigWarning 是配置警告 handler 返回的信息。
+
+<small>`settings.go:105`</small>
+
+### `ConfigWarningHandler`
+
+```go
+type ConfigWarningHandler func(ConfigWarningRequest) ConfigWarning
+```
+
+ConfigWarningHandler 评估一条配置并返回 OK/WARN/ERROR。
+
+<small>`settings.go:111`</small>
+
+### `ConfigWarningLevel`
+
+```go
+type ConfigWarningLevel string
+```
+
+ConfigWarningLevel 是配置项警告级别。
+
+<small>`settings.go:85`</small>
+
+### `ConfigWarningRequest`
+
+```go
+type ConfigWarningRequest struct { Key string `json:"key"` // 全限定键，如 plugin.qq.base_url / core.llm.sources.mock.context_window Scope strin …
+```
+
+ConfigWarningRequest 是内核调用配置警告 handler 时传入的参数。
+
+<small>`settings.go:94`</small>
 
 ### `PluginSDK.Settings`
 
@@ -217,8 +271,8 @@ sett 在 New 时一次性写入且无 setter，故不需要加锁。
 
 | 插件 | 位置 | 代码 |
 |---|---|---|
-| [`feiyu_voice`](../examples/index.md#feiyu_voice) | `example/feiyu_voice/plugin.go:56` | `s.Settings().RegisterDef(sdk.ConfigDef{Key: "base_url", Default: "http://127.0.0.1:8765", Type: "string",` |
+| [`feiyu_voice`](../examples/index.md#feiyu_voice) | `example/feiyu_voice/plugin.go:57` | `s.Settings().RegisterDef(sdk.ConfigDef{Key: "base_url", Default: "http://127.0.0.1:8765", Type: "string",` |
 | [`rtvoice`](../examples/index.md#rtvoice) | `example/rtvoice/plugin.go:226` | `s.Settings().RegisterDef(sdk.ConfigDef{` |
 
-<small>`plugin.go:663`</small>
+<small>`plugin.go:664`</small>
 

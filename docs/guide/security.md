@@ -150,6 +150,13 @@ if sec == nil {
   别让它们污染记忆（`InjectOptions{NoMemory: true}`）。
 - **在 `-race` 下测**：插件重载瞬间的并发访问是历史高发缺陷。
 
+## 能力声明与技能服务安全
+
+- `plugin.json` 的 `capabilities` 能力组由内核 `proc` 边界强制校验；**未声明 capabilities 的存量插件不受限**，声明后缺少对应组会被明确拒绝（不是静默失败）。
+- `Skills()` 属于 `skills` 能力组：注册面 owner 由内核绑定为插件名，不能冒名；带 `callerAgent` 的调用必须传 `sdk.CallerAgent(args)`，内核会校验它来自当前活动工具调用。
+- skill 文件写入由内核 skill 模块统一执行，插件不直接写 `<data_dir>/skills/`；跨实例可见性与写权限由 device 的虚拟 skill 视图裁剪。
+- 详见 [技能系统](skills.md) 与 [能力边界](capability-boundary.md)。
+
 ## 许可与分发
 
 SDK 是 **MIT**，插件可以**闭源分发**，可商用、可私有，无需回馈。

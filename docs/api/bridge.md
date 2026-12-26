@@ -56,18 +56,18 @@ OutputChannelUnregistrar 注销一个输出通道。
 func (s *PluginSDK) SetDocMemoryAPI(dm DocMemoryAPI)
 ```
 
-<small>`plugin.go:1022`</small>
+<small>`plugin.go:1037`</small>
 
 ### `PluginSDK.SetEventSubscriber`
 
 !!! warning "仅内核内置插件可用"
-    同上：无调用点。标 builtin 而非 bridge，因为连桥接运行时都不注入它——外部插件无法用它获得事件订阅能力。
+    同上：桥接模板不注入 SetEventSubscriber。
 
 ```go
 func (s *PluginSDK) SetEventSubscriber(es EventSubscriber)
 ```
 
-<small>`plugin.go:1046`</small>
+<small>`plugin.go:1061`</small>
 
 ### `PluginSDK.SetIOInjector`
 
@@ -80,7 +80,7 @@ func (s *PluginSDK) SetIOInjector(io IOInjector)
 
 SetIOInjector sets the IO injector (called by the core at startup).
 
-<small>`plugin.go:973`</small>
+<small>`plugin.go:981`</small>
 
 ### `PluginSDK.SetInputChannelRegistrar`
 
@@ -93,9 +93,12 @@ func (s *PluginSDK) SetInputChannelRegistrar(r InputChannelRegistrar)
 
 SetInputChannelRegistrar sets the input channel registrar (called by the core at startup).
 
-<small>`plugin.go:966`</small>
+<small>`plugin.go:974`</small>
 
 ### `PluginSDK.SetKernelControlAPI`
+
+!!! info "桥接装配点"
+    桥接运行时注入点（由 hmapdev 生成的 proc_main 调用，插件业务代码不调用）
 
 ```go
 func (s *PluginSDK) SetKernelControlAPI(k KernelControlAPI)
@@ -104,7 +107,7 @@ func (s *PluginSDK) SetKernelControlAPI(k KernelControlAPI)
 SetKernelControlAPI sets the kernel control API (restart/shutdown).
 Called by the bridge at startup; nil means "not available".
 
-<small>`plugin.go:1069`</small>
+<small>`plugin.go:1084`</small>
 
 ### `PluginSDK.SetKnowledgeAPI`
 
@@ -115,7 +118,7 @@ Called by the bridge at startup; nil means "not available".
 func (s *PluginSDK) SetKnowledgeAPI(kn KnowledgeAPI)
 ```
 
-<small>`plugin.go:1028`</small>
+<small>`plugin.go:1043`</small>
 
 ### `PluginSDK.SetLLMAPI`
 
@@ -126,7 +129,7 @@ func (s *PluginSDK) SetKnowledgeAPI(kn KnowledgeAPI)
 func (s *PluginSDK) SetLLMAPI(llm LLMAPI)
 ```
 
-<small>`plugin.go:1034`</small>
+<small>`plugin.go:1049`</small>
 
 ### `PluginSDK.SetMemoryAPI`
 
@@ -137,7 +140,7 @@ func (s *PluginSDK) SetLLMAPI(llm LLMAPI)
 func (s *PluginSDK) SetMemoryAPI(mem MemoryAPI)
 ```
 
-<small>`plugin.go:1010`</small>
+<small>`plugin.go:1025`</small>
 
 ### `PluginSDK.SetOutputChannelRegistrar`
 
@@ -150,12 +153,12 @@ func (s *PluginSDK) SetOutputChannelRegistrar(r OutputChannelRegistrar)
 
 SetOutputChannelRegistrar sets the output channel registrar (called by the core at startup).
 
-<small>`plugin.go:952`</small>
+<small>`plugin.go:960`</small>
 
 ### `PluginSDK.SetOutputChannelUnregistrar`
 
 !!! warning "仅内核内置插件可用"
-    同上，桥接模板不注入。
+    同上：桥接模板不注入。
 
 ```go
 func (s *PluginSDK) SetOutputChannelUnregistrar(r OutputChannelUnregistrar)
@@ -163,7 +166,7 @@ func (s *PluginSDK) SetOutputChannelUnregistrar(r OutputChannelUnregistrar)
 
 SetOutputChannelUnregistrar sets the output channel unregistrar (called by the core at startup).
 
-<small>`plugin.go:959`</small>
+<small>`plugin.go:967`</small>
 
 ### `PluginSDK.SetPluginMgrAPI`
 
@@ -176,9 +179,12 @@ func (s *PluginSDK) SetPluginMgrAPI(pm PluginMgrAPI)
 
 SetPluginMgrAPI sets the plugin manager API (called by the bridge at startup).
 
-<small>`plugin.go:1053`</small>
+<small>`plugin.go:1068`</small>
 
 ### `PluginSDK.SetRawFilesAPI`
+
+!!! info "桥接装配点"
+    桥接装配点：proc_main.go.tmpl 调用 base.SetRawFilesAPI(procRawFiles{})。
 
 ```go
 func (s *PluginSDK) SetRawFilesAPI(v RawFilesAPI)
@@ -186,9 +192,12 @@ func (s *PluginSDK) SetRawFilesAPI(v RawFilesAPI)
 
 SetRawFilesAPI 由内核装配时注入（插件不调用它）。
 
-<small>`plugin.go:990`</small>
+<small>`plugin.go:998`</small>
 
 ### `PluginSDK.SetSecretsAPI`
+
+!!! info "桥接装配点"
+    桥接装配点：proc_main.go.tmpl 调用 base.SetSecretsAPI(procSecrets{})。
 
 ```go
 func (s *PluginSDK) SetSecretsAPI(v SecretsAPI)
@@ -196,9 +205,12 @@ func (s *PluginSDK) SetSecretsAPI(v SecretsAPI)
 
 SetSecretsAPI 由内核装配时注入（插件不调用它）。
 
-<small>`plugin.go:997`</small>
+<small>`plugin.go:1005`</small>
 
 ### `PluginSDK.SetSecurityAPI`
+
+!!! info "桥接装配点"
+    桥接装配点：proc_main.go.tmpl 调用 base.SetSecurityAPI(procSecurity{})。
 
 ```go
 func (s *PluginSDK) SetSecurityAPI(v SecurityAPI)
@@ -206,7 +218,20 @@ func (s *PluginSDK) SetSecurityAPI(v SecurityAPI)
 
 SetSecurityAPI 由内核注入策略声明面的实现（插件不调用）。
 
-<small>`plugin.go:1004`</small>
+<small>`plugin.go:1019`</small>
+
+### `PluginSDK.SetSkillsAPI`
+
+!!! info "桥接装配点"
+    桥接装配点：proc_main.go.tmpl 调用 base.SetSkillsAPI(procSkills{})，插件业务代码不调用。
+
+```go
+func (s *PluginSDK) SetSkillsAPI(v SkillAPI)
+```
+
+SetSkillsAPI 由内核/桥接运行时注入 skill 服务实现（插件业务代码不调用）。
+
+<small>`plugin.go:1012`</small>
 
 ### `PluginSDK.SetSocialAPI`
 
@@ -217,7 +242,7 @@ SetSecurityAPI 由内核注入策略声明面的实现（插件不调用）。
 func (s *PluginSDK) SetSocialAPI(social SocialAPI)
 ```
 
-<small>`plugin.go:1040`</small>
+<small>`plugin.go:1055`</small>
 
 ### `PluginSDK.SetSystemPromptAPI`
 
@@ -227,7 +252,7 @@ func (s *PluginSDK) SetSystemPromptAPI(v SystemPromptAPI)
 
 SetSystemPromptAPI 由内核注入声明面的实现（插件不调用）。
 
-<small>`plugin.go:730`</small>
+<small>`plugin.go:738`</small>
 
 ### `PluginSDK.SetTextMemoryAPI`
 
@@ -238,7 +263,7 @@ SetSystemPromptAPI 由内核注入声明面的实现（插件不调用）。
 func (s *PluginSDK) SetTextMemoryAPI(tm TextMemoryAPI)
 ```
 
-<small>`plugin.go:1016`</small>
+<small>`plugin.go:1031`</small>
 
 ### `ToolRegistrar`
 

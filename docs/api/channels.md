@@ -261,7 +261,7 @@ blocks 会落进媒体存储被记忆引用捕获，同时作为当前轮 conten
 的「下一轮 tool message」语义。
 等价于 InjectInputMediaOpts(..., InjectOptions{})。
 
-<small>`plugin.go:1126`</small>
+<small>`plugin.go:1141`</small>
 
 ### `PluginSDK.InjectInputMediaOpts`
 
@@ -271,7 +271,7 @@ func (s *PluginSDK) InjectInputMediaOpts(source, channel, text string, blocks []
 
 InjectInputMediaOpts 注入带媒体块的输入，并声明记忆/裁剪行为。
 
-<small>`plugin.go:1164`</small>
+<small>`plugin.go:1179`</small>
 
 ### `PluginSDK.InjectInputMediaSync`
 
@@ -282,7 +282,7 @@ func (s *PluginSDK) InjectInputMediaSync(source, channel, text string, blocks []
 InjectInputMediaSync 注入带媒体内容块的输入并同步等待 agent 回复。
 等价于 InjectInputMediaSyncOpts(..., InjectOptions{})。
 
-<small>`plugin.go:1132`</small>
+<small>`plugin.go:1147`</small>
 
 ### `PluginSDK.InjectInputMediaSyncOpts`
 
@@ -292,7 +292,7 @@ func (s *PluginSDK) InjectInputMediaSyncOpts(source, channel, text string, block
 
 InjectInputMediaSyncOpts 注入带媒体块的输入并同步等待回复，同时声明记忆/裁剪行为。
 
-<small>`plugin.go:1171`</small>
+<small>`plugin.go:1186`</small>
 
 ### `PluginSDK.InjectInputSync`
 
@@ -304,7 +304,7 @@ InjectInputSync injects a text message and synchronously waits for the agent rep
 returning the reply text (empty string if none). Replies must be dispatched back
 to the source channel by the caller.
 
-<small>`plugin.go:1117`</small>
+<small>`plugin.go:1132`</small>
 
 ### `PluginSDK.InjectInputSyncOpts`
 
@@ -314,7 +314,7 @@ func (s *PluginSDK) InjectInputSyncOpts(source, channel, text string, opts Injec
 
 InjectInputSyncOpts 注入输入并同步等待回复，同时在这次注入上声明记忆/裁剪行为。
 
-<small>`plugin.go:1155`</small>
+<small>`plugin.go:1170`</small>
 
 ### `PluginSDK.InjectInterruptMedia`
 
@@ -325,7 +325,7 @@ func (s *PluginSDK) InjectInterruptMedia(source, channel, text string, blocks []
 InjectInterruptMedia 注入带媒体内容块的中断，可抢占当前 LLM 处理。
 blocks 随中断消息一起发给模型。
 
-<small>`plugin.go:1188`</small>
+<small>`plugin.go:1203`</small>
 
 ### `PluginSDK.InjectInterruptMediaOpts`
 
@@ -335,7 +335,7 @@ func (s *PluginSDK) InjectInterruptMediaOpts(source, channel, text string, block
 
 InjectInterruptMediaOpts 注入带媒体块的中断，并声明记忆/裁剪行为。
 
-<small>`plugin.go:1180`</small>
+<small>`plugin.go:1195`</small>
 
 ### `PluginSDK.InjectInterruptText`
 
@@ -346,7 +346,7 @@ func (s *PluginSDK) InjectInterruptText(source, channel, text string)
 InjectInterruptText injects a text interrupt that can preempt current LLM processing.
 等价于 InjectInterruptTextOpts(..., InjectOptions{})：记入记忆、不裁剪。
 
-<small>`plugin.go:1098`</small>
+<small>`plugin.go:1113`</small>
 
 ### `PluginSDK.InjectInterruptTextOpts`
 
@@ -364,7 +364,7 @@ InjectInterruptTextOpts 注入可抢占当前处理的中断文本。
 |---|---|---|
 | [`rtvoice`](../examples/index.md#rtvoice) | `example/rtvoice/plugin.go:238` | `s.InjectInterruptTextOpts(p.name, p.name+"-in", text,` |
 
-<small>`plugin.go:1148`</small>
+<small>`plugin.go:1163`</small>
 
 ### `InjectOptions`
 
@@ -402,7 +402,7 @@ func (s *PluginSDK) InjectText(source, channel, text string)
 InjectText injects a text message into the agent pipeline.
 等价于 InjectTextOpts(..., InjectOptions{})：记入记忆、不裁剪。
 
-<small>`plugin.go:1104`</small>
+<small>`plugin.go:1119`</small>
 
 ### `PluginSDK.InjectTextNoMemory`
 
@@ -413,7 +413,7 @@ func (s *PluginSDK) InjectTextNoMemory(source, channel, text string)
 InjectTextNoMemory injects a text message without generating memory.
 等价于 InjectTextOpts(..., InjectOptions{NoMemory: true})。
 
-<small>`plugin.go:1110`</small>
+<small>`plugin.go:1125`</small>
 
 ### `PluginSDK.InjectTextOpts`
 
@@ -423,7 +423,7 @@ func (s *PluginSDK) InjectTextOpts(source, channel, text string, opts InjectOpti
 
 InjectTextOpts 注入文本到 agent，并在这一次注入上声明记忆与裁剪行为。
 
-<small>`plugin.go:1139`</small>
+<small>`plugin.go:1154`</small>
 
 ### `PriorityL1`
 
@@ -467,7 +467,7 @@ L1..L3 任何插件都可声明；**L4 只有内核级插件**（编译期内置
 ### `PriorityL4`
 
 !!! warning "仅内核内置插件可用"
-    sdk/plugin.go:119-126 明确：L1..L3 任何插件可声明，L4 只有内核级插件可用，外部插件声明会被内核夹到 L3（内核侧有 priority_clamp_test.go 守着）。外部插件文档应说明「声明 L4 无效」。
+    L1..L3 任何插件可声明；L4 只有内核级插件可用，外部插件声明会被内核夹到 L3。
 
 ```go
 const PriorityL4
@@ -527,7 +527,7 @@ def.Cleaner:  计算层对输入文本清洗后（不改原文）再向量化/�
 |---|---|---|
 | [`rtvoice`](../examples/index.md#rtvoice) | `example/rtvoice/plugin.go:166` | `if err := s.RegisterInputChannel(p.name+"-in", sdk.ChannelDef{` |
 
-<small>`plugin.go:939`</small>
+<small>`plugin.go:947`</small>
 
 ### `PluginSDK.RegisterOutputChannel`
 
@@ -558,7 +558,7 @@ handler: receives args map with keys: payload (string), type (string), meta (str
 |---|---|---|
 | [`rtvoice`](../examples/index.md#rtvoice) | `example/rtvoice/plugin.go:178` | `if err := s.RegisterOutputChannel(p.name, 1, "实时通话输出（文本流）",` |
 
-<small>`plugin.go:909`</small>
+<small>`plugin.go:917`</small>
 
 ### `PluginSDK.SetToolBlocks`
 
@@ -569,7 +569,7 @@ func (s *PluginSDK) SetToolBlocks(blocks []ContentBlock)
 SetToolBlocks 在工具处理函数内注入多模态内容块，内核在下一条 tool message
 的 content 数组里带上它们。需要「本轮就让模型看到」时用 InjectInputMedia。
 
-<small>`plugin.go:1196`</small>
+<small>`plugin.go:1211`</small>
 
 ### `ValidContextPolicy`
 

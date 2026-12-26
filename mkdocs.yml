@@ -116,6 +116,7 @@ nav:
   - API 参考:
       - api/index.md
       - 工具（Tools）: api/tools.md
+      - 技能（Skills）: api/skills.md
       - 阶段钩子（Stages）: api/stages.md
       - 记忆（Memory）: api/memory.md
       - 输入/输出通道: api/channels.md
@@ -129,13 +130,15 @@ nav:
       - 仅内置插件可用: api/builtin-only.md
   - 指南:
       - 能力边界（哪些 API 外部可用）: guide/capability-boundary.md
+      - 技能系统（SKILL.md / SDK Skills API）: guide/skills.md
+      - 声明式安全（安全档位）: guide/security.md
+      - 配置项警告（Config Warnings）: guide/config-warnings.md
       - 工具并发声明（ParallelSafe/Serial）: guide/parallel-tool-declaration.md
       - 流式多 tool_call（适配器透传 index）: guide/stream-tool-call-index.md
       - 场景记忆（按场合召回）: guide/scene-memory.md
       - 实时通道（rt 流 / 通话）: guide/realtime-channel.md
       - 打包与发布: guide/packaging.md
       - 多平台构建: guide/multi-platform.md
-      - 受限 SDK 与安全: guide/security.md
   - 示例插件:
       - 总览: examples/index.md
   - 版本与兼容: versions.md

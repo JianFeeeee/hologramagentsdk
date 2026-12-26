@@ -16,8 +16,9 @@ myplugin/
 ├── plg.json       — 插件元信息（名称、版本、入口、目标平台）
 ├── plugin.go      — 插件实现
 ├── go.mod         — 模块定义
-├── README.md
-└── thirdpart/     — 外部源码存放目录（可选）
+├── rawfile/       — 随包资源目录（自动打入 .hmap）
+├── thirdpart/     — 外部源码存放目录（可选）
+└── README.md
 ```
 
 `hmapdev build` 时会在构建目录自动生成子进程运行时（`z_proc_gen.go` 等），
@@ -55,6 +56,8 @@ package main
 
 import (
 	"fmt"
+
+	"log"
 
 	"github.com/JianFeeeee/hologramagentsdk/sdk"
 )
@@ -99,7 +102,8 @@ func (p *Plugin) Start(s *sdk.PluginSDK) error {
 	// ③ 卸载（插件被删除）前清理自己产生的数据。
 	//    注意与 Stop 的区别：Stop 在每次重载时也会触发。
 	s.RegisterOnRemoveHandler(func() {
-		fmt.Printf("[%s] 清理数据\n", p.name)
+		// stdout 是 JSON-RPC 协议通道；日志一律走 log.Printf（stderr）。
+		log.Printf("[%s] 清理数据", p.name)
 	})
 
 	return nil
@@ -134,6 +138,8 @@ func NewPluginFactory(name string, config map[string]interface{}) (sdk.Plugin, e
 - **业务失败**：返回 `map[string]interface{}{"isError": true, "content": "原因"}`
   **并返回 nil error**。这样模型能看到失败原因并自行调整；
   若返回 Go 的 `error`，那是**工具调用本身出错**，语义不同。
+- 工具返回值支持结构化数据；失败语义兼容 `{"error":...}`、`{"isError":true,...}` 与显式 error，
+  新代码可用 `sdk.ToolError` 提供机器可读原因（`field`/`reason`/`detail`/`hint`）。
 
 ```go
 func errorResult(msg string) map[string]interface{} {
@@ -157,6 +163,7 @@ hmapdev build --no-bundle  # 只构建当前平台
 ## 下一步
 
 - [能力边界](capability-boundary.md) —— 哪些 API 外部插件能用
+- [技能系统](skills.md) —— 如何为工具配一份按需读取的 SKILL.md
 - [工具（Tools）](../api/tools.md) —— `ToolDef` 的完整字段
 - [记忆（Memory）](../api/memory.md) —— 让插件读写长期记忆
 - [示例插件](../examples/index.md) —— `example/rtvoice` 是完整的可读实现；

@@ -10,131 +10,201 @@
     "",
     "**每条判断都必须能追溯到源码**，依据记在 reason 里，不凭文档注释推测。"
   ],
-
   "public": {
     "_source": "hmapdev 桥接模板 tools/hmapdev/templates/proc_main.go.tmpl 的 buildPluginSDK()：凡被 base.Set* 注入或在 procIO/procMemory/... 上实现的，外部插件都能真调到。",
     "methods": [
       "PluginName",
       "Settings",
-      "Memory", "TextMemory", "DocMemory", "Knowledge", "LLM", "Social",
+      "Memory",
+      "TextMemory",
+      "DocMemory",
+      "Knowledge",
+      "LLM",
+      "Social",
       "PluginMgr",
-      "RegisterTool", "RegisterStage", "RegisterPluginAPI",
-      "RegisterOutputChannel", "RegisterInputChannel",
-      "InjectText", "InjectTextNoMemory", "InjectTextOpts",
-      "InjectInterruptText", "InjectInterruptTextOpts",
-      "InjectInputSync", "InjectInputSyncOpts",
-      "InjectInputMedia", "InjectInputMediaSync", "InjectInputMediaOpts",
-      "InjectInputMediaSyncOpts", "InjectInterruptMedia", "InjectInterruptMediaOpts",
+      "RegisterTool",
+      "RegisterStage",
+      "RegisterPluginAPI",
+      "RegisterOutputChannel",
+      "RegisterInputChannel",
+      "InjectText",
+      "InjectTextNoMemory",
+      "InjectTextOpts",
+      "InjectInterruptText",
+      "InjectInterruptTextOpts",
+      "InjectInputSync",
+      "InjectInputSyncOpts",
+      "InjectInputMedia",
+      "InjectInputMediaSync",
+      "InjectInputMediaOpts",
+      "InjectInputMediaSyncOpts",
+      "InjectInterruptMedia",
+      "InjectInterruptMediaOpts",
       "SetToolBlocks",
-      "SetAutoRestart", "AutoRestart",
-      "RegisterStopHandler", "RunStopHandlers",
-      "RegisterOnRemoveHandler", "RunOnRemoveHandlers"
+      "SetAutoRestart",
+      "AutoRestart",
+      "RegisterStopHandler",
+      "RunStopHandlers",
+      "RegisterOnRemoveHandler",
+      "RunOnRemoveHandlers",
+      "Skills",
+      "Security",
+      "Secrets",
+      "RawFiles",
+      "CallerAgent",
+      "RegisterConfigWarning",
+      "ConfigWarningHandler"
     ]
   },
-
   "bridge": {
     "_doc": "桥接注入点：公开 SDK 的装配接口，外部插件的**业务代码不调用**它们，由 hmapdev 生成的运行时调用。文档里单列一节说明，不与业务 API 混排。",
     "_source": "proc_main.go.tmpl:685-705 逐个 base.Set* 调用。",
     "methods": [
-      "SetIOInjector", "SetMemoryAPI", "SetTextMemoryAPI", "SetDocMemoryAPI",
-      "SetKnowledgeAPI", "SetLLMAPI", "SetSocialAPI", "SetPluginMgrAPI",
+      "SetIOInjector",
+      "SetMemoryAPI",
+      "SetTextMemoryAPI",
+      "SetDocMemoryAPI",
+      "SetKnowledgeAPI",
+      "SetLLMAPI",
+      "SetSocialAPI",
+      "SetPluginMgrAPI",
       "SetInputChannelRegistrar",
-      "SetOutputChannelRegistrar", "SetOutputChannelUnregistrar",
-      "SetEventSubscriber"
+      "SetOutputChannelRegistrar",
+      "SetOutputChannelUnregistrar",
+      "SetEventSubscriber",
+      "SetSecretsAPI",
+      "SetSecurityAPI",
+      "SetSkillsAPI",
+      "SetRawFilesAPI",
+      "SetKernelControlAPI"
     ]
   },
-
   "tier_overrides": {
     "_doc": [
       "逐符号的边界裁定。键是符号名，值是 {tier, reason}。",
       "reason 必须写出**可复核的依据**（文件:行 或 grep 结论），不接受「大概」。"
     ],
-
     "Events": {
       "tier": "builtin",
-      "reason": "SetEventSubscriber 全仓无调用点（grep -rn SetEventSubscriber --include=*.go 仅命中 sdk/plugin.go 的定义与 lua_plugin.go 的一句注释）。外部插件拿到的 Events() 恒为 nil；外部插件订阅事件走桥接运行时的 events.subscribe RPC（proc_main.go.tmpl:1421 在插件侧分发、内核 protocol.go MethodEventsSubscribe），Lua 插件则走内部 SDK 的 Subscribe。"
+      "reason": "SetEventSubscriber 在 proc_main.go.tmpl 中无调用点（grep = 0）⇒ 外部插件 Events() 恒为 nil；外部插件订阅事件由桥接运行时通过 events.subscribe RPC 完成，Lua 插件走内部 SDK。"
     },
-
     "SetEventSubscriber": {
       "tier": "builtin",
-      "reason": "同上：无调用点。标 builtin 而非 bridge，因为连桥接运行时都不注入它——外部插件无法用它获得事件订阅能力。"
+      "reason": "同上：桥接模板不注入 SetEventSubscriber。"
     },
-
     "SystemPrompt": {
       "tier": "builtin",
-      "reason": "桥接模板 tools/hmapdev/templates/proc_main.go.tmpl 里 SetSystemPromptAPI 出现 0 次（grep = 0）⇒ 外部插件的 sysPrompt 恒未装配，SystemPrompt() 恒返回 nil。外部插件写 s.SystemPrompt().DeclarePromptSection(...) 会在 nil 接口上调用方法 ⇒ panic。标 builtin 而非 bridge：连桥接运行时都不注入它。要让声明的段真正生效需给 proc 桥加 RPC（未实现）。"
+      "reason": "桥接模板不注入 SetSystemPromptAPI（grep = 0）⇒ 外部插件 SystemPrompt() 恒为 nil。"
     },
     "UnregisterOutputChannel": {
       "tier": "builtin",
-      "reason": "外部插件的桥接模板只注入 SetOutputChannelRegistrar（proc_main.go.tmpl:693-705），**未**注入 SetOutputChannelUnregistrar（grep Unregistrar 在 templates/ 下无命中）。因此外部插件的 regOutputUnreg 为 nil，UnregisterOutputChannel 会命中 `if reg != nil` 的 else 分支**直接返回 nil**（sdk/plugin.go:539-549）——即**静默无效**：不报错、通道也没注销。内置插件由 internal/sdk/plugin.go:330 注入 cfg.RegOutputUnreg，真正生效。外部插件要让通道下线，只能重载插件。"
+      "reason": "桥接模板只注入 SetOutputChannelRegistrar，不注入 SetOutputChannelUnregistrar；外部插件调用 UnregisterOutputChannel 无注销效果（返回 nil），需重载插件；内置插件由内部 SDK 注入并生效。"
     },
-
     "SetOutputChannelUnregistrar": {
       "tier": "builtin",
-      "reason": "同上，桥接模板不注入。"
+      "reason": "同上：桥接模板不注入。"
     },
-
     "PluginMgr": {
       "tier": "public",
-      "reason": "proc_main.go.tmpl:692 显式注入 base.SetPluginMgrAPI(procPluginMgr{})，且 sdk/plugin.go:282 注释写明「外部插件可调用」。注意返回的 PluginMgrAPI 只有 3 个方法（ReloadOne / ListLoadedPlugins / IsPluginDisabled），与 internal/sdk 的完整 PluginManager（含 ReloadPlugins / DisablePlugin / RemovePlugin / ListDisabledPlugins / IsBuiltinPlugin 等）**不是同一个接口**——同名不同包，文档必须分清。PLUGIN_DEV.md 应说明 PluginMgr 的公开面只有 3 个方法。"
+      "reason": "proc_main.go.tmpl 显式注入 base.SetPluginMgrAPI(procPluginMgr{})。公开 PluginMgrAPI 共 6 个方法：ReloadOne / ListLoadedPlugins / IsPluginDisabled / StopPlugin / StartPlugin / IsPluginRuntimeStopped；完整内部 PluginManager 的其他方法不在公开面。"
     },
-
     "SetToolBlocks": {
       "tier": "public",
-      "reason": "procIO 实现了它（proc_main.go.tmpl:749），模板在 base.SetIOInjector(procIO{}) 中注入。"
+      "reason": "procIO 实现了它，模板通过 base.SetIOInjector(procIO{}) 注入。"
     },
-
     "RunStopHandlers": {
       "tier": "public",
-      "reason": "由生成的运行时在收到 plugin.stop 时调用（proc_main.go.tmpl:1274、1659），插件注册的 stop handler 由此触发；插件业务代码也可直接调。"
+      "reason": "由生成的运行时在收到 plugin.stop 时调用（proc_main.go.tmpl），插件业务代码也可直接调。"
     },
-
     "RunOnRemoveHandlers": {
       "tier": "public",
-      "reason": "与 RunStopHandlers 同源；onRemove 语义见 sdk/plugin.go:824。"
+      "reason": "与 RunStopHandlers 同源；onRemove 语义见 sdk/plugin.go。"
     },
-
     "PriorityL4": {
       "tier": "builtin",
-      "reason": "sdk/plugin.go:119-126 明确：L1..L3 任何插件可声明，L4 只有内核级插件可用，外部插件声明会被内核夹到 L3（内核侧有 priority_clamp_test.go 守着）。外部插件文档应说明「声明 L4 无效」。"
+      "reason": "L1..L3 任何插件可声明；L4 只有内核级插件可用，外部插件声明会被内核夹到 L3。"
     },
-
     "Subscribe": {
       "tier": "builtin",
-      "reason": "Subscribe 只存在于内部 SDK（internal/sdk）与 Lua 桥；公开 sdk 的 EventSubscriber 接口虽声明了 Subscribe，但该接口实例在外部插件路径上恒为 nil（见 Events 条目）。"
+      "reason": "Subscribe 只存在于内部 SDK 与 Lua 桥；公开 EventSubscriber 在外部插件路径上恒为 nil。"
     },
-
     "Publish": {
       "tier": "builtin",
-      "reason": "Publish 只在 internal/sdk/plugin.go:465（内置插件面）。公开 SDK 的 EventSubscriber 接口刻意只有 Subscribe 没有 Publish——sdk/plugin.go:276 注释「restricted interface: plugins can subscribe but the kernel controls which events are delivered」。"
+      "reason": "Publish 只在 internal/sdk 的内置插件面；公开 SDK 的 EventSubscriber 刻意只有 Subscribe 没有 Publish。"
     },
-
     "OutputChan": {
       "tier": "builtin",
-      "reason": "只存在于 internal/sdk/plugin.go:438。外部插件的输出能力是 RegisterOutputChannel + 内核回调（output.invoke），不是自己持有 chan。"
+      "reason": "只存在于 internal/sdk。外部插件的输出能力是 RegisterOutputChannel + 内核回调（output.invoke）。"
     },
-
     "RegisterChannel": {
       "tier": "builtin",
-      "reason": "internal/sdk/plugin.go:445 的内部面（agentIO.Device 直接注册）。外部插件用公开的 RegisterInputChannel / RegisterOutputChannel。"
+      "reason": "internal/sdk 的内部面。外部插件用公开的 RegisterInputChannel / RegisterOutputChannel。"
     },
-
     "ListChannels": {
       "tier": "builtin",
-      "reason": "internal/sdk/plugin.go:458。PLUGIN_DEV.md:530 已正确说明这些方法（RegisterChannel/UnregisterChannel/ListChannels/InjectInput 等）仅内置插件可用。"
+      "reason": "internal/sdk 的内部面。外部插件用公开通道 API。"
     },
-
     "InjectInput": {
       "tier": "builtin",
-      "reason": "internal/sdk/plugin.go:413。外部插件用公开的 InjectText / InjectInputSync / InjectTextOpts 等。"
+      "reason": "internal/sdk 的内部面。外部插件用 InjectText / InjectInputSync / InjectTextOpts 等公开方法。"
     },
-
     "InjectInterrupt": {
       "tier": "builtin",
-      "reason": "internal/sdk/plugin.go:420。外部插件用 InjectInterruptText / InjectInterruptMedia。"
+      "reason": "internal/sdk 的内部面。外部插件用 InjectInterruptText / InjectInterruptMedia 等公开方法。"
+    },
+    "Skills": {
+      "tier": "public",
+      "reason": "proc_main.go.tmpl 注入 base.SetSkillsAPI(procSkills{})；方法全部经 RPC 转到内核 skill.*（CapSkills）。外部插件若声明了 capabilities，必须在 plugin.json 的 capabilities 中包含 \"skills\"；未声明 capabilities 的存量插件不受限。owner 由内核绑定为插件名；带 callerAgent 的方法需传入 sdk.CallerAgent(args)。"
+    },
+    "SetSkillsAPI": {
+      "tier": "bridge",
+      "reason": "桥接装配点：proc_main.go.tmpl 调用 base.SetSkillsAPI(procSkills{})，插件业务代码不调用。"
+    },
+    "CallerAgent": {
+      "tier": "public",
+      "reason": "公开辅助函数：从工具回调 args 中取出调用发起实例 ID（旁路键），供 Skills() 等按实例裁剪/写门禁 API 使用；空串表示不裁剪。"
+    },
+    "Security": {
+      "tier": "public",
+      "reason": "proc_main.go.tmpl 注入 base.SetSecurityAPI(procSecurity{})；插件只声明命名安全档位，判定由内核执行。"
+    },
+    "SetSecurityAPI": {
+      "tier": "bridge",
+      "reason": "桥接装配点：proc_main.go.tmpl 调用 base.SetSecurityAPI(procSecurity{})。"
+    },
+    "Secrets": {
+      "tier": "public",
+      "reason": "proc_main.go.tmpl 注入 base.SetSecretsAPI(procSecrets{})；外部插件可声明/读取己方密钥，密钥值与脱敏由内核 security 处理。"
+    },
+    "SetSecretsAPI": {
+      "tier": "bridge",
+      "reason": "桥接装配点：proc_main.go.tmpl 调用 base.SetSecretsAPI(procSecrets{})。"
+    },
+    "RawFiles": {
+      "tier": "public",
+      "reason": "proc_main.go.tmpl 注入 base.SetRawFilesAPI(procRawFiles{})；直接访问本插件 <插件目录>/rawfile 与 work 目录（不经过 RPC）。"
+    },
+    "SetRawFilesAPI": {
+      "tier": "bridge",
+      "reason": "桥接装配点：proc_main.go.tmpl 调用 base.SetRawFilesAPI(procRawFiles{})。"
+    },
+    "AgentTypes": {
+      "tier": "builtin",
+      "reason": "桥接模板不注入 SetAgentTypeRegistrar（grep = 0）；子 agent 类型注册面仅内置插件可用。"
+    },
+    "KernelControl": {
+      "tier": "builtin",
+      "reason": "桥接模板不注入 SetKernelControlAPI；内核生死控制仅内置插件可用。"
+    },
+    "SetAgentTypeRegistrar": {
+      "tier": "builtin",
+      "reason": "桥接模板不注入 SetAgentTypeRegistrar；子 agent 类型注册面仅内置插件可用。"
+    },
+    "AgentTypeRegistrar": {
+      "tier": "builtin",
+      "reason": "仅内置插件可向内核注册子 agent 类型。"
     }
   },
-
   "interfaces": {
     "_doc": "接口级裁定：外部插件拿到的是「受限接口」，方法是子集。",
     "SocialAPI": {
@@ -145,16 +215,57 @@
       "tier": "builtin",
       "reason": "接口在公开包里，但实例恒 nil（见 Events）。"
     },
-    "MemoryAPI": { "tier": "public", "reason": "proc_main.go.tmpl:686 注入 procMemory。" },
-    "TextMemoryAPI": { "tier": "public", "reason": "proc_main.go.tmpl:691。" },
-    "DocMemoryAPI": { "tier": "public", "reason": "proc_main.go.tmpl:687。" },
-    "KnowledgeAPI": { "tier": "public", "reason": "proc_main.go.tmpl:688。" },
-    "LLMAPI": { "tier": "public", "reason": "proc_main.go.tmpl:689。" },
-    "SettingsAPI": { "tier": "public", "reason": "sdk 构造函数第三参数注入 procSettings（proc_main.go.tmpl:640）。" },
-    "IOInjector": { "tier": "public", "reason": "proc_main.go.tmpl:685 注入 procIO。" },
+    "MemoryAPI": {
+      "tier": "public",
+      "reason": "proc_main.go.tmpl:686 注入 procMemory。"
+    },
+    "TextMemoryAPI": {
+      "tier": "public",
+      "reason": "proc_main.go.tmpl:691。"
+    },
+    "DocMemoryAPI": {
+      "tier": "public",
+      "reason": "proc_main.go.tmpl:687。"
+    },
+    "KnowledgeAPI": {
+      "tier": "public",
+      "reason": "proc_main.go.tmpl:688。"
+    },
+    "LLMAPI": {
+      "tier": "public",
+      "reason": "proc_main.go.tmpl:689。"
+    },
+    "SettingsAPI": {
+      "tier": "public",
+      "reason": "公开 SDK 的 SettingsAPI：配置读写、RegisterDef、RegisterConfigWarning（插件只注册本插件局部键，内核绑定 plugin.<name>. 前缀）。外部插件由 proc_main.go.tmpl 注入 procSettings。"
+    },
+    "IOInjector": {
+      "tier": "public",
+      "reason": "proc_main.go.tmpl:685 注入 procIO。"
+    },
     "PluginMgrAPI": {
       "tier": "public",
-      "reason": "proc_main.go.tmpl:692。只有 3 个方法——与内部 PluginManager 不同。"
+      "reason": "proc_main.go.tmpl 注入 procPluginMgr；公开面 6 个方法：ReloadOne / ListLoadedPlugins / IsPluginDisabled / StopPlugin / StartPlugin / IsPluginRuntimeStopped。"
+    },
+    "SkillAPI": {
+      "tier": "public",
+      "reason": "proc_main.go.tmpl 注入 procSkills（SetSkillsAPI）；所有方法经 skill.* RPC 到内核 skill 模块。声明 capabilities 时需含 \"skills\"。"
+    },
+    "SecurityAPI": {
+      "tier": "public",
+      "reason": "proc_main.go.tmpl 注入 procSecurity（SetSecurityAPI）；只声明命名档位，判定由内核执行。"
+    },
+    "SecretsAPI": {
+      "tier": "public",
+      "reason": "proc_main.go.tmpl 注入 procSecrets（SetSecretsAPI）。"
+    },
+    "RawFilesAPI": {
+      "tier": "public",
+      "reason": "proc_main.go.tmpl 注入 procRawFiles（SetRawFilesAPI）。"
+    },
+    "AgentTypeAPI": {
+      "tier": "builtin",
+      "reason": "桥接模板不注入 SetAgentTypeRegistrar；仅内置插件可用。"
     }
   }
 }

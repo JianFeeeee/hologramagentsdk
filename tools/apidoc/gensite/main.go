@@ -77,6 +77,20 @@ var sections = []siteSection{
 		},
 	},
 	{
+		File: "skills", Title: "技能（Skills）",
+		Desc: "注册/查询/管理原生 skill。内核 skill 模块持有事实与文件写入；SDK 提供注册面与按调用实例裁剪的读取/管理面。",
+		Match: func(s Symbol) bool {
+			switch s.Name {
+			case "SkillAPI", "SkillInfo", "SkillDoc", "SkillDecl", "SkillToolInfo",
+				"SkillCreateReq", "SkillCreateResult", "SkillInstallResult", "SkillExportResult",
+				"SkillKind", "SkillKindKernel", "SkillKindPlugin", "SkillKindGlobal",
+				"Skills", "CallerAgent":
+				return true
+			}
+			return strings.HasPrefix(s.Name, "Skill")
+		},
+	},
+	{
 		File: "stages", Title: "阶段钩子（Stages）",
 		Desc: "在消息处理管道的固定点位插入自己的逻辑。阶段比工具更底层：工具是模型主动调用的，阶段是流程经过时必然触发的。",
 		Match: func(s Symbol) bool {
@@ -108,7 +122,10 @@ var sections = []siteSection{
 	{
 		File: "settings", Title: "配置（Settings）",
 		Desc:  "声明插件自己的配置项，内核会把它渲染到 WebUI 的设置页，并为每个插件维护独立的配置表。",
-		Match: func(s Symbol) bool { return s.Name == "SettingsAPI" || s.Name == "ConfigDef" || s.Name == "Settings" },
+		Match: func(s Symbol) bool {
+			return s.Name == "SettingsAPI" || s.Name == "ConfigDef" || s.Name == "Settings" ||
+				s.Name == "RegisterConfigWarning" || strings.HasPrefix(s.Name, "ConfigWarning")
+		},
 	},
 	{
 		File: "lifecycle", Title: "生命周期（Lifecycle）",
@@ -534,7 +551,7 @@ func renderExamples(usages map[string][]Usage) string {
 	b.WriteString("# 示例插件\n\n")
 	b.WriteString("SDK 仓 `example/` 里保留的是**未迁移到组织仓**的示例插件，" +
 		"都能用 `hmapdev build` 打成 `.hmap` 装进内核直接跑。\n\n")
-	b.WriteString("其余 26 个插件在 GitHub 组织 " +
+	b.WriteString("其余插件在 GitHub 组织 " +
 		"[`HologramAgent`](https://github.com/HologramAgent) 下，一插件一仓。\n" +
 		"要找某个具体插件的完整实现，去那里 clone。\n\n")
 	for _, n := range names {

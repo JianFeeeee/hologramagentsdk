@@ -1,7 +1,7 @@
 # 打包与发布
 
 `hmapdev build` 一次完成编译与打包，产出 `.hmap` 分发包（zip 格式，内含
-`plugin.json` 清单 + 二进制）。
+`plugin.json` 清单 + 二进制/脚本 + 随包资源 + `skill/`）。
 
 ## 命令
 
@@ -20,8 +20,9 @@ hmapdev build --replace <mod@path> # 追加 go.mod replace（可多次）
 2. 生成子进程运行时代码（`z_proc_gen.go`、`z_proc_shm_*.go`）
 3. **Go 插件**：`go build`（普通可执行文件，`CGO_ENABLED=0`）
    **Lua 插件**：直接打包源码，不编译
-4. 生成 `plugin.json` 输出清单
-5. 打成 `.hmap`
+4. 生成 `plugin.json` 输出清单（透传 `proxies`、`requires_facilities`、`repository`、
+   `auto_start` 等安装期字段）
+5. 收集 `rawfile/`、`skill/` 等随包资源并打成 `.hmap`
 
 ## 两个 JSON 的区别
 
@@ -29,16 +30,21 @@ hmapdev build --replace <mod@path> # 追加 go.mod replace（可多次）
 
 | 文件 | 谁维护 | 作用 | 关键字段 |
 |---|---|---|---|
-| `plg.json` | **你** | 项目元信息，构建输入 | `targets`、`bundle` |
-| `plugin.json` | `hmapdev` 自动生成 | 构建产物清单 | `entry`、`platforms` |
+| `plg.json` | **你** | 项目元信息，构建输入 | `targets`、`bundle`、`sdk`、`requires_facilities` |
+| `plugin.json` | `hmapdev` 自动生成 | 构建产物清单（安装后内核读取） | `entry`、`platforms`、`sdk`、`proxies`、`requires_facilities`、`auto_start`、`repository` |
+
+`plugin.json` 的 `capabilities` 字段由内核 `proc` 边界做能力组校验（未声明 = 不受限，
+向后兼容）；声明后必须包含所需组，例如使用 `Skills()` 的服务需要 `"skills"`。
 
 `plg.json` 里的 `sdk` 字段声明**本插件针对的 SDK 版本**；未命中本地 SDK 存储
 会明确报错（见[环境与工具链](getting-started.md)）。
 
 ## 多平台（bundle）
 
-`build` 默认就是 bundle 模式：一次编译 linux/amd64、darwin/amd64、windows/amd64，
+`build` 默认就是 bundle 模式：一次编译 **linux/amd64 + darwin/amd64**，
 产出一个含全部平台二进制的 `.hmap`；安装时内核挑当前平台那份。
+**不支持 Windows 插件目标**（`homed` 已放弃 Windows 原生支持；Windows 用户走 WSL2，即 linux/amd64）。
+其他平台（如 `linux/arm64`）可用 `--no-bundle --target` 指定。
 
 ```bash
 hmapdev build              # → dist/myplugin_bundle.hmap
@@ -46,7 +52,7 @@ hmapdev build --no-bundle  # → dist/myplugin_linux_amd64.hmap 等
 ```
 
 !!! note "bundle 模式会忽略 `plg.json` 的 `targets`"
-    固定构建上述三个平台。交叉编译需要对应工具链（如 Linux 上构建 darwin 需要
+    固定构建 linux/amd64 与 darwin/amd64。交叉编译需要对应工具链（如 Linux 上构建 darwin 需要
     clang / macOS SDK），缺工具链时会失败 —— 此时用 `--no-bundle` 只构建当前平台。
 
 bundle 包内按 `plugin.bin.<goos>.<goarch>` 区分，安装时重命名为 `plugin.bin`。
@@ -103,9 +109,24 @@ curl -X POST http://127.0.0.1:8080/api/v1/plugins \
 
 也可以在 WebUI 的插件管理页面上传。
 
+## 随包资源与技能
+
+| 目录/声明 | 作用 |
+|---|---|
+| `rawfile/` | 工程根默认全部打进 `.hmap`，安装后落到 `<插件目录>/rawfile/`（`RawFiles()` 直接读取） |
+| `rawfiles`（plg.json） | 额外来源：本地路径或带 `sha256` 的外部下载（支持按 os/arch 过滤、tar.gz 展开） |
+| `skill/<name>/SKILL.md` | 插件自带技能，安装加载后自动登记；`auto_start: false` 的按需插件**必须**带它 |
+| `proxies` | 声明需要内核反代的服务（自带 WebUI/HTTP API 的插件） |
+| `requires_facilities` | 声明启动时机：列出的内核设施就绪后才拉起（取值见 `sdk.KnownFacilities()`） |
+| `repository` | 源码仓库地址，供内核 `plugin_update` 拉源码重编 |
+
+`auto_start: false` 的插件没有 `skill/` 会在打包期直接报错（否则模型不知道它存在，等价于没装）。
+技能编写规范见 [技能系统](skills.md)。
+
 ## 发布前自查
 
-- [ ] `plg.json` 的 `sdk` 版本与目标内核匹配
+- [ ] `plg.json` 的 `sdk` 版本与目标内核匹配（当前 1.4.0）
+- [ ] 用 `hmapdev` 的当前工具链重新构建，插件二进制中的运行时代码与内核协议同代
 - [ ] `version` 已递增（内核按版本判断是否需要重装）
 - [ ] 若插件有外部状态，`SetAutoRestart(false)` 或在 `Start` 里重建连接
       （崩溃重启是**线性退避** 1s→2s→3s，5 分钟内第 4 次崩溃即停止，

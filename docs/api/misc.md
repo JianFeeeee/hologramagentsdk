@@ -220,15 +220,19 @@ AgentTypeAPI 是 s.AgentTypes() 返回的注册面。
 
 ### `AgentTypeAPI.Register`
 
+!!! warning "仅内核内置插件可用"
+
 ```go
 Register(def AgentTypeDef) error
 ```
 
 Register 登记一个子 agent 类型（含特化的 agentloop）。
 
-<small>`plugin.go:763`</small>
+<small>`plugin.go:771`</small>
 
 ### `AgentTypeAPI.Unregister`
+
+!!! warning "仅内核内置插件可用"
 
 ```go
 Unregister(typeName string) error
@@ -236,7 +240,7 @@ Unregister(typeName string) error
 
 Unregister 撤销（仍有存活实例 ⇒ 拒绝并列出 id）。
 
-<small>`plugin.go:765`</small>
+<small>`plugin.go:773`</small>
 
 ## `DocMemoryAPI`
 
@@ -1121,6 +1125,7 @@ Start 里堆满重复代码；而"声明到一半失败"是更难排查的状态
 | [`ListCore`](#settingsapilistcore) | ListCore lists core config keys matching the prefix. |
 | [`ListPlugin`](#settingsapilistplugin) | ListPlugin lists another plugin's config keys matching the prefix. |
 | [`Plugins`](#settingsapiplugins) | Plugins returns a list of all plugin config namespaces. |
+| [`RegisterConfigWarning`](#settingsapiregisterconfigwarning) | RegisterConfigWarning 为一条配置注册警告 handler。 |
 | [`RegisterDef`](#settingsapiregisterdef) | RegisterDef registers a config definition for UI display. |
 | [`Set`](#settingsapiset) | Set writes a config value to the plugin's own config table. |
 | [`SetCore`](#settingsapisetcore) | SetCore writes to the core config table. |
@@ -1147,7 +1152,7 @@ Defs(prefix string) []*ConfigDef
 
 Defs returns config definitions matching the prefix.
 
-<small>`settings.go:53`</small>
+<small>`settings.go:59`</small>
 
 ### `SettingsAPI.Dump`
 
@@ -1157,7 +1162,7 @@ Dump() map[string]interface{}
 
 Dump returns all config values.
 
-<small>`settings.go:56`</small>
+<small>`settings.go:62`</small>
 
 ### `SettingsAPI.Get`
 
@@ -1237,7 +1242,20 @@ Plugins() []string
 
 Plugins returns a list of all plugin config namespaces.
 
-<small>`settings.go:59`</small>
+<small>`settings.go:65`</small>
+
+### `SettingsAPI.RegisterConfigWarning`
+
+```go
+RegisterConfigWarning(key string, handler ConfigWarningHandler) error
+```
+
+RegisterConfigWarning 为一条配置注册警告 handler。
+key 是本插件的局部键（内核自动加 plugin.<插件名>. 前缀，不能跨插件注册）。
+内核会在读取设置、保存设置前把当前值/前值/同作用域配置传给 handler，
+并读取返回的 OK/WARN/ERROR。handler 传 nil 取消注册。
+
+<small>`settings.go:56`</small>
 
 ### `SettingsAPI.RegisterDef`
 
@@ -1295,6 +1313,145 @@ The companion read is GetSecret. ConfigDef.Secret/Type=="password" and
 sensitive key names are encrypted automatically and do NOT need this.
 
 <small>`settings.go:18`</small>
+
+## `SkillAPI`
+
+SkillAPI 是插件侧的 skill 服务面（注册 + 按调用方身份使用）。
+
+| 方法 | 说明 |
+|---|---|
+| [`Create`](#skillapicreate) | Create 创建 skill 骨架/正文（需写权限；文件写入由内核执行）。 |
+| [`Export`](#skillapiexport) | Export 把一条 skill 导出为 .skm（需写权限；文件写入由内核执行）。 |
+| [`Get`](#skillapiget) | Get 取某调用实例可见的一条 skill 文档。 |
+| [`Install`](#skillapiinstall) | Install 安装 .skm 包或 local:<dir>（需写权限；文件写入由内核执行）。 |
+| [`List`](#skillapilist) | List 返回某调用实例可见的 skill（元信息，含禁用条目供列表展示状态）。 |
+| [`Register`](#skillapiregister) | Register 注册当前插件自带的 skill（正文内嵌；owner 由内核自动绑定插件名）。 |
+| [`RegisterPath`](#skillapiregisterpath) | RegisterPath 注册当前插件自带的 skill（磁盘目录/文件）。 |
+| [`Reload`](#skillapireload) | Reload 重新从全局 skills 目录读取/登记一条 skill（需写权限）。 |
+| [`SetEnabled`](#skillapisetenabled) | SetEnabled 启停一条 skill（需写权限；持久化）。 |
+| [`SkillsDir`](#skillapiskillsdir) | SkillsDir 返回全局 skills 目录。 |
+| [`Unload`](#skillapiunload) | Unload 卸载一条 global skill（需写权限；deleteFiles 同时删磁盘）。 |
+| [`Unregister`](#skillapiunregister) | Unregister 撤销当前插件注册的一条 skill。 |
+
+### `SkillAPI.Create`
+
+```go
+Create(callerAgent string, req SkillCreateReq) (SkillCreateResult, error)
+```
+
+Create 创建 skill 骨架/正文（需写权限；文件写入由内核执行）。
+
+<small>`skills.go:111`</small>
+
+### `SkillAPI.Export`
+
+```go
+Export(callerAgent, name, outPath string) (SkillExportResult, error)
+```
+
+Export 把一条 skill 导出为 .skm（需写权限；文件写入由内核执行）。
+
+<small>`skills.go:115`</small>
+
+### `SkillAPI.Get`
+
+```go
+Get(callerAgent, name string) (SkillDoc, bool)
+```
+
+Get 取某调用实例可见的一条 skill 文档。
+
+<small>`skills.go:103`</small>
+
+### `SkillAPI.Install`
+
+```go
+Install(callerAgent, source string, overwrite bool) (SkillInstallResult, error)
+```
+
+Install 安装 .skm 包或 local:<dir>（需写权限；文件写入由内核执行）。
+
+<small>`skills.go:113`</small>
+
+### `SkillAPI.List`
+
+```go
+List(callerAgent string) []SkillInfo
+```
+
+List 返回某调用实例可见的 skill（元信息，含禁用条目供列表展示状态）。
+
+<small>`skills.go:101`</small>
+
+### `SkillAPI.Register`
+
+```go
+Register(name, content string) error
+```
+
+Register 注册当前插件自带的 skill（正文内嵌；owner 由内核自动绑定插件名）。
+
+<small>`skills.go:94`</small>
+
+### `SkillAPI.RegisterPath`
+
+```go
+RegisterPath(name, path string) error
+```
+
+RegisterPath 注册当前插件自带的 skill（磁盘目录/文件）。
+
+<small>`skills.go:96`</small>
+
+### `SkillAPI.Reload`
+
+```go
+Reload(callerAgent, name string) (SkillInfo, error)
+```
+
+Reload 重新从全局 skills 目录读取/登记一条 skill（需写权限）。
+
+<small>`skills.go:105`</small>
+
+### `SkillAPI.SetEnabled`
+
+```go
+SetEnabled(callerAgent, name string, enabled bool) error
+```
+
+SetEnabled 启停一条 skill（需写权限；持久化）。
+
+<small>`skills.go:109`</small>
+
+### `SkillAPI.SkillsDir`
+
+```go
+SkillsDir() string
+```
+
+SkillsDir 返回全局 skills 目录。
+
+<small>`skills.go:117`</small>
+
+### `SkillAPI.Unload`
+
+```go
+Unload(callerAgent, name string, deleteFiles bool) (SkillInfo, error)
+```
+
+Unload 卸载一条 global skill（需写权限；deleteFiles 同时删磁盘）。
+
+<small>`skills.go:107`</small>
+
+### `SkillAPI.Unregister`
+
+```go
+Unregister(name string) error
+```
+
+Unregister 撤销当前插件注册的一条 skill。
+
+<small>`skills.go:98`</small>
 
 ## `SocialAPI`
 
@@ -1512,6 +1669,9 @@ AgentTypeDef 是一个子 agent 类型的**完整声明**。
 
 ### `AgentTypeRegistrar`
 
+!!! warning "仅内核内置插件可用"
+    仅内置插件可向内核注册子 agent 类型。
+
 ```go
 type AgentTypeRegistrar func(def AgentTypeDef) error
 ```
@@ -1548,6 +1708,9 @@ AgentTypeUnregistrar 撤销一个类型（仍有存活实例 ⇒ 拒绝）。
 
 ### `PluginSDK.AgentTypes`
 
+!!! warning "仅内核内置插件可用"
+    桥接模板不注入 SetAgentTypeRegistrar（grep = 0）；子 agent 类型注册面仅内置插件可用。
+
 ```go
 func (s *PluginSDK) AgentTypes() AgentTypeAPI
 ```
@@ -1559,7 +1722,7 @@ AgentTypes 返回**子 agent 类型注册面**（内置插件专用）。
 	载荷要携带真正的 Go 函数值，跨进程插件结构上送不进。
 	内核侧还会再查一次 IsBuiltinPlugin（运行期事实，静态策略表表达不了）。
 
-<small>`plugin.go:748`</small>
+<small>`plugin.go:756`</small>
 
 ### `AudioURL`
 
@@ -1567,7 +1730,7 @@ AgentTypes 返回**子 agent 类型注册面**（内置插件专用）。
 type AudioURL struct { URL string `json:"url"` }
 ```
 
-<small>`plugin.go:1281`</small>
+<small>`plugin.go:1296`</small>
 
 ### `AutoStartOnDemand`
 
@@ -1633,14 +1796,6 @@ EffectiveProxyAuth 返回生效的鉴权模式（空串与旧值都归一化为 
 
 <small>`proxy.go:165`</small>
 
-### `errTypeUnavailable.Error`
-
-```go
-func (e errTypeUnavailable) Error() string
-```
-
-<small>`plugin.go:799`</small>
-
 ### `ToolError.Error`
 
 ```go
@@ -1650,6 +1805,14 @@ func (e *ToolError) Error() string
 Error 实现 error，便于工具同时走 (ToolError, error) 通道。
 
 <small>`plugin.go:371`</small>
+
+### `errTypeUnavailable.Error`
+
+```go
+func (e errTypeUnavailable) Error() string
+```
+
+<small>`plugin.go:807`</small>
 
 ### `FacilityAgent`
 
@@ -1744,6 +1907,16 @@ Core → 外部、外部 → Core 的每条数据流都经它审查。需要被�
 
 <small>`facilities.go:50`</small>
 
+### `FacilitySkills`
+
+```go
+const FacilitySkills
+```
+
+FacilitySkills 是 skill 真实事实与文件操作设施就绪（内核 skill 模块提供）。
+
+<small>`facilities.go:54`</small>
+
 ### `FacilityStageHost`
 
 ```go
@@ -1780,9 +1953,12 @@ FacilityTracker 是变更追踪（overlayfs）就绪。
 type ImageURL struct { URL string `json:"url"` Detail string `json:"detail,omitempty"` }
 ```
 
-<small>`plugin.go:1276`</small>
+<small>`plugin.go:1291`</small>
 
 ### `PluginSDK.KernelControl`
+
+!!! warning "仅内核内置插件可用"
+    桥接模板不注入 SetKernelControlAPI；内核生死控制仅内置插件可用。
 
 ```go
 func (s *PluginSDK) KernelControl() KernelControlAPI
@@ -1793,7 +1969,7 @@ KernelControl returns the kernel control API (restart / shutdown).
 调用方必须判 nil —— 拿到 nil 时应当如实告知用户"当前环境不支持"，
 而不是假装点了没反应的按钮还能用。
 
-<small>`plugin.go:1079`</small>
+<small>`plugin.go:1094`</small>
 
 ### `KnownFacilities`
 
@@ -1805,7 +1981,7 @@ KnownFacilities 返回本 SDK 已知的全部设施名（供工具链校验插�
 ★ 它让**打包期**就能发现"插件声明了不存在的设施名" —— 比运行期发现早得多
 （运行期发现意味着用户已经装上了那个永不启动的插件）。
 
-<small>`facilities.go:58`</small>
+<small>`facilities.go:60`</small>
 
 ### `MemItem`
 
@@ -2049,7 +2225,7 @@ RawFiles 返回随包分发资源的读取接口（内核装配时注入）。
 未注入时返回 nil —— 那是旧内核或测试环境。插件应判空后**响亮失败**，
 而不是拿一个空实现继续（会表现为"资源读出来是空的"，与"资源不存在"难区分）。
 
-<small>`plugin.go:983`</small>
+<small>`plugin.go:991`</small>
 
 ### `agentTypeAPI.Register`
 
@@ -2057,7 +2233,7 @@ RawFiles 返回随包分发资源的读取接口（内核装配时注入）。
 func (a agentTypeAPI) Register(def AgentTypeDef) error
 ```
 
-<small>`plugin.go:771`</small>
+<small>`plugin.go:779`</small>
 
 ### `PluginSDK.RegisterProxy`
 
@@ -2095,7 +2271,7 @@ RegisterToolCtx 注册一个**可取消**的工具（可选，长任务推荐）
 宿主不支持时自动降级到 RegisterTool 并包一层 context.Background()：
 功能不丢，只是拿不到取消。插件不必为此写两套代码。
 
-<small>`plugin.go:819`</small>
+<small>`plugin.go:827`</small>
 
 ### `SDKVersion`
 
@@ -2177,12 +2353,11 @@ SecretInfo 是一条变量的元信息（**不含明文**）。
 func (s *PluginSDK) Secrets() SecretsAPI
 ```
 
-Social returns the social graph API (may be nil if not available).
 Secrets returns the kernel secret vault API.
 ★ 内核未启用安全模块时它**不是 nil**，而是 Available() 返回 false 的
 实现 —— 这样插件可以统一地"先问 Available 再决定"，不必到处判空。
 
-<small>`plugin.go:704`</small>
+<small>`plugin.go:712`</small>
 
 ### `PluginSDK.Security`
 
@@ -2194,7 +2369,7 @@ Security 返回**策略声明面**（插件声明安全档位；判定由内核�
 ★ 只声明、不判定：本接口没有 CheckTool 之类的方法 —— 那属于内核。
 插件自判会让策略分散到每个插件、且插件崩溃即策略失效。
 
-<small>`plugin.go:713`</small>
+<small>`plugin.go:721`</small>
 
 ### `SecurityProfile`
 
@@ -2210,13 +2385,16 @@ SecurityProfile 是一个**命名安全档位**的声明。
 
 ### `PluginSDK.SetAgentTypeRegistrar`
 
+!!! warning "仅内核内置插件可用"
+    桥接模板不注入 SetAgentTypeRegistrar；子 agent 类型注册面仅内置插件可用。
+
 ```go
 func (s *PluginSDK) SetAgentTypeRegistrar(r AgentTypeRegistrar, u AgentTypeUnregistrar)
 ```
 
 SetAgentTypeRegistrar 由**运行时**注入注册口（插件业务代码不用调它）。
 
-<small>`plugin.go:753`</small>
+<small>`plugin.go:761`</small>
 
 ### `PluginSDK.SetProxyRegistrar`
 
@@ -2249,12 +2427,12 @@ SetToolRegistrarCtx 由**运行时**注入带 ctx 的注册口。
 插件业务代码不需要调用它：proc 模板在自己的初始化里注入，
 之后插件用 RegisterToolCtx 注册的工具就会进入可取消路径。
 
-<small>`plugin.go:810`</small>
+<small>`plugin.go:818`</small>
 
 ### `PluginSDK.SystemPrompt`
 
 !!! warning "仅内核内置插件可用"
-    桥接模板 tools/hmapdev/templates/proc_main.go.tmpl 里 SetSystemPromptAPI 出现 0 次（grep = 0）⇒ 外部插件的 sysPrompt 恒未装配，SystemPrompt() 恒返回 nil。外部插件写 s.SystemPrompt().DeclarePromptSection(...) 会在 nil 接口上调用方法 ⇒ panic。标 builtin 而非 bridge：连桥接运行时都不注入它。要让声明的段真正生效需给 proc 桥加 RPC（未实现）。
+    桥接模板不注入 SetSystemPromptAPI（grep = 0）⇒ 外部插件 SystemPrompt() 恒为 nil。
 
 ```go
 func (s *PluginSDK) SystemPrompt() SystemPromptAPI
@@ -2265,7 +2443,7 @@ SystemPrompt 返回**系统提示词声明面**（插件声明自己的段；渲
 插件能改的只有自己那段（段名以插件名开头，内核强制），
 否则任一插件都能改写别人的人格/安全说明。
 
-<small>`plugin.go:723`</small>
+<small>`plugin.go:731`</small>
 
 ### `ToolError`
 
@@ -2319,12 +2497,12 @@ ToolRegistrarCtx 是带 ctx 的注册口（由运行时/宿主注入）。
 func (a agentTypeAPI) Unregister(typeName string) error
 ```
 
-<small>`plugin.go:783`</small>
+<small>`plugin.go:791`</small>
 
 ### `PluginSDK.UnregisterOutputChannel`
 
 !!! warning "仅内核内置插件可用"
-    外部插件的桥接模板只注入 SetOutputChannelRegistrar（proc_main.go.tmpl:693-705），**未**注入 SetOutputChannelUnregistrar（grep Unregistrar 在 templates/ 下无命中）。因此外部插件的 regOutputUnreg 为 nil，UnregisterOutputChannel 会命中 `if reg != nil` 的 else 分支**直接返回 nil**（sdk/plugin.go:539-549）——即**静默无效**：不报错、通道也没注销。内置插件由 internal/sdk/plugin.go:330 注入 cfg.RegOutputUnreg，真正生效。外部插件要让通道下线，只能重载插件。
+    桥接模板只注入 SetOutputChannelRegistrar，不注入 SetOutputChannelUnregistrar；外部插件调用 UnregisterOutputChannel 无注销效果（返回 nil），需重载插件；内置插件由内部 SDK 注入并生效。
 
 ```go
 func (s *PluginSDK) UnregisterOutputChannel(name string) error
@@ -2332,7 +2510,7 @@ func (s *PluginSDK) UnregisterOutputChannel(name string) error
 
 UnregisterOutputChannel 注销一个输出通道（动态通道随资源生灭时必须调用）。
 
-<small>`plugin.go:920`</small>
+<small>`plugin.go:928`</small>
 
 ### `ValidProxyAuth`
 

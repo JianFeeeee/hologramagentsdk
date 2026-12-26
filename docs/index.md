@@ -1,7 +1,8 @@
 # HologramAgent 插件 SDK
 
 用 **Go** 或 **Lua** 为 HologramAgent 编写插件。插件跑在独立进程里，通过公开 SDK 与内核通信：
-注册工具供模型调用、挂阶段钩子干预流程、读写三层记忆、注册输入输出通道、订阅事件。
+注册工具供模型调用、挂阶段钩子干预流程、读写三层记忆、注册输入输出通道、声明安全档位、
+注册与使用技能（skill）、订阅事件。
 
 <div id="api-search"></div>
 
@@ -27,9 +28,17 @@
 
     [:octicons-arrow-right-24: 能力边界](guide/capability-boundary.md)
 
+-   :material-lightbulb-on-outline: **技能与安全**
+
+    用 `SKILL.md` 给模型渐进披露操作手册；用命名安全档位把权限策略声明给内核执行。
+
+    [:octicons-arrow-right-24: 技能系统](guide/skills.md)
+    · [声明式安全](guide/security.md)
+    · [配置项警告](guide/config-warnings.md)
+
 -   :material-code-braces: **示例插件**
 
-    本仓 `example/` 只留未迁移的示例；其余 26 个插件在
+    本仓 `example/` 只留未迁移的示例；其余插件在
     [GitHub 组织](https://github.com/HologramAgent) 下，一插件一仓。
 
     [:octicons-arrow-right-24: 示例总览](examples/index.md)
@@ -47,4 +56,5 @@ SDK 完全自包含（`go.mod` 零外部依赖，只依赖 Go 标准库），不
 
 ## 版本
 
-本文档站的 API 参考从源码生成，对应 SDK 版本见 [版本与兼容](versions.md)。
+当前 **SDK 1.4.0**（需内核 1.4.0+）。本文档站的 API 参考从源码生成，对应 SDK 版本见
+[版本与兼容](versions.md)。
