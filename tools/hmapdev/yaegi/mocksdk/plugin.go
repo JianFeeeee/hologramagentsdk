@@ -83,14 +83,16 @@ type ToolResult struct {
 }
 
 type ToolDef struct {
-	Name          string                 `json:"name"`
-	Plugin        string                 `json:"plugin,omitempty"`
-	Description   string                 `json:"description"`
-	Parameters    map[string]interface{} `json:"parameters"`
-	NoMemory      bool                   `json:"no_memory,omitempty"`
-	Cleaner       func(string) string    `json:"-"`
-	ContextPolicy string                 `json:"context_policy,omitempty"`
-	RecallPolicy  string                 `json:"recall_policy,omitempty"`
+	Name        string                 `json:"name"`
+	Plugin      string                 `json:"plugin,omitempty"`
+	Description string                 `json:"description"`
+	Parameters  map[string]interface{} `json:"parameters"`
+	// SudoProvider 非空表示该工具是 sudo 授权请求途径工具（provider ID）。
+	SudoProvider  string              `json:"sudo_provider,omitempty"`
+	NoMemory      bool                `json:"no_memory,omitempty"`
+	Cleaner       func(string) string `json:"-"`
+	ContextPolicy string              `json:"context_policy,omitempty"`
+	RecallPolicy  string              `json:"recall_policy,omitempty"`
 	// ParallelSafe / Serial 与公共 SDK 的同名声明项**逐字对齐**。
 	// ⚠️ 不要只补主 SDK 就以为完事：mocksdk 是 yaegi 解释执行用的**替身**，
 	// 少一个字段，插件作者在本地调试时"写了声明却不报错"，编译安装后才发现
