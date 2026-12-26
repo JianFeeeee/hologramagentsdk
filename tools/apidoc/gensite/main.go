@@ -306,7 +306,18 @@ func main() {
 	// （如 PluginSDK 方法与接口方法共享名字）。按 接收者.名称 去掉重复，
 	// 否则搜索结果里同一 API 会出现两次。
 	index = dedupeIndex(index)
-	sort.Slice(index, func(i, j int) bool { return index[i].N < index[j].N })
+	sort.Slice(index, func(i, j int) bool {
+		if index[i].N != index[j].N {
+			return index[i].N < index[j].N
+		}
+		if index[i].S != index[j].S {
+			return index[i].S < index[j].S
+		}
+		if index[i].F != index[j].F {
+			return index[i].F < index[j].F
+		}
+		return index[i].L < index[j].L
+	})
 	if err := writeJSON(filepath.Join(*outDir, "assets", "api-index.json"), index); err != nil {
 		log.Fatal(err)
 	}
@@ -324,7 +335,22 @@ func main() {
 	}
 	fmt.Fprintf(os.Stderr, "agent entry: llms.txt + llms-full.txt (covering %d pages)\n", pages)
 
-	sort.Slice(pkg.Symbols, func(i, j int) bool { return pkg.Symbols[i].Name < pkg.Symbols[j].Name })
+	sort.Slice(pkg.Symbols, func(i, j int) bool {
+		a, b := pkg.Symbols[i], pkg.Symbols[j]
+		if a.Name != b.Name {
+			return a.Name < b.Name
+		}
+		if a.Recv != b.Recv {
+			return a.Recv < b.Recv
+		}
+		if a.File != b.File {
+			return a.File < b.File
+		}
+		if a.Line != b.Line {
+			return a.Line < b.Line
+		}
+		return a.Signature < b.Signature
+	})
 	fmt.Fprintf(os.Stderr, "generated %d sections + %d search index entries → %s\n",
 		len(sections), len(index), apiDir)
 }

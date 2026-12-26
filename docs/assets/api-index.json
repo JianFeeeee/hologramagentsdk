@@ -864,17 +864,6 @@
   },
   {
     "n": "Error",
-    "s": "func (e errTypeUnavailable) Error() string",
-    "d": "",
-    "k": "method",
-    "r": "errTypeUnavailable",
-    "p": "misc",
-    "b": false,
-    "f": "plugin.go",
-    "l": 807
-  },
-  {
-    "n": "Error",
     "s": "func (e *ToolError) Error() string",
     "d": "Error 实现 error，便于工具同时走 (ToolError, error) 通道。",
     "k": "method",
@@ -883,6 +872,17 @@
     "b": false,
     "f": "plugin.go",
     "l": 371
+  },
+  {
+    "n": "Error",
+    "s": "func (e errTypeUnavailable) Error() string",
+    "d": "",
+    "k": "method",
+    "r": "errTypeUnavailable",
+    "p": "misc",
+    "b": false,
+    "f": "plugin.go",
+    "l": 807
   },
   {
     "n": "Event",
@@ -1546,14 +1546,14 @@
   },
   {
     "n": "InjectInputMedia",
-    "s": "func (s *PluginSDK) InjectInputMedia(source, channel, text string, blocks []ContentBlock)",
-    "d": "InjectInputMedia 注入带媒体内容块（image_url/audio_url）的输入。",
+    "s": "InjectInputMedia(source, channel, text string, blocks []ContentBlock)",
+    "d": "",
     "k": "method",
-    "r": "PluginSDK",
+    "r": "IOInjector",
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 1141,
+    "l": 462,
     "g": [
       "注入输入",
       "投喂输入",
@@ -1565,14 +1565,14 @@
   },
   {
     "n": "InjectInputMedia",
-    "s": "InjectInputMedia(source, channel, text string, blocks []ContentBlock)",
-    "d": "",
+    "s": "func (s *PluginSDK) InjectInputMedia(source, channel, text string, blocks []ContentBlock)",
+    "d": "InjectInputMedia 注入带媒体内容块（image_url/audio_url）的输入。",
     "k": "method",
-    "r": "IOInjector",
+    "r": "PluginSDK",
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 462,
+    "l": 1141,
     "g": [
       "注入输入",
       "投喂输入",
@@ -1698,22 +1698,6 @@
   },
   {
     "n": "InjectInputSync",
-    "s": "func (s *PluginSDK) InjectInputSync(source, channel, text string) string",
-    "d": "InjectInputSync injects a text message and synchronously waits for the agent reply,",
-    "k": "method",
-    "r": "PluginSDK",
-    "p": "channels",
-    "b": false,
-    "f": "plugin.go",
-    "l": 1132,
-    "g": [
-      "注入输入",
-      "投喂输入",
-      "模拟用户输入"
-    ]
-  },
-  {
-    "n": "InjectInputSync",
     "s": "InjectInputSync(source, channel, text string) string",
     "d": "InjectInputSync 注入输入事件并同步等待 agent 回复，返回回复文本（无回复时返回空串）。",
     "k": "method",
@@ -1729,15 +1713,15 @@
     ]
   },
   {
-    "n": "InjectInputSyncOpts",
-    "s": "func (s *PluginSDK) InjectInputSyncOpts(source, channel, text string, opts InjectOptions) string",
-    "d": "InjectInputSyncOpts 注入输入并同步等待回复，同时在这次注入上声明记忆/裁剪行为。",
+    "n": "InjectInputSync",
+    "s": "func (s *PluginSDK) InjectInputSync(source, channel, text string) string",
+    "d": "InjectInputSync injects a text message and synchronously waits for the agent reply,",
     "k": "method",
     "r": "PluginSDK",
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 1170,
+    "l": 1132,
     "g": [
       "注入输入",
       "投喂输入",
@@ -1761,23 +1745,19 @@
     ]
   },
   {
-    "n": "InjectInterruptMedia",
-    "s": "func (s *PluginSDK) InjectInterruptMedia(source, channel, text string, blocks []ContentBlock)",
-    "d": "InjectInterruptMedia 注入带媒体内容块的中断，可抢占当前 LLM 处理。",
+    "n": "InjectInputSyncOpts",
+    "s": "func (s *PluginSDK) InjectInputSyncOpts(source, channel, text string, opts InjectOptions) string",
+    "d": "InjectInputSyncOpts 注入输入并同步等待回复，同时在这次注入上声明记忆/裁剪行为。",
     "k": "method",
     "r": "PluginSDK",
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 1203,
+    "l": 1170,
     "g": [
-      "中断注入",
-      "插话",
-      "打断",
-      "抢占",
-      "媒体",
-      "图片",
-      "音频"
+      "注入输入",
+      "投喂输入",
+      "模拟用户输入"
     ]
   },
   {
@@ -1790,6 +1770,26 @@
     "b": false,
     "f": "plugin.go",
     "l": 464,
+    "g": [
+      "中断注入",
+      "插话",
+      "打断",
+      "抢占",
+      "媒体",
+      "图片",
+      "音频"
+    ]
+  },
+  {
+    "n": "InjectInterruptMedia",
+    "s": "func (s *PluginSDK) InjectInterruptMedia(source, channel, text string, blocks []ContentBlock)",
+    "d": "InjectInterruptMedia 注入带媒体内容块的中断，可抢占当前 LLM 处理。",
+    "k": "method",
+    "r": "PluginSDK",
+    "p": "channels",
+    "b": false,
+    "f": "plugin.go",
+    "l": 1203,
     "g": [
       "中断注入",
       "插话",
@@ -1876,14 +1876,14 @@
   },
   {
     "n": "InjectInterruptTextOpts",
-    "s": "func (s *PluginSDK) InjectInterruptTextOpts(source, channel, text string, opts InjectOptions)",
-    "d": "InjectInterruptTextOpts 注入可抢占当前处理的中断文本。",
+    "s": "InjectInterruptTextOpts(source, channel, text string, opts InjectOptions)",
+    "d": "",
     "k": "method",
-    "r": "PluginSDK",
+    "r": "IOInjector",
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 1163,
+    "l": 470,
     "g": [
       "中断注入",
       "插话",
@@ -1893,14 +1893,14 @@
   },
   {
     "n": "InjectInterruptTextOpts",
-    "s": "InjectInterruptTextOpts(source, channel, text string, opts InjectOptions)",
-    "d": "",
+    "s": "func (s *PluginSDK) InjectInterruptTextOpts(source, channel, text string, opts InjectOptions)",
+    "d": "InjectInterruptTextOpts 注入可抢占当前处理的中断文本。",
     "k": "method",
-    "r": "IOInjector",
+    "r": "PluginSDK",
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 470,
+    "l": 1163,
     "g": [
       "中断注入",
       "插话",
@@ -1926,23 +1926,6 @@
   },
   {
     "n": "InjectText",
-    "s": "func (s *PluginSDK) InjectText(source, channel, text string)",
-    "d": "InjectText injects a text message into the agent pipeline.",
-    "k": "method",
-    "r": "PluginSDK",
-    "p": "channels",
-    "b": false,
-    "f": "plugin.go",
-    "l": 1119,
-    "g": [
-      "注入文本",
-      "注入消息",
-      "投喂输入",
-      "灌入内容"
-    ]
-  },
-  {
-    "n": "InjectText",
     "s": "InjectText(source, channel, text string)",
     "d": "",
     "k": "method",
@@ -1959,22 +1942,20 @@
     ]
   },
   {
-    "n": "InjectTextNoMemory",
-    "s": "func (s *PluginSDK) InjectTextNoMemory(source, channel, text string)",
-    "d": "InjectTextNoMemory injects a text message without generating memory.",
+    "n": "InjectText",
+    "s": "func (s *PluginSDK) InjectText(source, channel, text string)",
+    "d": "InjectText injects a text message into the agent pipeline.",
     "k": "method",
     "r": "PluginSDK",
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 1125,
+    "l": 1119,
     "g": [
       "注入文本",
       "注入消息",
       "投喂输入",
-      "灌入内容",
-      "记忆",
-      "内存"
+      "灌入内容"
     ]
   },
   {
@@ -1987,6 +1968,25 @@
     "b": false,
     "f": "plugin.go",
     "l": 455,
+    "g": [
+      "注入文本",
+      "注入消息",
+      "投喂输入",
+      "灌入内容",
+      "记忆",
+      "内存"
+    ]
+  },
+  {
+    "n": "InjectTextNoMemory",
+    "s": "func (s *PluginSDK) InjectTextNoMemory(source, channel, text string)",
+    "d": "InjectTextNoMemory injects a text message without generating memory.",
+    "k": "method",
+    "r": "PluginSDK",
+    "p": "channels",
+    "b": false,
+    "f": "plugin.go",
+    "l": 1125,
     "g": [
       "注入文本",
       "注入消息",
@@ -2258,34 +2258,6 @@
   },
   {
     "n": "List",
-    "s": "List() []SecretInfo",
-    "d": "List 列出变量库的元信息（别名/来源/备注/命中次数）—— **不含明文**。",
-    "k": "method",
-    "r": "SecretsAPI",
-    "p": "misc",
-    "b": false,
-    "f": "secrets.go",
-    "l": 52,
-    "g": [
-      "列出"
-    ]
-  },
-  {
-    "n": "List",
-    "s": "List(rel string) ([]string, error)",
-    "d": "List 列出某个目录下的条目（相对 rawfile/ 根；\"\" 表示根）。",
-    "k": "method",
-    "r": "RawFilesAPI",
-    "p": "misc",
-    "b": false,
-    "f": "rawfiles.go",
-    "l": 32,
-    "g": [
-      "列出"
-    ]
-  },
-  {
-    "n": "List",
     "s": "List() ([]string, error)",
     "d": "",
     "k": "method",
@@ -2294,6 +2266,20 @@
     "b": false,
     "f": "knowledge.go",
     "l": 7,
+    "g": [
+      "列出"
+    ]
+  },
+  {
+    "n": "List",
+    "s": "List() []SecretInfo",
+    "d": "List 列出变量库的元信息（别名/来源/备注/命中次数）—— **不含明文**。",
+    "k": "method",
+    "r": "SecretsAPI",
+    "p": "misc",
+    "b": false,
+    "f": "secrets.go",
+    "l": 52,
     "g": [
       "列出"
     ]
@@ -2322,6 +2308,20 @@
     "b": false,
     "f": "settings.go",
     "l": 24,
+    "g": [
+      "列出"
+    ]
+  },
+  {
+    "n": "List",
+    "s": "List(rel string) ([]string, error)",
+    "d": "List 列出某个目录下的条目（相对 rawfile/ 根；\"\" 表示根）。",
+    "k": "method",
+    "r": "RawFilesAPI",
+    "p": "misc",
+    "b": false,
+    "f": "rawfiles.go",
+    "l": 32,
     "g": [
       "列出"
     ]
@@ -2901,17 +2901,6 @@
   },
   {
     "n": "Publish",
-    "s": "Publish(eventType string, payload map[string]interface{}) error",
-    "d": "Publish 发布一个事件。",
-    "k": "method",
-    "r": "EventsAPI",
-    "p": "events",
-    "b": false,
-    "f": "events.go",
-    "l": 25
-  },
-  {
-    "n": "Publish",
     "s": "Publish(eventType string, payload map[string]interface{})",
     "d": "Publish 发一条内核事件（订阅方是 cli / webui 等）。",
     "k": "method",
@@ -2920,6 +2909,17 @@
     "b": false,
     "f": "agenttype.go",
     "l": 200
+  },
+  {
+    "n": "Publish",
+    "s": "Publish(eventType string, payload map[string]interface{}) error",
+    "d": "Publish 发布一个事件。",
+    "k": "method",
+    "r": "EventsAPI",
+    "p": "events",
+    "b": false,
+    "f": "events.go",
+    "l": 25
   },
   {
     "n": "Purge",
@@ -3061,17 +3061,6 @@
   },
   {
     "n": "Register",
-    "s": "Register(name, content string) error",
-    "d": "Register 注册当前插件自带的 skill（正文内嵌；owner 由内核自动绑定插件名）。",
-    "k": "method",
-    "r": "SkillAPI",
-    "p": "skills",
-    "b": false,
-    "f": "skills.go",
-    "l": 94
-  },
-  {
-    "n": "Register",
     "s": "Register(def AgentTypeDef) error",
     "d": "Register 登记一个子 agent 类型（含特化的 agentloop）。",
     "k": "method",
@@ -3080,6 +3069,17 @@
     "b": true,
     "f": "plugin.go",
     "l": 771
+  },
+  {
+    "n": "Register",
+    "s": "Register(name, content string) error",
+    "d": "Register 注册当前插件自带的 skill（正文内嵌；owner 由内核自动绑定插件名）。",
+    "k": "method",
+    "r": "SkillAPI",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 94
   },
   {
     "n": "Register",
@@ -4935,14 +4935,14 @@
   },
   {
     "n": "Unregister",
-    "s": "func (a agentTypeAPI) Unregister(typeName string) error",
-    "d": "",
+    "s": "Unregister(name string) error",
+    "d": "Unregister 撤销当前插件注册的一条 skill。",
     "k": "method",
-    "r": "agentTypeAPI",
-    "p": "misc",
+    "r": "SkillAPI",
+    "p": "skills",
     "b": false,
-    "f": "plugin.go",
-    "l": 791
+    "f": "skills.go",
+    "l": 98
   },
   {
     "n": "Unregister",
@@ -4957,14 +4957,14 @@
   },
   {
     "n": "Unregister",
-    "s": "Unregister(name string) error",
-    "d": "Unregister 撤销当前插件注册的一条 skill。",
+    "s": "func (a agentTypeAPI) Unregister(typeName string) error",
+    "d": "",
     "k": "method",
-    "r": "SkillAPI",
-    "p": "skills",
+    "r": "agentTypeAPI",
+    "p": "misc",
     "b": false,
-    "f": "skills.go",
-    "l": 98
+    "f": "plugin.go",
+    "l": 791
   },
   {
     "n": "UnregisterOutputChannel",
