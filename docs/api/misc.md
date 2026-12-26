@@ -19,7 +19,7 @@ AgentFrame 是一帧任务的**中立视图**。
 | [`Input`](#agentframeinput) | Input 是本帧的输入文本。 |
 | [`Marks`](#agentframemarks) | Marks 返回本帧输入携带的**原始标记**（`priority`/`stop`/`interrupt`/…）。 |
 | [`Messages`](#agentframemessages) | Messages 返回当前消息序列的**副本**（插件改动无效，用 AppendMessage）。 |
-| [`PendingTools`](#agentframependingtools) | PendingTools 返回本帧待执行的工具调用（内核填好，插件只读）。 |
+| [`PendingTools`](#agentframependingtools) | PendingTools 返回本帧最近一次 Runtime.Complete 响应里的工具调用（内核填入，插件只读）。 |
 | [`Response`](#agentframeresponse) | Response 返回已设置的回复（空 = 未设置）。 |
 | [`SetResponse`](#agentframesetresponse) | SetResponse 设置本帧要回给通道的文本。 |
 | [`SetTurn`](#agentframesetturn) | SetTurn 设置轮次（插件自增）。 |
@@ -33,7 +33,7 @@ AppendMessage(m Message)
 
 AppendMessage 追加一条消息。
 
-<small>`agenttype.go:216`</small>
+<small>`agenttype.go:221`</small>
 
 ### `AgentFrame.AppendToolResult`
 
@@ -43,7 +43,7 @@ AppendToolResult(callID, name, text string)
 
 AppendToolResult 把一条工具结果并入上下文（内核负责落消息）。
 
-<small>`agenttype.go:225`</small>
+<small>`agenttype.go:231`</small>
 
 ### `AgentFrame.Input`
 
@@ -53,7 +53,7 @@ Input() string
 
 Input 是本帧的输入文本。
 
-<small>`agenttype.go:212`</small>
+<small>`agenttype.go:217`</small>
 
 ### `AgentFrame.Marks`
 
@@ -67,7 +67,7 @@ Marks 返回本帧输入携带的**原始标记**（`priority`/`stop`/`interrupt
   而"立即打断"具体是丢弃当前轮还是别的，由插件自己的 Loop 定义）。
   返回副本，插件改动无效。
 
-<small>`agenttype.go:237`</small>
+<small>`agenttype.go:243`</small>
 
 ### `AgentFrame.Messages`
 
@@ -77,7 +77,7 @@ Messages() []Message
 
 Messages 返回当前消息序列的**副本**（插件改动无效，用 AppendMessage）。
 
-<small>`agenttype.go:214`</small>
+<small>`agenttype.go:219`</small>
 
 ### `AgentFrame.PendingTools`
 
@@ -85,9 +85,10 @@ Messages 返回当前消息序列的**副本**（插件改动无效，用 Append
 PendingTools() []ToolCall
 ```
 
-PendingTools 返回本帧待执行的工具调用（内核填好，插件只读）。
+PendingTools 返回本帧最近一次 Runtime.Complete 响应里的工具调用（内核填入，插件只读）。
+插件 Loop 可据此调用 Runtime.RunTools；执行后由内核清空。
 
-<small>`agenttype.go:223`</small>
+<small>`agenttype.go:229`</small>
 
 ### `AgentFrame.Response`
 
@@ -97,7 +98,7 @@ Response() string
 
 Response 返回已设置的回复（空 = 未设置）。
 
-<small>`agenttype.go:220`</small>
+<small>`agenttype.go:225`</small>
 
 ### `AgentFrame.SetResponse`
 
@@ -107,7 +108,7 @@ SetResponse(text string)
 
 SetResponse 设置本帧要回给通道的文本。
 
-<small>`agenttype.go:218`</small>
+<small>`agenttype.go:223`</small>
 
 ### `AgentFrame.SetTurn`
 
@@ -117,7 +118,7 @@ SetTurn(n int)
 
 SetTurn 设置轮次（插件自增）。
 
-<small>`agenttype.go:230`</small>
+<small>`agenttype.go:236`</small>
 
 ### `AgentFrame.Turn`
 
@@ -127,7 +128,7 @@ Turn() int
 
 Turn 返回本帧已用的轮次（从 0 起）。
 
-<small>`agenttype.go:228`</small>
+<small>`agenttype.go:234`</small>
 
 ## `AgentRuntime`
 
@@ -144,6 +145,7 @@ AgentRuntime 是插件在回调里能碰到的**全部内核能力**。
 | [`Logf`](#agentruntimelogf) | Logf 记日志（带本实例的身份前缀）。 |
 | [`Publish`](#agentruntimepublish) | Publish 发一条内核事件（订阅方是 cli / webui 等）。 |
 | [`RunTools`](#agentruntimeruntools) | RunTools 提交一批工具调用，拿回**同序**结果。 |
+| [`Tools`](#agentruntimetools) | Tools 返回本实例经虚拟设备面裁剪后的工具声明。 |
 
 ### `AgentRuntime.Complete`
 
@@ -155,7 +157,7 @@ Complete 跑一次**阻塞**的 LLM 调用（插件等它回来）。
 ★ 不做并发、不做重试、不做 fallback：那些在内核的 LLM 设施里，
   agentloop 是阻塞流水线（target-architecture §5.2）。
 
-<small>`agenttype.go:192`</small>
+<small>`agenttype.go:197`</small>
 
 ### `AgentRuntime.ID`
 
@@ -165,7 +167,7 @@ ID() string
 
 ID 返回本实例的标识。
 
-<small>`agenttype.go:185`</small>
+<small>`agenttype.go:188`</small>
 
 ### `AgentRuntime.IsChild`
 
@@ -175,7 +177,7 @@ IsChild() bool
 
 IsChild 报告本实例是否为子 agent。
 
-<small>`agenttype.go:187`</small>
+<small>`agenttype.go:190`</small>
 
 ### `AgentRuntime.Logf`
 
@@ -185,7 +187,7 @@ Logf(format string, args ...interface{})
 
 Logf 记日志（带本实例的身份前缀）。
 
-<small>`agenttype.go:202`</small>
+<small>`agenttype.go:207`</small>
 
 ### `AgentRuntime.Publish`
 
@@ -195,7 +197,7 @@ Publish(eventType string, payload map[string]interface{})
 
 Publish 发一条内核事件（订阅方是 cli / webui 等）。
 
-<small>`agenttype.go:200`</small>
+<small>`agenttype.go:205`</small>
 
 ### `AgentRuntime.RunTools`
 
@@ -207,7 +209,17 @@ RunTools 提交一批工具调用，拿回**同序**结果。
 结果是 `ToolResult`（含 Text/Raw/Denied + 工具声明），
 工具声明里的标记（NoMemory 等）由插件的 Loop 自己消费。
 
-<small>`agenttype.go:197`</small>
+<small>`agenttype.go:202`</small>
+
+### `AgentRuntime.Tools`
+
+```go
+Tools() []ToolDef
+```
+
+Tools 返回本实例经虚拟设备面裁剪后的工具声明。
+
+<small>`agenttype.go:192`</small>
 
 ## `AgentTypeAPI`
 
@@ -1607,7 +1619,7 @@ type AgentAdminFunc func(rt AgentRuntime, action string, arg map[string]interfac
 AgentAdminFunc 处理**类型独有**的管理动作。
 通用动作（list/create/inspect/send/destroy/restart）由内核处理，不会到这里。
 
-<small>`agenttype.go:138`</small>
+<small>`agenttype.go:139`</small>
 
 ### `AgentHelpFunc`
 
@@ -1617,7 +1629,7 @@ type AgentHelpFunc func(rt AgentRuntime) string
 
 AgentHelpFunc 返回 `admin_child_help(type)` 的正文。
 
-<small>`agenttype.go:141`</small>
+<small>`agenttype.go:142`</small>
 
 ### `AgentLoopFunc`
 
@@ -1633,7 +1645,7 @@ AgentLoopFunc 驱动**一帧**任务到终态。
 	（怎么拼提示词、什么时候停、工具结果怎么处理）。
 	它**不**决定"发几条 LLM 调用"——那是内核并发机制（见 target-architecture §5）。
 
-<small>`agenttype.go:134`</small>
+<small>`agenttype.go:135`</small>
 
 ### `AgentOutcome`
 
@@ -1643,7 +1655,7 @@ type AgentOutcome string
 
 AgentOutcome 是一次 Loop 调用的结果。
 
-<small>`agenttype.go:241`</small>
+<small>`agenttype.go:247`</small>
 
 ### `AgentTypeAction`
 
@@ -1756,12 +1768,12 @@ AutoStartOnKernel 表示伴随内核启动（缺少该字段时的默认形态�
 ### `CompletionRequest`
 
 ```go
-type CompletionRequest struct { Messages []Message MaxTokens int // ToolChoice 是 "auto" / "none" / 具体工具名。 ToolChoice string // DisableThinking 让上游不输出 r …
+type CompletionRequest struct { Messages []Message MaxTokens int // Tools 是本次可用的工具声明（通常来自 AgentRuntime.Tools()）。 Tools []ToolDef // ToolChoice …
 ```
 
 CompletionRequest 是一次 LLM 调用的请求（中立面）。
 
-<small>`agenttype.go:159`</small>
+<small>`agenttype.go:160`</small>
 
 ### `CompletionResponse`
 
@@ -1771,7 +1783,7 @@ type CompletionResponse struct { Content string Reasoning string ToolCalls []Too
 
 CompletionResponse 是一次 LLM 调用的响应（中立面）。
 
-<small>`agenttype.go:169`</small>
+<small>`agenttype.go:172`</small>
 
 ### `ContextKind`
 
@@ -1781,7 +1793,7 @@ type ContextKind string
 
 ContextKind 是上下文策略形态。
 
-<small>`agenttype.go:102`</small>
+<small>`agenttype.go:103`</small>
 
 ### `EffectiveProxyAuth`
 
@@ -2001,7 +2013,7 @@ type MemoryKind string
 
 MemoryKind 是记忆形态。
 
-<small>`agenttype.go:114`</small>
+<small>`agenttype.go:115`</small>
 
 ### `Message`
 
@@ -2014,7 +2026,7 @@ Message 是一条对话消息（openai-compatible 形态）。
 
 	适配在内核侧（`kernelmod/agenttype`）做一次字段拷贝。
 
-<small>`agenttype.go:149`</small>
+<small>`agenttype.go:150`</small>
 
 ### `NormalizeProxyHost`
 
@@ -2335,7 +2347,7 @@ type SchedulerKind string
 
 SchedulerKind 是输入调度形态。
 
-<small>`agenttype.go:92`</small>
+<small>`agenttype.go:93`</small>
 
 ### `SecretInfo`
 

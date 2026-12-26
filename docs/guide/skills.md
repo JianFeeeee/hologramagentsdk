@@ -36,7 +36,7 @@ skill 与工具的分工：**工具是能力，skill 是怎么用这些能力**�
 - global 由 `allowed_skills` / `add_skills` / `deny_skills` 三档选择；
 - **写动作**（reload / unload / setEnabled / create / install / export）仅根/主 agent 可写（`!isChild`），且目标必须在本实例可见范围内。
 
-这层裁剪和门禁都在内核，插件只传**调用方身份**。
+这层裁剪和门禁都在内核，插件只传**调用方身份**。skill 的事实视图通过 `DeviceFace.SkillView(agentID)` / 基座 `Agent.SkillView()` 暴露；`skillmgr` 的 `skill_*` 工具仍按实例的插件/工具授权裁剪——子实例（worker/resident/rt 以及插件注册的子类型）默认只看到只读的 `skill_list` / `skill_info`，看不到 `skill_load` / `skill_unload` / `skill_create` / `skill_install` / `skill_export` 等写工具。
 
 ## Go 插件用法
 
