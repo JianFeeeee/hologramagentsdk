@@ -14,7 +14,7 @@ ContentBlock 是多模态内容块（OpenAI 格式：text/image_url/audio_url）
 插件工具返回结果时可用 PluginSDK.SetToolBlocks 注入，让下一轮 LLM
 请求在 tool message 的 content 数组里带上图片/音频，实现"模型看图/听音频"。
 
-<small>`plugin.go:1284`</small>
+<small>`plugin.go:1386`</small>
 
 ### `PluginSDK.RegisterTool`
 
@@ -31,7 +31,7 @@ RegisterTool registers a tool that the LLM can call.
 | [`feiyu_voice`](../examples/index.md#feiyu_voice) | `example/feiyu_voice/plugin.go:91` | `s.RegisterTool(p.name+"_say", sdk.ToolDef{` |
 | [`rtvoice`](../examples/index.md#rtvoice) | `example/rtvoice/plugin.go:195` | `s.RegisterTool(p.name+"_say", sdk.ToolDef{` |
 
-<small>`plugin.go:845`</small>
+<small>`plugin.go:947`</small>
 
 ### `ToolCall`
 
@@ -41,17 +41,17 @@ type ToolCall struct { ID string `json:"id"` Name string `json:"name"` Plugin st
 
 ToolCall represents a model's request to call a tool.
 
-<small>`plugin.go:337`</small>
+<small>`plugin.go:339`</small>
 
 ### `ToolDef`
 
 ```go
-type ToolDef struct { Name string `json:"name"` Plugin string `json:"plugin,omitempty"` Description string …
+type ToolDef struct { Name string `json:"name"` Plugin string `json:"plugin,omitempty"` Description string `js …
 ```
 
 ToolDef describes a tool that the plugin exposes.
 
-<small>`plugin.go:386`</small>
+<small>`plugin.go:388`</small>
 
 ### `ToolHandler`
 
@@ -61,7 +61,7 @@ type ToolHandler func(args map[string]interface{}) (interface{}, error)
 
 ToolHandler is a function that handles a tool call.
 
-<small>`plugin.go:21`</small>
+<small>`plugin.go:23`</small>
 
 ### `ToolResult`
 
@@ -71,5 +71,5 @@ type ToolResult struct { CallID string `json:"call_id"` Name string `json:"name"
 
 ToolResult represents the result of a tool call.
 
-<small>`plugin.go:345`</small>
+<small>`plugin.go:347`</small>
 

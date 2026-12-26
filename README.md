@@ -47,7 +47,8 @@ patch 位带非零数字的 SDK tag 都是错误的。
 1.4.0 的核心变化是**把机制交给内核、插件只声明**：
 
 - **配置项警告（`Settings().RegisterConfigWarning`）**：插件为配置项注册 handler，内核传入键/当前值/前值/同作用域快照并读取 `OK/WARN/ERROR`；WebUI 与 CLI 展示提示并在 `ERROR` 时默认拦截保存（显式确认/`--force` 可继续）。内置示例：`core.llm.sources.<name>.context_window` 留空提示回退 32768 的后果。
-- **技能服务（`Skills()` / `sdk.SkillAPI`）**：内核 `skill` 模块（18 个装配模块之一）持有 skill 事实表并执行全部文件写入；三类来源 kernel / plugin / global；插件可内嵌注册或随包放 `skill/<name>/SKILL.md`，由 plghost 在加载/卸载点自动登记/摘除；按实例可见性与写门禁由 device 的虚拟 skill 视图裁剪。工具回调里用 `sdk.CallerAgent(args)` 传调用方身份。详见文档站「技能系统」。
+- **sudo 授权（`RegisterSudoRequire` / `RegisterSudoProvider` / `Sudo()`）**：内核内置 sudo 模块（19 个装配模块之一）；插件注册自己的 sudo_require 触发项与授权请求途径工具（任一插件都可注册，像 outputch 一样），每 agent 实例持有 sudo 栈，支持 full/observe/auth 三档、单项启停、幂等多请求、10s 默认超时、批量验证与验证后自动重跑。详见文档站「sudo 授权」。
+- **技能服务（`Skills()` / `sdk.SkillAPI`）**：内核 `skill` 模块（19 个装配模块之一）持有 skill 事实表并执行全部文件写入；三类来源 kernel / plugin / global；插件可内嵌注册或随包放 `skill/<name>/SKILL.md`，由 plghost 在加载/卸载点自动登记/摘除；按实例可见性与写门禁由 device 的虚拟 skill 视图裁剪。工具回调里用 `sdk.CallerAgent(args)` 传调用方身份。详见文档站「技能系统」。
 - **声明式安全（`Security()` / `sdk.SecurityAPI`）**：插件只声明命名安全档位（`AllowTools` / `DenyTools` / `SensitiveWords` / `ToolSensitiveWords` / `DetectInjection`），判定在内核；注入时用 `InjectOptions.SecurityProfile` 选择档位。
 - **密钥 API（`Secrets()`）与随包资源（`RawFiles()`）**：外部插件可声明/读取己方密钥、直接读取本插件 `rawfile/` 与 `work/` 目录。
 - **运行态插件启停**：`PluginMgrAPI` 扩到 6 个方法，新增 `StopPlugin` / `StartPlugin` / `IsPluginRuntimeStopped`（不改变持久禁用状态）。
@@ -278,6 +279,9 @@ type Plugin interface {
 | 输入通道 | `RegisterInputChannel(name, def)` | 注册输入通道（**入站**：谁会往这个通道注入输入），def 为 `ChannelDef`（NoMemory/Cleaner） |
 | 输出通道 | `RegisterOutputChannel(name, caps, desc, def, handler)` | 注册输出通道（**出站**：`output_send__<name>` 的回复发给谁），def 为 `ChannelDef`，caps 为能力位掩码。⚠️ 通道名只能用 `[A-Za-z0-9_-]`（见下方"输出通道"一节的命名约束） |
 | 工具注册 | `RegisterTool(name, def, handler)` | 注册工具供 LLM 调用 |
+| sudo 触发项 | `RegisterSudoRequire(item, def)` | 注册本插件的 sudo_require 触发项（如 `cmd_run`） |
+| sudo 授权途径 | `RegisterSudoProvider(name, def, handler)` | 注册授权请求途径工具（默认 `sudo_request_<name>`）；像 outputch 一样任何插件可注册 |
+| sudo 运行时 | `Sudo()` | `Require(args,item,reason)` / `Requests(args)` / `Resolve(reqID, decision)` |
 | 插件 API | `RegisterPluginAPI(name)` | 注册插件 API 供其他插件访问 |
 | 图记忆 | `Memory()` | 访问图记忆 API（实体-关系存储） |
 | 文本记忆 | `TextMemory()` | 访问文本记忆 API（时序事件） |
