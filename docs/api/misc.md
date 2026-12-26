@@ -240,7 +240,7 @@ Register(def AgentTypeDef) error
 
 Register 登记一个子 agent 类型（含特化的 agentloop）。
 
-<small>`plugin.go:771`</small>
+<small>`plugin.go:778`</small>
 
 ### `AgentTypeAPI.Unregister`
 
@@ -252,7 +252,7 @@ Unregister(typeName string) error
 
 Unregister 撤销（仍有存活实例 ⇒ 拒绝并列出 id）。
 
-<small>`plugin.go:773`</small>
+<small>`plugin.go:780`</small>
 
 ## `DocMemoryAPI`
 
@@ -329,7 +329,7 @@ controls which events are delivered.
 Subscribe(eventType EventType, handler EventHandler) func()
 ```
 
-<small>`plugin.go:510`</small>
+<small>`plugin.go:515`</small>
 
 ## `EventsAPI`
 
@@ -416,7 +416,7 @@ for routing the agent's response.
 InjectInputMedia(source, channel, text string, blocks []ContentBlock)
 ```
 
-<small>`plugin.go:462`</small>
+<small>`plugin.go:467`</small>
 
 ### `IOInjector.InjectInputMediaOpts`
 
@@ -424,7 +424,7 @@ InjectInputMedia(source, channel, text string, blocks []ContentBlock)
 InjectInputMediaOpts(source, channel, text string, blocks []ContentBlock, opts InjectOptions)
 ```
 
-<small>`plugin.go:472`</small>
+<small>`plugin.go:477`</small>
 
 ### `IOInjector.InjectInputMediaSync`
 
@@ -432,7 +432,7 @@ InjectInputMediaOpts(source, channel, text string, blocks []ContentBlock, opts I
 InjectInputMediaSync(source, channel, text string, blocks []ContentBlock) string
 ```
 
-<small>`plugin.go:463`</small>
+<small>`plugin.go:468`</small>
 
 ### `IOInjector.InjectInputMediaSyncOpts`
 
@@ -440,7 +440,7 @@ InjectInputMediaSync(source, channel, text string, blocks []ContentBlock) string
 InjectInputMediaSyncOpts(source, channel, text string, blocks []ContentBlock, opts InjectOptions) string
 ```
 
-<small>`plugin.go:473`</small>
+<small>`plugin.go:478`</small>
 
 ### `IOInjector.InjectInputSync`
 
@@ -451,7 +451,7 @@ InjectInputSync(source, channel, text string) string
 InjectInputSync 注入输入事件并同步等待 agent 回复，返回回复文本（无回复时返回空串）。
 用于通道消息的完整闭环：收到入站 → agent 处理 → 回复取回 → 送回通道。
 
-<small>`plugin.go:458`</small>
+<small>`plugin.go:463`</small>
 
 ### `IOInjector.InjectInputSyncOpts`
 
@@ -459,7 +459,7 @@ InjectInputSync 注入输入事件并同步等待 agent 回复，返回回复文
 InjectInputSyncOpts(source, channel, text string, opts InjectOptions) string
 ```
 
-<small>`plugin.go:471`</small>
+<small>`plugin.go:476`</small>
 
 ### `IOInjector.InjectInterruptMedia`
 
@@ -467,7 +467,7 @@ InjectInputSyncOpts(source, channel, text string, opts InjectOptions) string
 InjectInterruptMedia(source, channel, text string, blocks []ContentBlock)
 ```
 
-<small>`plugin.go:464`</small>
+<small>`plugin.go:469`</small>
 
 ### `IOInjector.InjectInterruptMediaOpts`
 
@@ -475,7 +475,7 @@ InjectInterruptMedia(source, channel, text string, blocks []ContentBlock)
 InjectInterruptMediaOpts(source, channel, text string, blocks []ContentBlock, opts InjectOptions)
 ```
 
-<small>`plugin.go:474`</small>
+<small>`plugin.go:479`</small>
 
 ### `IOInjector.InjectInterruptText`
 
@@ -483,7 +483,7 @@ InjectInterruptMediaOpts(source, channel, text string, blocks []ContentBlock, op
 InjectInterruptText(source, channel, text string)
 ```
 
-<small>`plugin.go:453`</small>
+<small>`plugin.go:458`</small>
 
 ### `IOInjector.InjectInterruptTextOpts`
 
@@ -497,7 +497,7 @@ InjectInterruptTextOpts(source, channel, text string, opts InjectOptions)
 |---|---|---|
 | [`rtvoice`](../examples/index.md#rtvoice) | `example/rtvoice/plugin.go:238` | `s.InjectInterruptTextOpts(p.name, p.name+"-in", text,` |
 
-<small>`plugin.go:470`</small>
+<small>`plugin.go:475`</small>
 
 ### `IOInjector.InjectText`
 
@@ -505,7 +505,7 @@ InjectInterruptTextOpts(source, channel, text string, opts InjectOptions)
 InjectText(source, channel, text string)
 ```
 
-<small>`plugin.go:454`</small>
+<small>`plugin.go:459`</small>
 
 ### `IOInjector.InjectTextNoMemory`
 
@@ -513,7 +513,7 @@ InjectText(source, channel, text string)
 InjectTextNoMemory(source, channel, text string)
 ```
 
-<small>`plugin.go:455`</small>
+<small>`plugin.go:460`</small>
 
 ### `IOInjector.InjectTextOpts`
 
@@ -525,7 +525,7 @@ InjectTextOpts(source, channel, text string, opts InjectOptions)
 上面那些不带 opts 的方法等价于传零值 InjectOptions（记入记忆 + 不裁剪），
 保留它们是为了不破坏已有插件；新代码应当用 Opts 变体把意图写清楚。
 
-<small>`plugin.go:469`</small>
+<small>`plugin.go:474`</small>
 
 ### `IOInjector.SetToolBlocks`
 
@@ -536,7 +536,7 @@ SetToolBlocks(blocks []ContentBlock)
 SetToolBlocks 插件工具注入多模态内容块（image_url/audio_url），内核在下一条
 tool message 的 content 数组里带上这些块，让模型在后续轮次看到图/听到音频。
 
-<small>`plugin.go:461`</small>
+<small>`plugin.go:466`</small>
 
 ## `KernelControlAPI`
 
@@ -725,7 +725,7 @@ Plugin is the interface every plugin must implement.
 Name() string
 ```
 
-<small>`plugin.go:15`</small>
+<small>`plugin.go:17`</small>
 
 ### `Plugin.Start`
 
@@ -733,7 +733,7 @@ Name() string
 Start(sdk *PluginSDK) error
 ```
 
-<small>`plugin.go:16`</small>
+<small>`plugin.go:18`</small>
 
 ### `Plugin.Stop`
 
@@ -741,7 +741,7 @@ Start(sdk *PluginSDK) error
 Stop() error
 ```
 
-<small>`plugin.go:17`</small>
+<small>`plugin.go:19`</small>
 
 ## `PluginMgrAPI`
 
@@ -765,7 +765,7 @@ IsPluginDisabled(name string) bool
 
 IsPluginDisabled 查询插件是否被**持久**禁用。
 
-<small>`plugin.go:521`</small>
+<small>`plugin.go:526`</small>
 
 ### `PluginMgrAPI.IsPluginRuntimeStopped`
 
@@ -775,7 +775,7 @@ IsPluginRuntimeStopped(name string) bool
 
 IsPluginRuntimeStopped 查询插件是否处于运行态关闭。
 
-<small>`plugin.go:540`</small>
+<small>`plugin.go:545`</small>
 
 ### `PluginMgrAPI.ListLoadedPlugins`
 
@@ -785,7 +785,7 @@ ListLoadedPlugins() []string
 
 ListLoadedPlugins 列出已加载插件。
 
-<small>`plugin.go:519`</small>
+<small>`plugin.go:524`</small>
 
 ### `PluginMgrAPI.ReloadOne`
 
@@ -795,7 +795,7 @@ ReloadOne(name string) error
 
 ReloadOne 重载单个插件（停止后重新加载）。
 
-<small>`plugin.go:517`</small>
+<small>`plugin.go:522`</small>
 
 ### `PluginMgrAPI.StartPlugin`
 
@@ -807,7 +807,7 @@ StartPlugin 运行态启动：现在拉起，**不解除持久禁用**。
 被持久禁用的插件会被拒绝（提示先用 EnablePlugin）——
 持久禁用是用户的明确决定，运行态操作不该绕过它。
 
-<small>`plugin.go:538`</small>
+<small>`plugin.go:543`</small>
 
 ### `PluginMgrAPI.StopPlugin`
 
@@ -819,7 +819,7 @@ StopPlugin 运行态关闭：现在停掉，**不改持久状态**。重启后�
 auto_start + disabled_plugins 正常决定。
 拒绝作用于 pluginmgr 自身与 webui（自锁/失联，内核层面拦死）。
 
-<small>`plugin.go:534`</small>
+<small>`plugin.go:539`</small>
 
 ## `RawFilesAPI`
 
@@ -1518,6 +1518,47 @@ ListPersons() ([]string, error)
 
 <small>`memory.go:102`</small>
 
+## `SudoAPI`
+
+SudoAPI 是插件工具/逻辑使用的 sudo 运行时面。
+
+| 方法 | 说明 |
+|---|---|
+| [`Requests`](#sudoapirequests) | Requests 读取内核下发给本 provider 工具调用的待处理请求批次。 |
+| [`Require`](#sudoapirequire) | Require 检查当前参数是否已有对应授权旁路；未授权时返回 sudo_require |
+| [`Resolve`](#sudoapiresolve) | Resolve 提交某条请求的验证结果；仅请求所属 provider 插件可调用。 |
+
+### `SudoAPI.Requests`
+
+```go
+Requests(args map[string]interface{}) []SudoRequest
+```
+
+Requests 读取内核下发给本 provider 工具调用的待处理请求批次。
+
+<small>`sudo.go:71`</small>
+
+### `SudoAPI.Require`
+
+```go
+Require(args map[string]interface{}, item, reason string) (interface{}, bool)
+```
+
+Require 检查当前参数是否已有对应授权旁路；未授权时返回 sudo_require
+标记结果与 true，插件 handler 应直接返回该结果（不执行原操作）。
+
+<small>`sudo.go:69`</small>
+
+### `SudoAPI.Resolve`
+
+```go
+Resolve(requestID string, decision SudoDecision) error
+```
+
+Resolve 提交某条请求的验证结果；仅请求所属 provider 插件可调用。
+
+<small>`sudo.go:73`</small>
+
 ## `SystemPromptAPI`
 
 SystemPromptAPI 是插件**声明**自身系统提示词段的接口。
@@ -1734,7 +1775,7 @@ AgentTypes 返回**子 agent 类型注册面**（内置插件专用）。
 	载荷要携带真正的 Go 函数值，跨进程插件结构上送不进。
 	内核侧还会再查一次 IsBuiltinPlugin（运行期事实，静态策略表表达不了）。
 
-<small>`plugin.go:756`</small>
+<small>`plugin.go:763`</small>
 
 ### `AudioURL`
 
@@ -1742,7 +1783,7 @@ AgentTypes 返回**子 agent 类型注册面**（内置插件专用）。
 type AudioURL struct { URL string `json:"url"` }
 ```
 
-<small>`plugin.go:1296`</small>
+<small>`plugin.go:1398`</small>
 
 ### `AutoStartOnDemand`
 
@@ -1808,6 +1849,14 @@ EffectiveProxyAuth 返回生效的鉴权模式（空串与旧值都归一化为 
 
 <small>`proxy.go:165`</small>
 
+### `errTypeUnavailable.Error`
+
+```go
+func (e errTypeUnavailable) Error() string
+```
+
+<small>`plugin.go:814`</small>
+
 ### `ToolError.Error`
 
 ```go
@@ -1816,15 +1865,7 @@ func (e *ToolError) Error() string
 
 Error 实现 error，便于工具同时走 (ToolError, error) 通道。
 
-<small>`plugin.go:371`</small>
-
-### `errTypeUnavailable.Error`
-
-```go
-func (e errTypeUnavailable) Error() string
-```
-
-<small>`plugin.go:807`</small>
+<small>`plugin.go:373`</small>
 
 ### `FacilityAgent`
 
@@ -1939,6 +1980,16 @@ FacilityStageHost 是阶段管道 + 插件注册表就绪。
 
 <small>`facilities.go:43`</small>
 
+### `FacilitySudo`
+
+```go
+const FacilitySudo
+```
+
+FacilitySudo 是 sudo 授权设施就绪（内核 sudo 模块提供）。
+
+<small>`facilities.go:56`</small>
+
 ### `FacilitySupervisor`
 
 ```go
@@ -1965,7 +2016,7 @@ FacilityTracker 是变更追踪（overlayfs）就绪。
 type ImageURL struct { URL string `json:"url"` Detail string `json:"detail,omitempty"` }
 ```
 
-<small>`plugin.go:1291`</small>
+<small>`plugin.go:1393`</small>
 
 ### `PluginSDK.KernelControl`
 
@@ -1981,7 +2032,7 @@ KernelControl returns the kernel control API (restart / shutdown).
 调用方必须判 nil —— 拿到 nil 时应当如实告知用户"当前环境不支持"，
 而不是假装点了没反应的按钮还能用。
 
-<small>`plugin.go:1094`</small>
+<small>`plugin.go:1196`</small>
 
 ### `KnownFacilities`
 
@@ -1993,7 +2044,7 @@ KnownFacilities 返回本 SDK 已知的全部设施名（供工具链校验插�
 ★ 它让**打包期**就能发现"插件声明了不存在的设施名" —— 比运行期发现早得多
 （运行期发现意味着用户已经装上了那个永不启动的插件）。
 
-<small>`facilities.go:60`</small>
+<small>`facilities.go:62`</small>
 
 ### `MemItem`
 
@@ -2003,7 +2054,7 @@ type MemItem struct { Role string `json:"role"` Content string `json:"content"` 
 
 MemItem represents a memory item in stage context.
 
-<small>`plugin.go:330`</small>
+<small>`plugin.go:332`</small>
 
 ### `MemoryKind`
 
@@ -2068,7 +2119,7 @@ type PluginSDK struct { name string regTool ToolRegistrar regToolCtx ToolRegistr
 PluginSDK is the main API surface provided to plugins at runtime.
 It wraps tool registration, settings, memory, knowledge, LLM, and IO injection.
 
-<small>`plugin.go:586`</small>
+<small>`plugin.go:591`</small>
 
 ### `PromptSection`
 
@@ -2237,7 +2288,7 @@ RawFiles 返回随包分发资源的读取接口（内核装配时注入）。
 未注入时返回 nil —— 那是旧内核或测试环境。插件应判空后**响亮失败**，
 而不是拿一个空实现继续（会表现为"资源读出来是空的"，与"资源不存在"难区分）。
 
-<small>`plugin.go:991`</small>
+<small>`plugin.go:1093`</small>
 
 ### `agentTypeAPI.Register`
 
@@ -2245,7 +2296,7 @@ RawFiles 返回随包分发资源的读取接口（内核装配时注入）。
 func (a agentTypeAPI) Register(def AgentTypeDef) error
 ```
 
-<small>`plugin.go:779`</small>
+<small>`plugin.go:786`</small>
 
 ### `PluginSDK.RegisterProxy`
 
@@ -2273,6 +2324,30 @@ def.Host / def.Path）。
 
 <small>`proxy.go:346`</small>
 
+### `PluginSDK.RegisterSudoProvider`
+
+```go
+func (s *PluginSDK) RegisterSudoProvider(name string, def SudoProviderDef, handler ToolHandler) error
+```
+
+RegisterSudoProvider 像 RegisterOutputChannel 一样注册本插件的一条 sudo
+授权请求途径：name 是 provider 标识（默认对外工具名 sudo_request_<name>），
+handler 是收到待处理请求后发起/完成验证的工具处理体。
+该工具在普通工具表中受既有插件/工具授权过滤；压栈后仅这类工具可见。
+
+<small>`plugin.go:863`</small>
+
+### `PluginSDK.RegisterSudoRequire`
+
+```go
+func (s *PluginSDK) RegisterSudoRequire(item string, def SudoRequireDef) error
+```
+
+RegisterSudoRequire 注册本插件的一个 sudo_require 触发项（如 "cmd_run"）。
+完整授权项标识为 <plugin>.<item>，用于按插件/项的启停配置。
+
+<small>`plugin.go:845`</small>
+
 ### `PluginSDK.RegisterToolCtx`
 
 ```go
@@ -2283,7 +2358,31 @@ RegisterToolCtx 注册一个**可取消**的工具（可选，长任务推荐）
 宿主不支持时自动降级到 RegisterTool 并包一层 context.Background()：
 功能不丢，只是拿不到取消。插件不必为此写两套代码。
 
-<small>`plugin.go:827`</small>
+<small>`plugin.go:929`</small>
+
+### `sudoAPI.Requests`
+
+```go
+func (a *sudoAPI) Requests(args map[string]interface{}) []SudoRequest
+```
+
+<small>`sudo.go:108`</small>
+
+### `sudoAPI.Require`
+
+```go
+func (a *sudoAPI) Require(args map[string]interface{}, item, reason string) (interface{}, bool)
+```
+
+<small>`sudo.go:89`</small>
+
+### `sudoAPI.Resolve`
+
+```go
+func (a *sudoAPI) Resolve(requestID string, decision SudoDecision) error
+```
+
+<small>`sudo.go:154`</small>
 
 ### `SDKVersion`
 
@@ -2293,7 +2392,7 @@ var SDKVersion
 
 SDKVersion 是对外暴露的 SDK 版本号。
 
-<small>`plugin.go:11`</small>
+<small>`plugin.go:13`</small>
 
 ### `ScenePolicyAuto`
 
@@ -2315,7 +2414,7 @@ const ScenePolicyAuto
 
 该关的典型是纯内部通道：system（内核自循环）、kernel、timer、healthcheck。
 
-<small>`plugin.go:147`</small>
+<small>`plugin.go:149`</small>
 
 ### `ScenePolicyNone`
 
@@ -2337,7 +2436,7 @@ const ScenePolicyNone
 
 该关的典型是纯内部通道：system（内核自循环）、kernel、timer、healthcheck。
 
-<small>`plugin.go:148`</small>
+<small>`plugin.go:150`</small>
 
 ### `SchedulerKind`
 
@@ -2369,7 +2468,7 @@ Secrets returns the kernel secret vault API.
 ★ 内核未启用安全模块时它**不是 nil**，而是 Available() 返回 false 的
 实现 —— 这样插件可以统一地"先问 Available 再决定"，不必到处判空。
 
-<small>`plugin.go:712`</small>
+<small>`plugin.go:719`</small>
 
 ### `PluginSDK.Security`
 
@@ -2381,7 +2480,7 @@ Security 返回**策略声明面**（插件声明安全档位；判定由内核�
 ★ 只声明、不判定：本接口没有 CheckTool 之类的方法 —— 那属于内核。
 插件自判会让策略分散到每个插件、且插件崩溃即策略失效。
 
-<small>`plugin.go:721`</small>
+<small>`plugin.go:728`</small>
 
 ### `SecurityProfile`
 
@@ -2406,7 +2505,7 @@ func (s *PluginSDK) SetAgentTypeRegistrar(r AgentTypeRegistrar, u AgentTypeUnreg
 
 SetAgentTypeRegistrar 由**运行时**注入注册口（插件业务代码不用调它）。
 
-<small>`plugin.go:761`</small>
+<small>`plugin.go:768`</small>
 
 ### `PluginSDK.SetProxyRegistrar`
 
@@ -2429,6 +2528,16 @@ SetProxyRegistrarMissing 由内核注入「声明无处落地」的告警实现�
 
 <small>`proxy.go:310`</small>
 
+### `PluginSDK.SetSudoRequireRegistrar`
+
+```go
+func (s *PluginSDK) SetSudoRequireRegistrar(r SudoRequireRegistrar)
+```
+
+SetSudoRequireRegistrar 由内核/桥接运行时注入 sudo_require 注册回调。
+
+<small>`plugin.go:837`</small>
+
 ### `PluginSDK.SetToolRegistrarCtx`
 
 ```go
@@ -2439,7 +2548,107 @@ SetToolRegistrarCtx 由**运行时**注入带 ctx 的注册口。
 插件业务代码不需要调用它：proc 模板在自己的初始化里注入，
 之后插件用 RegisterToolCtx 注册的工具就会进入可取消路径。
 
-<small>`plugin.go:818`</small>
+<small>`plugin.go:920`</small>
+
+### `PluginSDK.Sudo`
+
+```go
+func (s *PluginSDK) Sudo() SudoAPI
+```
+
+Sudo 返回插件使用的 sudo 运行时面（Require / Requests / Resolve）。
+
+<small>`plugin.go:823`</small>
+
+### `SudoDecision`
+
+```go
+type SudoDecision struct { Approved bool `json:"approved"` Reason string `json:"reason,omitempty"` }
+```
+
+SudoDecision 是 provider 对一条请求的验证结果。
+
+<small>`sudo.go:57`</small>
+
+### `SudoGrantArgKey`
+
+```go
+const SudoGrantArgKey
+```
+
+SudoGrantArgKey 是内核在工具参数中注入的已授权旁路键（JSON 字符串）。
+
+<small>`sudo.go:19`</small>
+
+### `SudoProviderDef`
+
+```go
+type SudoProviderDef struct { Description string `json:"description,omitempty"` // ToolName 是暴露给模型的请求工具名；留空默认 sudo_request_<name>。 ToolName st …
+```
+
+SudoProviderDef 描述一个插件注册的 sudo 请求途径。
+
+<small>`sudo.go:32`</small>
+
+### `SudoRequest`
+
+```go
+type SudoRequest struct { ID string `json:"id"` BatchID string `json:"batch_id,omitempty"` FrameID string `json:"frame_id,omitempty"` AgentID string `json:"agent_id,omi …
+```
+
+SudoRequest 是一条待验证的 sudo 授权请求（内核在 provider 工具参数中下发）。
+
+<small>`sudo.go:41`</small>
+
+### `SudoRequestArgKey`
+
+```go
+const SudoRequestArgKey
+```
+
+SudoRequestArgKey 是内核在授权请求工具参数中注入的待处理请求旁路键。
+
+<small>`sudo.go:21`</small>
+
+### `SudoRequireDef`
+
+```go
+type SudoRequireDef struct { Description string `json:"description,omitempty"` // Timeout 是授权超时（duration 字符串如 "10s"）；留空使用默认 10s。 Timeout st …
+```
+
+SudoRequireDef 描述一个插件注册的 sudo_require 触发项。
+
+<small>`sudo.go:25`</small>
+
+### `SudoRequireMarkerKey`
+
+```go
+const SudoRequireMarkerKey
+```
+
+SudoRequireMarkerKey 是工具 handler 返回的 sudo_require 标记键。
+
+<small>`sudo.go:17`</small>
+
+### `SudoRequireRegistrar`
+
+```go
+type SudoRequireRegistrar func(item string, def SudoRequireDef) error
+```
+
+SudoRequireRegistrar 是 sudo_require 触发项注册回调（宿主注入）。
+
+<small>`sudo.go:77`</small>
+
+### `SudoResolveFunc`
+
+```go
+type SudoResolveFunc func(requestID string, decision SudoDecision) error
+```
+
+SudoResolveFunc 由宿主注入，用于把验证结果提交给内核。
+
+<small>`sudo.go:63`</small>
 
 ### `PluginSDK.SystemPrompt`
 
@@ -2455,7 +2664,7 @@ SystemPrompt 返回**系统提示词声明面**（插件声明自己的段；渲
 插件能改的只有自己那段（段名以插件名开头，内核强制），
 否则任一插件都能改写别人的人格/安全说明。
 
-<small>`plugin.go:731`</small>
+<small>`plugin.go:738`</small>
 
 ### `ToolError`
 
@@ -2470,7 +2679,7 @@ ToolError 描述一次工具调用的失败原因。
 （{"error":…}、{"isError":true,…}、显式 error 返回），见 core.isToolError。
 本类型是给**新写**的工具用的可选项，不是迁移要求。
 
-<small>`plugin.go:359`</small>
+<small>`plugin.go:361`</small>
 
 ### `ToolHandlerCtx`
 
@@ -2491,7 +2700,7 @@ call.cancel 就 cancel 对应调用的 ctx。用旧签名的 handler 照旧跑�
   - 把 ctx 传给下游阻塞调用（http.NewRequestWithContext / exec.CommandContext）；
   - 返回时用 defer 清理；不要假设调用方还在等结果（它可能已经走了）。
 
-<small>`plugin.go:35`</small>
+<small>`plugin.go:37`</small>
 
 ### `ToolRegistrarCtx`
 
@@ -2501,7 +2710,7 @@ type ToolRegistrarCtx func(name string, def ToolDef, handler ToolHandlerCtx) err
 
 ToolRegistrarCtx 是带 ctx 的注册口（由运行时/宿主注入）。
 
-<small>`plugin.go:48`</small>
+<small>`plugin.go:50`</small>
 
 ### `agentTypeAPI.Unregister`
 
@@ -2509,7 +2718,7 @@ ToolRegistrarCtx 是带 ctx 的注册口（由运行时/宿主注入）。
 func (a agentTypeAPI) Unregister(typeName string) error
 ```
 
-<small>`plugin.go:791`</small>
+<small>`plugin.go:798`</small>
 
 ### `PluginSDK.UnregisterOutputChannel`
 
@@ -2522,7 +2731,7 @@ func (s *PluginSDK) UnregisterOutputChannel(name string) error
 
 UnregisterOutputChannel 注销一个输出通道（动态通道随资源生灭时必须调用）。
 
-<small>`plugin.go:928`</small>
+<small>`plugin.go:1030`</small>
 
 ### `ValidProxyAuth`
 
@@ -2555,7 +2764,7 @@ func ValidScenePolicy(policy string) bool
 
 ValidScenePolicy 校验场面策略取值；空串等价于 ScenePolicyAuto。
 
-<small>`plugin.go:152`</small>
+<small>`plugin.go:154`</small>
 
 ### `ValidateProxyDef`
 

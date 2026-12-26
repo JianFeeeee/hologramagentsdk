@@ -263,6 +263,10 @@
       "tier": "public",
       "reason": "proc_main.go.tmpl 注入 procRawFiles（SetRawFilesAPI）。"
     },
+    "SudoAPI": {
+      "tier": "public",
+      "reason": "公开 SDK 的 sudo 面：外部插件通过 NewSudoAPI 与 proc_main.go.tmpl 的 sudo.registerRequire / sudo.resolve 使用；注册途径经普通 RegisterTool(SudoProvider 标记) 完成。"
+    },
     "AgentTypeAPI": {
       "tier": "builtin",
       "reason": "桥接模板不注入 SetAgentTypeRegistrar；仅内置插件可用。"
