@@ -24,9 +24,10 @@
 |---|---|
 | [工具（Tools）](tools.md) | 注册 LLM 可调用的工具——插件最常用的能力形态 |
 | [阶段钩子（Stages）](stages.md) | 在处理管道的固定点位插入逻辑 |
+| [技能（Skills）](skills.md) | 内核 skill 服务的注册、查询与管理（`SkillAPI` / `CallerAgent`） |
 | [记忆（Memory）](memory.md) | 三层记忆的读写：图 / 文档 / 文本，以及知识库 |
 | [输入/输出通道](channels.md) | 与外界交换消息，以及往流水线里注入内容 |
-| [配置（Settings）](settings.md) | 声明插件配置项，内核渲染到 WebUI |
+| [配置（Settings）](settings.md) | 声明插件配置项、注册配置警告 handler，内核渲染到 WebUI |
 | [生命周期（Lifecycle）](lifecycle.md) | 启动、停止、卸载、自动重启 |
 | [事件（Events）](events.md) | 订阅内核事件 |
 | [LLM 调用](llm.md) | 插件主动调用模型 |
