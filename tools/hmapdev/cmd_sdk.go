@@ -224,8 +224,9 @@ func cmdSDKInstallFromDir(src, version string) {
 		fmt.Printf("error: copy %s -> %s: %v\n", src, dest, err)
 		os.Exit(1)
 	}
-	// 源码目录里的开发产物不该带进 store。
-	for _, junk := range []string{".git", "dist", "build"} {
+	// 源码目录里的开发产物不该带进 store（site_build 是本地文档构建产物，
+	// 含 MkDocs 搜索索引等大体积生成文件，不属于插件构建依赖）。
+	for _, junk := range []string{".git", "dist", "build", "site_build"} {
 		_ = os.RemoveAll(filepath.Join(dest, junk))
 	}
 	fmt.Printf("Installed SDK %s from %s\n", version, src)
