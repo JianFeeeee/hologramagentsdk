@@ -33,7 +33,7 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 138
+    "l": 139
   },
   {
     "n": "AgentFrame",
@@ -55,7 +55,7 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 141
+    "l": 142
   },
   {
     "n": "AgentLoopFunc",
@@ -66,7 +66,7 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 134
+    "l": 135
   },
   {
     "n": "AgentOutcome",
@@ -77,7 +77,7 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 241
+    "l": 247
   },
   {
     "n": "AgentOutcomeContinue",
@@ -88,7 +88,7 @@
     "p": "constants",
     "b": false,
     "f": "agenttype.go",
-    "l": 247
+    "l": 253
   },
   {
     "n": "AgentOutcomeDone",
@@ -99,7 +99,7 @@
     "p": "constants",
     "b": false,
     "f": "agenttype.go",
-    "l": 245
+    "l": 251
   },
   {
     "n": "AgentOutcomeFailed",
@@ -110,7 +110,7 @@
     "p": "constants",
     "b": false,
     "f": "agenttype.go",
-    "l": 251
+    "l": 257
   },
   {
     "n": "AgentOutcomeSuspended",
@@ -121,7 +121,7 @@
     "p": "constants",
     "b": false,
     "f": "agenttype.go",
-    "l": 249
+    "l": 255
   },
   {
     "n": "AgentRuntime",
@@ -256,7 +256,7 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 216
+    "l": 221
   },
   {
     "n": "AppendToolResult",
@@ -267,7 +267,7 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 225,
+    "l": 231,
     "g": [
       "工具"
     ]
@@ -454,18 +454,18 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 192
+    "l": 197
   },
   {
     "n": "CompletionRequest",
-    "s": "type CompletionRequest struct { Messages []Message MaxTokens int // ToolChoice 是 \"auto\" / \"none\" / 具体工具名。 ToolChoice string // DisableThinking 让上游不输出 r …",
+    "s": "type CompletionRequest struct { Messages []Message MaxTokens int // Tools 是本次可用的工具声明（通常来自 AgentRuntime.Tools()）。 Tools []ToolDef // ToolChoice …",
     "d": "CompletionRequest 是一次 LLM 调用的请求（中立面）。",
     "k": "type",
     "r": "",
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 159
+    "l": 160
   },
   {
     "n": "CompletionResponse",
@@ -476,7 +476,7 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 169
+    "l": 172
   },
   {
     "n": "ConfigDef",
@@ -594,7 +594,7 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 102
+    "l": 103
   },
   {
     "n": "ContextNone",
@@ -605,7 +605,7 @@
     "p": "constants",
     "b": false,
     "f": "agenttype.go",
-    "l": 106
+    "l": 107
   },
   {
     "n": "ContextPolicyNone",
@@ -648,7 +648,7 @@
     "p": "constants",
     "b": false,
     "f": "agenttype.go",
-    "l": 110
+    "l": 111
   },
   {
     "n": "ContextWindow",
@@ -659,7 +659,7 @@
     "p": "constants",
     "b": false,
     "f": "agenttype.go",
-    "l": 108
+    "l": 109
   },
   {
     "n": "Create",
@@ -1520,7 +1520,7 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 185
+    "l": 188
   },
   {
     "n": "IOInjector",
@@ -2039,7 +2039,7 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 212
+    "l": 217
   },
   {
     "n": "InputChannelRegistrar",
@@ -2122,7 +2122,7 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 187
+    "l": 190
   },
   {
     "n": "IsPluginDisabled",
@@ -2416,7 +2416,7 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 202
+    "l": 207
   },
   {
     "n": "Marks",
@@ -2427,7 +2427,7 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 237
+    "l": 243
   },
   {
     "n": "MediaAttachment",
@@ -2492,7 +2492,7 @@
     "p": "constants",
     "b": false,
     "f": "agenttype.go",
-    "l": 122,
+    "l": 123,
     "g": [
       "记忆",
       "内存"
@@ -2507,7 +2507,7 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 114,
+    "l": 115,
     "g": [
       "记忆",
       "内存"
@@ -2522,7 +2522,7 @@
     "p": "constants",
     "b": false,
     "f": "agenttype.go",
-    "l": 120,
+    "l": 121,
     "g": [
       "记忆",
       "内存"
@@ -2537,7 +2537,7 @@
     "p": "constants",
     "b": false,
     "f": "agenttype.go",
-    "l": 118,
+    "l": 119,
     "g": [
       "记忆",
       "内存"
@@ -2566,7 +2566,7 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 149
+    "l": 150
   },
   {
     "n": "Messages",
@@ -2577,7 +2577,7 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 214
+    "l": 219
   },
   {
     "n": "Name",
@@ -2648,13 +2648,13 @@
   {
     "n": "PendingTools",
     "s": "PendingTools() []ToolCall",
-    "d": "PendingTools 返回本帧待执行的工具调用（内核填好，插件只读）。",
+    "d": "PendingTools 返回本帧最近一次 Runtime.Complete 响应里的工具调用（内核填入，插件只读）。",
     "k": "method",
     "r": "AgentFrame",
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 223,
+    "l": 229,
     "g": [
       "工具"
     ]
@@ -2908,7 +2908,7 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 200
+    "l": 205
   },
   {
     "n": "Publish",
@@ -3384,7 +3384,7 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 220
+    "l": 225
   },
   {
     "n": "RunOnRemoveHandlers",
@@ -3417,7 +3417,7 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 197,
+    "l": 202,
     "g": [
       "工具"
     ]
@@ -3473,7 +3473,7 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 92
+    "l": 93
   },
   {
     "n": "SchedulerNone",
@@ -3484,7 +3484,7 @@
     "p": "constants",
     "b": false,
     "f": "agenttype.go",
-    "l": 96
+    "l": 97
   },
   {
     "n": "SchedulerStandard",
@@ -3495,7 +3495,7 @@
     "p": "constants",
     "b": false,
     "f": "agenttype.go",
-    "l": 98
+    "l": 99
   },
   {
     "n": "Search",
@@ -3912,7 +3912,7 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 218,
+    "l": 223,
     "g": [
       "设置",
       "装配"
@@ -4107,7 +4107,7 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 230,
+    "l": 236,
     "g": [
       "设置",
       "装配"
@@ -4887,6 +4887,20 @@
     ]
   },
   {
+    "n": "Tools",
+    "s": "Tools() []ToolDef",
+    "d": "Tools 返回本实例经虚拟设备面裁剪后的工具声明。",
+    "k": "method",
+    "r": "AgentRuntime",
+    "p": "misc",
+    "b": false,
+    "f": "agenttype.go",
+    "l": 192,
+    "g": [
+      "工具"
+    ]
+  },
+  {
     "n": "Triple",
     "s": "type Triple struct { Subject string `json:\"subject\"` Relation string `json:\"relation\"` Object string `json:\"object\"` Confidence float64 `json:\"c …",
     "d": "Triple represents a subject-relation-object triple for the knowledge graph.",
@@ -4909,7 +4923,7 @@
     "p": "misc",
     "b": false,
     "f": "agenttype.go",
-    "l": 228
+    "l": 234
   },
   {
     "n": "Unload",
