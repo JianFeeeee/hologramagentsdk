@@ -77,6 +77,7 @@ SDK 里的取值枚举。其中带「仅内置」标注的取值在内核侧会�
 | `FacilitySecurity` | FacilitySecurity 是安全防火墙就绪。 |
 | `FacilityDevice` | FacilityDevice 是设备/工具数据面就绪（工具注册与分发、inputch、outputch）。 |
 | `FacilitySkills` | FacilitySkills 是 skill 真实事实与文件操作设施就绪（内核 skill 模块提供）。 |
+| `FacilitySudo` | FacilitySudo 是 sudo 授权设施就绪（内核 sudo 模块提供）。 |
 
 ## StageOnInput 等
 
@@ -182,4 +183,12 @@ SDK 里的取值枚举。其中带「仅内置」标注的取值在内核侧会�
 | `SkillKindKernel` | SkillKindKernel 是内核内嵌 skill（系统提示词引用，恒激活）。 |
 | `SkillKindPlugin` | SkillKindPlugin 是插件自带 skill（随插件加载/卸载）。 |
 | `SkillKindGlobal` | SkillKindGlobal 是用户/全局 skill（<data>/skills/ 下无归属条目）。 |
+
+## SudoRequireMarkerKey 等
+
+| 名称 | 说明 |
+|---|---|
+| `SudoRequireMarkerKey` | SudoRequireMarkerKey 是工具 handler 返回的 sudo_require 标记键。 |
+| `SudoGrantArgKey` | SudoGrantArgKey 是内核在工具参数中注入的已授权旁路键（JSON 字符串）。 |
+| `SudoRequestArgKey` | SudoRequestArgKey 是内核在授权请求工具参数中注入的待处理请求旁路键。 |
 

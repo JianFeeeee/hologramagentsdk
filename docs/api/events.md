@@ -22,7 +22,7 @@ controls which events are delivered.
 Subscribe(eventType EventType, handler EventHandler) func()
 ```
 
-<small>`plugin.go:510`</small>
+<small>`plugin.go:515`</small>
 
 ## `EventsAPI`
 
@@ -88,7 +88,7 @@ type Event struct { Type EventType `json:"type"` Source string `json:"source"` P
 
 Event represents a system event published by the kernel.
 
-<small>`plugin.go:496`</small>
+<small>`plugin.go:501`</small>
 
 ### `EventHandler`
 
@@ -98,7 +98,7 @@ type EventHandler func(evt *Event)
 
 EventHandler processes a system event.
 
-<small>`plugin.go:504`</small>
+<small>`plugin.go:509`</small>
 
 ### `EventNameAgentTypeRegister`
 
@@ -179,7 +179,7 @@ type EventType string
 
 EventType identifies the kind of system event.
 
-<small>`plugin.go:478`</small>
+<small>`plugin.go:483`</small>
 
 ### `PluginSDK.Events`
 
@@ -190,5 +190,5 @@ EventType identifies the kind of system event.
 func (s *PluginSDK) Events() EventSubscriber
 ```
 
-<small>`plugin.go:809`</small>
+<small>`plugin.go:816`</small>
 

@@ -17,7 +17,7 @@ const PriorityL4
 
 PriorityL4 仅内核级（内置）插件可用；外部插件声明会被夹到 L3。
 
-<small>`plugin.go:248`</small>
+<small>`plugin.go:250`</small>
 
 ### `PluginSDK.AgentTypes`
 
@@ -35,7 +35,7 @@ AgentTypes 返回**子 agent 类型注册面**（内置插件专用）。
 	载荷要携带真正的 Go 函数值，跨进程插件结构上送不进。
 	内核侧还会再查一次 IsBuiltinPlugin（运行期事实，静态策略表表达不了）。
 
-<small>`plugin.go:756`</small>
+<small>`plugin.go:763`</small>
 
 ### `PluginSDK.Events`
 
@@ -46,7 +46,7 @@ AgentTypes 返回**子 agent 类型注册面**（内置插件专用）。
 func (s *PluginSDK) Events() EventSubscriber
 ```
 
-<small>`plugin.go:809`</small>
+<small>`plugin.go:816`</small>
 
 ### `PluginSDK.KernelControl`
 
@@ -62,7 +62,7 @@ KernelControl returns the kernel control API (restart / shutdown).
 调用方必须判 nil —— 拿到 nil 时应当如实告知用户"当前环境不支持"，
 而不是假装点了没反应的按钮还能用。
 
-<small>`plugin.go:1094`</small>
+<small>`plugin.go:1196`</small>
 
 ### `PluginSDK.SetAgentTypeRegistrar`
 
@@ -75,7 +75,7 @@ func (s *PluginSDK) SetAgentTypeRegistrar(r AgentTypeRegistrar, u AgentTypeUnreg
 
 SetAgentTypeRegistrar 由**运行时**注入注册口（插件业务代码不用调它）。
 
-<small>`plugin.go:761`</small>
+<small>`plugin.go:768`</small>
 
 ### `PluginSDK.SetEventSubscriber`
 
@@ -86,7 +86,7 @@ SetAgentTypeRegistrar 由**运行时**注入注册口（插件业务代码不用
 func (s *PluginSDK) SetEventSubscriber(es EventSubscriber)
 ```
 
-<small>`plugin.go:1061`</small>
+<small>`plugin.go:1163`</small>
 
 ### `PluginSDK.SetOutputChannelUnregistrar`
 
@@ -99,7 +99,7 @@ func (s *PluginSDK) SetOutputChannelUnregistrar(r OutputChannelUnregistrar)
 
 SetOutputChannelUnregistrar sets the output channel unregistrar (called by the core at startup).
 
-<small>`plugin.go:967`</small>
+<small>`plugin.go:1069`</small>
 
 ### `PluginSDK.SystemPrompt`
 
@@ -115,7 +115,7 @@ SystemPrompt 返回**系统提示词声明面**（插件声明自己的段；渲
 插件能改的只有自己那段（段名以插件名开头，内核强制），
 否则任一插件都能改写别人的人格/安全说明。
 
-<small>`plugin.go:731`</small>
+<small>`plugin.go:738`</small>
 
 ### `PluginSDK.UnregisterOutputChannel`
 
@@ -128,7 +128,7 @@ func (s *PluginSDK) UnregisterOutputChannel(name string) error
 
 UnregisterOutputChannel 注销一个输出通道（动态通道随资源生灭时必须调用）。
 
-<small>`plugin.go:928`</small>
+<small>`plugin.go:1030`</small>
 
 ### `AgentTypeRegistrar`
 
