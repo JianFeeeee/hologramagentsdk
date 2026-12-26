@@ -204,18 +204,50 @@ const (
 )
 
 type ConfigDef struct {
-	Key         string   `json:"key"`
-	Default     string   `json:"default"`
-	Type        string   `json:"type"`
-	DisplayName string   `json:"display_name"`
-	Description string   `json:"description"`
-	Category    string   `json:"category"`
-	Options     []string `json:"options,omitempty"`
+	Key         string      `json:"key"`
+	Default     interface{} `json:"default,omitempty"`
+	Type        string      `json:"type"`
+	DisplayName string      `json:"display_name"`
+	Description string      `json:"description"`
+	Category    string      `json:"category"`
+	Options     []string    `json:"options,omitempty"`
+	Min         float64     `json:"min,omitempty"`
+	Max         float64     `json:"max,omitempty"`
+	Step        float64     `json:"step,omitempty"`
+	Required    bool        `json:"required,omitempty"`
+	Secret      bool        `json:"secret,omitempty"`
 }
+
+type ConfigWarningLevel string
+
+const (
+	ConfigWarningOK    ConfigWarningLevel = "OK"
+	ConfigWarningWarn  ConfigWarningLevel = "WARN"
+	ConfigWarningError ConfigWarningLevel = "ERROR"
+)
+
+type ConfigWarningRequest struct {
+	Key      string
+	Scope    string
+	LocalKey string
+	Value    string
+	Previous string
+	Changed  bool
+	Values   map[string]string
+}
+
+type ConfigWarning struct {
+	Level   ConfigWarningLevel
+	Message string
+}
+
+type ConfigWarningHandler func(ConfigWarningRequest) ConfigWarning
 
 type SettingsAPI interface {
 	Get(key string) (interface{}, error)
 	Set(key string, value interface{}) error
+	SetSecret(key string, value interface{}) error
+	GetSecret(key string) (string, error)
 	List(prefix string) ([]string, error)
 	GetCore(key string) (interface{}, error)
 	SetCore(key string, value interface{}) error
@@ -224,9 +256,11 @@ type SettingsAPI interface {
 	SetPlugin(plugin, key string, value interface{}) error
 	ListPlugin(plugin, prefix string) ([]string, error)
 	RegisterDef(def ConfigDef)
+	RegisterConfigWarning(key string, handler ConfigWarningHandler) error
 	Defs(prefix string) []*ConfigDef
 	Dump() map[string]interface{}
 	Plugins() []string
+	DataDir() string
 }
 
 type mockSettings struct{ data map[string]interface{} }
@@ -263,11 +297,16 @@ func (s *mockSettings) GetPlugin(p, k string) (interface{}, error)    { return n
 func (s *mockSettings) SetPlugin(p, k string, v interface{}) error    { return nil }
 func (s *mockSettings) ListPlugin(p, prefix string) ([]string, error) { return nil, nil }
 func (s *mockSettings) RegisterDef(def ConfigDef) {
-	logf("config def: %s = %s", def.Key, def.Default)
+	logf("config def: %s = %v", def.Key, def.Default)
+}
+func (s *mockSettings) RegisterConfigWarning(key string, handler ConfigWarningHandler) error {
+	logf("config warning handler: %s", key)
+	return nil
 }
 func (s *mockSettings) Defs(prefix string) []*ConfigDef { return nil }
 func (s *mockSettings) Dump() map[string]interface{}    { return s.data }
 func (s *mockSettings) Plugins() []string               { return nil }
+func (s *mockSettings) DataDir() string                 { return "" }
 
 type Entity struct {
 	Name       string            `json:"name"`

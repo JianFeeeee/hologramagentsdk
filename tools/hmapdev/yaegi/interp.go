@@ -173,6 +173,9 @@ func NewYaegiDebugger(dir string, replaces []string) (*YaegiDebugger, error) {
 		(*mocksdk.StageContext)(nil),
 		mocksdk.Stage(""),
 		mocksdk.ConfigDef{},
+		mocksdk.ConfigWarningRequest{},
+		mocksdk.ConfigWarning{},
+		mocksdk.ConfigWarningHandler(nil),
 		mocksdk.Entity{},
 		mocksdk.Relation{},
 		mocksdk.Triple{},
@@ -1078,6 +1081,10 @@ type PluginSDK = PluginSDK
 type ChannelDef = ChannelDef
 type ToolDef = ToolDef
 type ConfigDef = ConfigDef
+type ConfigWarningLevel = ConfigWarningLevel
+type ConfigWarningRequest = ConfigWarningRequest
+type ConfigWarning = ConfigWarning
+type ConfigWarningHandler = ConfigWarningHandler
 type IOInjector = IOInjector
 type SettingsAPI = SettingsAPI
 type LLMAPI = LLMAPI
