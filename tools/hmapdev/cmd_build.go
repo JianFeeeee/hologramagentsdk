@@ -388,6 +388,11 @@ func writePluginJSON(plg *PlgConfig, platforms []string, entry string) {
 	if len(plg.Proxies) > 0 {
 		m["proxies"] = plg.Proxies
 	}
+	// capabilities 必须写进产物：内核只读装好的 plugin.json，漏写则能力声明静默丢失
+	//（插件以为收紧了权限，实际落到"未声明 capabilities = 不受限"的兼容分支）。
+	if len(plg.Capabilities) > 0 {
+		m["capabilities"] = plg.Capabilities
+	}
 	if len(plg.RequiresFacilities) > 0 {
 		// 打包期校验：名字必须是内核已知设施（拼错在打包时报错，
 		// 而不是让用户装上一个"永不等不到就绪"因而**永不启动**的插件）。

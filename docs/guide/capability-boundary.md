@@ -75,15 +75,18 @@ RPC 会被明确拒绝，而不是静默失败。
 
 | 能力组 | 覆盖的调用 |
 |---|---|
-| `core` | 注册工具/阶段/通道、读写自己的配置、基础生命周期（无需声明也允许） |
+| `core` | 注册工具/阶段/通道、读写自己的配置、密钥 `Secrets()`、安全档位声明 `Security()`、随包资源 `RawFiles()`、基础生命周期（无需声明也允许） |
 | `io` | 注入输入/中断、`SetToolBlocks` |
 | `memory` / `doc_memory` / `text_memory` / `knowledge` | 对应记忆/知识 API |
 | `llm` | 切换/调用 LLM 源 |
 | `social` | 社交图谱读取 |
 | `events` | 订阅内核事件 |
 | `plugin_mgr` | 查询/重载/启停其他插件 |
-| `security` / `skills` | 安全档位声明面 / `skill.*` 服务（**声明了 capabilities 就必须含 `"skills"` 才能用 Skills API**） |
-| `secrets` / `raw_files` | 密钥读写 / 随包资源访问 |
+| `settings_cross` | 读写核心配置与其他插件配置 |
+| `skills` | `skill.*` 服务（**声明了 capabilities 就必须含 `"skills"` 才能用 Skills API**） |
+
+> `Secrets()` / `Security()` / `RawFiles()` 与自身配置读写同属基础能力（`core`），不需要额外声明。
+> 能力组在 `plg.json` 中声明，`hmapdev build` 会透传到产物 `plugin.json`。
 
 `skills` 组的门禁细节：
 
