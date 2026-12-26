@@ -2,15 +2,15 @@
 
 Plugin development SDK for building intelligent plugins that interact with the HologramAgent platform.
 
-> 📖 **Full documentation**: <https://sdk.hologramagent.jianfgit.xyz/>
+> 📖 **Full documentation**: <https://jianfeeeee.github.io/hologramagentsdk/>
 >
 > Quick start / API reference / guides / example plugins all live there. **This README is a
 > summary only** — the docs site is authoritative for interface details.
-> Jump to: [Getting started](https://sdk.hologramagent.jianfgit.xyz/guide/getting-started/)
-> · [API reference](https://sdk.hologramagent.jianfgit.xyz/api/) · [Capability boundary](https://sdk.hologramagent.jianfgit.xyz/guide/capability-boundary/)
+> Jump to: [Getting started](https://jianfeeeee.github.io/hologramagentsdk/guide/getting-started/)
+> · [API reference](https://jianfeeeee.github.io/hologramagentsdk/api/) · [Capability boundary](https://jianfeeeee.github.io/hologramagentsdk/guide/capability-boundary/)
 >
-> Agent-friendly plain-text entry points: [`llms.txt`](https://sdk.hologramagent.jianfgit.xyz/llms.txt)
-> and [`llms-full.txt`](https://sdk.hologramagent.jianfgit.xyz/llms-full.txt) (the whole docs in one file).
+> Agent-friendly plain-text entry points: [`llms.txt`](https://jianfeeeee.github.io/hologramagentsdk/llms.txt)
+> and [`llms-full.txt`](https://jianfeeeee.github.io/hologramagentsdk/llms-full.txt) (the whole docs in one file).
 
 ## Version and Compatibility
 

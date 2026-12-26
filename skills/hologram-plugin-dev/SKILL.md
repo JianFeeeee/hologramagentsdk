@@ -47,7 +47,7 @@ hmapdev sdk current    # 当前活跃 SDK 版本
 hmapdev sdk list       # 本机已装的所有 SDK 版本
 ```
 
-**核心仓在** `/home/program/TrueAgent`（Go module `github.com/JianFeeeee/HologramAgent`）。
+**核心仓在** `/home/program/HologramAgent`（Go module `github.com/JianFeeeee/HologramAgent`）。
 **SDK 仓在** `third_party/hologramagentsdk`（独立 git 仓，独立版本号）。
 
 ## 1. 工具链：hmapdev
@@ -86,7 +86,7 @@ hmapdev sdk install --from <本地源码目录>   # 2) 直接用本地 SDK 源�
 
 ⇒ **动手前先 `hmapdev sdk current`**，别照着旧文档写。
 ⇒ 核心仓有**新能力但 SDK 未跟上**时（本机发生过），用 `--from` 指向本地源码：
-   `hmapdev sdk install --from /home/program/TrueAgent/third_party/hologramagentsdk`
+   `hmapdev sdk install --from /home/program/HologramAgent/third_party/hologramagentsdk`
 
 ## 3. 开发流程
 
@@ -176,8 +176,8 @@ sudo cp plugin.json /home/newqqagent/plugins/myplugin/
 sudo cp plugin.bin.linux.amd64 /home/newqqagent/plugins/myplugin/plugin.bin
 sudo chmod +x /home/newqqagent/plugins/myplugin/plugin.bin
 # ③ 重启并确认工具真的注册了
-sudo systemctl restart homeagent.service
-journalctl -u homeagent.service --since "-2 min" | grep "registering tool: <你的工具名>"
+sudo systemctl restart hologramagent.service
+journalctl -u hologramagent.service --since "-2 min" | grep "registering tool: <你的工具名>"
 ```
 
 `plugin.json` 是**安装标志**（生产目录里没有它，插件不会被识别）。
@@ -203,13 +203,13 @@ done
 ls /home/newqqagent/plugins/<name>/plugin.bin
 
 # 2) 工具注册了吗
-journalctl -u homeagent.service --since "-5 min" | grep "registering tool:" | grep -i <name>
+journalctl -u hologramagent.service --since "-5 min" | grep "registering tool:" | grep -i <name>
 
 # 3) 插件加载了吗
-journalctl -u homeagent.service --since "-5 min" | grep -E "loaded: <name>"
+journalctl -u hologramagent.service --since "-5 min" | grep -E "loaded: <name>"
 
 # 4) 启动时有没有报错
-journalctl -u homeagent.service --since "-5 min" | grep -iE "<name>.*(error|panic|failed)"
+journalctl -u hologramagent.service --since "-5 min" | grep -iE "<name>.*(error|panic|failed)"
 ```
 
 ★ **改了内置插件的源码 ⇒ 必须重新构建并部署 homed**，重启服务不生效。

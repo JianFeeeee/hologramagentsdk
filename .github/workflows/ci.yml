@@ -1,4 +1,4 @@
-# HomeAgent SDK 仓 CI。
+# HologramAgent SDK 仓 CI。
 #
 # 与 release.yml 分工：本文件管「推送到 main / PR 时的检查」，release.yml 管
 # 「release/** 推送时的发版」。此前本仓**只有** release.yml —— main 的推送与
@@ -117,7 +117,7 @@ jobs:
           set -euo pipefail
           out="hmapdev_${{ matrix.goos }}_${{ matrix.goarch }}${{ matrix.ext }}"
           go build -trimpath \
-            -ldflags "-X github.com/JianFeeeee/homeagentsdk/meta.Version=0.0.0-ci" \
+            -ldflags "-X github.com/JianFeeeee/hologramagentsdk/meta.Version=0.0.0-ci" \
             -o "/tmp/$out" .
           test -s "/tmp/$out" || { echo "ERROR: 未产出 $out"; exit 1; }
           printf "  ✓ %-28s %s 字节\n" "$out" "$(stat -c %s "/tmp/$out")"
