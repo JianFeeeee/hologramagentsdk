@@ -490,6 +490,8 @@ var (
 	stageHandlers  = map[string]sdk.StageHandler{}
 	outputHandlers = map[string]sdk.ToolHandler{}
 	outputCleaners = map[string]func(string) string{}
+	// configWarningHandlers 保存插件侧注册的配置警告 handler（局部键 → handler）。
+	configWarningHandlers = map[string]sdk.ConfigWarningHandler{}
 
 	shm []byte
 
@@ -967,6 +969,7 @@ func buildPluginSDK(name string) *sdk.PluginSDK {
 	base.SetSocialAPI(procSocial{})
 	base.SetSecretsAPI(procSecrets{})
 	base.SetSecurityAPI(procSecurity{})
+	base.SetSkillsAPI(procSkills{})
 	base.SetRawFilesAPI(procRawFiles{})
 	base.SetTextMemoryAPI(procTextMemory{})
 	base.SetPluginMgrAPI(procPluginMgr{})
@@ -1685,6 +1688,157 @@ func (procSecurity) DeclareProfiles(ps []sdk.SecurityProfile) error {
 	return err
 }
 
+// procSkills 是内核 skill 服务（FacSkills）的插件侧实现：全部经 RPC 打回内核。
+//
+// 身份：
+//   - Register/RegisterPath/Unregister 的 owner 由内核绑定为**本插件名**；
+//   - List/Get/Reload/Unload/SetEnabled/Create/Install/Export 需要 callerAgent，
+//     外部插件在工具回调里用 sdk.CallerAgent(args) 取得并传入；内核会校验它
+//     确实来自当前正在本插件上进行的工具调用（防伪造）。
+//
+// 能力：proc 桥把所有 skill.* 归入 CapSkills，外部插件需在 plugin.json
+// 的 capabilities 中声明 "skills"（未声明 capabilities 的存量插件不受限）。
+type procSkills struct{}
+
+var _ sdk.SkillAPI = procSkills{}
+
+func (procSkills) Register(name, content string) error {
+	return callCoreVoid("skill.register", map[string]interface{}{"name": name, "content": content})
+}
+
+func (procSkills) RegisterPath(name, path string) error {
+	return callCoreVoid("skill.registerPath", map[string]interface{}{"name": name, "path": path})
+}
+
+func (procSkills) Unregister(name string) error {
+	return callCoreVoid("skill.unregister", map[string]interface{}{"name": name})
+}
+
+func (procSkills) List(callerAgent string) []sdk.SkillInfo {
+	raw, err := callCore("skill.list", map[string]interface{}{"caller": callerAgent})
+	if err != nil {
+		return nil
+	}
+	var r struct {
+		Skills []sdk.SkillInfo `json:"skills"`
+	}
+	if err := json.Unmarshal(raw, &r); err != nil {
+		return nil
+	}
+	return r.Skills
+}
+
+func (procSkills) Get(callerAgent, name string) (sdk.SkillDoc, bool) {
+	raw, err := callCore("skill.get", map[string]interface{}{"caller": callerAgent, "name": name})
+	if err != nil {
+		return sdk.SkillDoc{}, false
+	}
+	var r struct {
+		Found bool         `json:"found"`
+		Doc   sdk.SkillDoc `json:"doc"`
+	}
+	if err := json.Unmarshal(raw, &r); err != nil {
+		return sdk.SkillDoc{}, false
+	}
+	return r.Doc, r.Found
+}
+
+func (procSkills) Reload(callerAgent, name string) (sdk.SkillInfo, error) {
+	raw, err := callCore("skill.reload", map[string]interface{}{"caller": callerAgent, "name": name})
+	if err != nil {
+		return sdk.SkillInfo{}, err
+	}
+	var r struct {
+		Info sdk.SkillInfo `json:"info"`
+	}
+	if err := json.Unmarshal(raw, &r); err != nil {
+		return sdk.SkillInfo{}, err
+	}
+	return r.Info, nil
+}
+
+func (procSkills) Unload(callerAgent, name string, deleteFiles bool) (sdk.SkillInfo, error) {
+	raw, err := callCore("skill.unload", map[string]interface{}{
+		"caller": callerAgent, "name": name, "delete_files": deleteFiles,
+	})
+	if err != nil {
+		return sdk.SkillInfo{}, err
+	}
+	var r struct {
+		Info sdk.SkillInfo `json:"info"`
+	}
+	if err := json.Unmarshal(raw, &r); err != nil {
+		return sdk.SkillInfo{}, err
+	}
+	return r.Info, nil
+}
+
+func (procSkills) SetEnabled(callerAgent, name string, enabled bool) error {
+	return callCoreVoid("skill.setEnabled", map[string]interface{}{
+		"caller": callerAgent, "name": name, "enabled": enabled,
+	})
+}
+
+func (procSkills) Create(callerAgent string, req sdk.SkillCreateReq) (sdk.SkillCreateResult, error) {
+	raw, err := callCore("skill.create", map[string]interface{}{"caller": callerAgent, "req": req})
+	if err != nil {
+		return sdk.SkillCreateResult{}, err
+	}
+	var r struct {
+		Result sdk.SkillCreateResult `json:"result"`
+	}
+	if err := json.Unmarshal(raw, &r); err != nil {
+		return sdk.SkillCreateResult{}, err
+	}
+	return r.Result, nil
+}
+
+func (procSkills) Install(callerAgent, source string, overwrite bool) (sdk.SkillInstallResult, error) {
+	raw, err := callCore("skill.install", map[string]interface{}{
+		"caller": callerAgent, "source": source, "overwrite": overwrite,
+	})
+	if err != nil {
+		return sdk.SkillInstallResult{}, err
+	}
+	var r struct {
+		Result sdk.SkillInstallResult `json:"result"`
+	}
+	if err := json.Unmarshal(raw, &r); err != nil {
+		return sdk.SkillInstallResult{}, err
+	}
+	return r.Result, nil
+}
+
+func (procSkills) Export(callerAgent, name, outPath string) (sdk.SkillExportResult, error) {
+	raw, err := callCore("skill.export", map[string]interface{}{
+		"caller": callerAgent, "name": name, "output": outPath,
+	})
+	if err != nil {
+		return sdk.SkillExportResult{}, err
+	}
+	var r struct {
+		Result sdk.SkillExportResult `json:"result"`
+	}
+	if err := json.Unmarshal(raw, &r); err != nil {
+		return sdk.SkillExportResult{}, err
+	}
+	return r.Result, nil
+}
+
+func (procSkills) SkillsDir() string {
+	raw, err := callCore("skill.dir", nil)
+	if err != nil {
+		return ""
+	}
+	var r struct {
+		Dir string `json:"dir"`
+	}
+	if err := json.Unmarshal(raw, &r); err != nil {
+		return ""
+	}
+	return r.Dir
+}
+
 type procSettings struct{}
 
 func (procSettings) Get(key string) (interface{}, error) {
@@ -1749,6 +1903,22 @@ func (procSettings) ListPlugin(plugin, prefix string) ([]string, error) {
 }
 func (procSettings) RegisterDef(def sdk.ConfigDef) {
 	callCoreVoid("settings.registerDef", map[string]interface{}{"def": def})
+}
+func (procSettings) RegisterConfigWarning(key string, handler sdk.ConfigWarningHandler) error {
+	key = strings.TrimSpace(key)
+	if key == "" {
+		return fmt.Errorf("config warning key is empty")
+	}
+	handlerMu.Lock()
+	if handler == nil {
+		delete(configWarningHandlers, key)
+	} else {
+		configWarningHandlers[key] = handler
+	}
+	handlerMu.Unlock()
+	return callCoreVoid("settings.registerWarning", map[string]interface{}{
+		"key": key, "remove": handler == nil,
+	})
 }
 func (procSettings) Defs(prefix string) []*sdk.ConfigDef {
 	raw, err := callCore("settings.defs", map[string]string{"prefix": prefix})
@@ -1893,6 +2063,21 @@ func handleKernelRequest(req *rpcRequest) {
 			cancelInflight(p.CallID)
 		}
 		return
+
+	case "settings.warn":
+		var p sdk.ConfigWarningRequest
+		if err := json.Unmarshal(req.Params, &p); err != nil {
+			respondErr(req.ID, fmt.Errorf("解析配置警告请求: %w", err))
+			return
+		}
+		handlerMu.RLock()
+		h := configWarningHandlers[p.LocalKey]
+		handlerMu.RUnlock()
+		if h == nil {
+			respondErr(req.ID, fmt.Errorf("配置项 %q 未注册警告 handler", p.LocalKey))
+			return
+		}
+		respond(req.ID, h(p))
 
 	case "tool.invoke":
 		var p struct {

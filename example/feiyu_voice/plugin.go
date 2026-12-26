@@ -21,6 +21,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"mime/multipart"
 	"net/http"
 	"os"
@@ -61,6 +62,22 @@ func (p *Plugin) Start(s *sdk.PluginSDK) error {
 		DisplayName: "默认声线", Description: "cute（可爱，默认）/ gentle（温柔）", Category: "feiyu_voice"})
 	s.Settings().RegisterDef(sdk.ConfigDef{Key: "out_dir", Default: "", Type: "string",
 		DisplayName: "音频输出目录", Description: "留空则用系统临时目录；QQ 插件仍需可读该目录", Category: "feiyu_voice"})
+
+	if err := s.Settings().RegisterConfigWarning("base_url", func(req sdk.ConfigWarningRequest) sdk.ConfigWarning {
+		u := strings.TrimSpace(req.Value)
+		if u == "" {
+			return sdk.ConfigWarning{Level: sdk.ConfigWarningError, Message: "base_url 为空时无法连接肥鱼声库服务，语音工具会全部失败"}
+		}
+		if !strings.HasPrefix(u, "http://") && !strings.HasPrefix(u, "https://") {
+			return sdk.ConfigWarning{Level: sdk.ConfigWarningError, Message: "base_url 必须以 http:// 或 https:// 开头"}
+		}
+		if strings.HasPrefix(u, "http://") && strings.TrimSpace(req.Values["api_key"]) != "" {
+			return sdk.ConfigWarning{Level: sdk.ConfigWarningWarn, Message: "使用明文 HTTP 且配置了 API Key，凭据会在网络中明文传输"}
+		}
+		return sdk.ConfigWarning{Level: sdk.ConfigWarningOK}
+	}); err != nil {
+		log.Printf("[feiyu_voice] register config warning failed: %v", err)
+	}
 
 	p.baseURL = strings.TrimRight(settingStr(s, "base_url", "http://127.0.0.1:8765"), "/")
 	p.apiKey = settingStr(s, "api_key", "")
