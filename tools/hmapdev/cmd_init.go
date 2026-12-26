@@ -101,6 +101,14 @@ type PlgConfig struct {
 	// SDK 声明本插件针对的 SDK **接口版本**（中版本或完整版本，如 "1.2" / "1.2.1"）。
 	SDK string `json:"sdk,omitempty"`
 
+	// Capabilities 声明本插件需要的内核能力组（见内核 proc 能力表：
+	// io / memory / doc_memory / knowledge / text_memory / llm / social /
+	// events / plugin_mgr / settings_cross / skills ...）。
+	// **省略或为空 = 不受限**（存量插件向后兼容）；一旦声明，未列出的能力组
+	// 对应的 RPC 会被内核明确拒绝。必须透传进产物 plugin.json，否则插件
+	// 作者写了声明也到不了内核（静默丢失）。
+	Capabilities []string `json:"capabilities,omitempty"`
+
 	// Proxies 声明本插件需要 HologramAgent 反代出去的服务（自带 Web UI / HTTP API）。
 	// 为什么声明在 plugin.json 而不是运行期注册：静态可发现（插件没起来时
 	// 也能报「声明了 ui 但目标不可达」，而不是静默 404）、可版本化、旧内核无害。

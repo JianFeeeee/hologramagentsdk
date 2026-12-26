@@ -30,11 +30,12 @@ hmapdev build --replace <mod@path> # 追加 go.mod replace（可多次）
 
 | 文件 | 谁维护 | 作用 | 关键字段 |
 |---|---|---|---|
-| `plg.json` | **你** | 项目元信息，构建输入 | `targets`、`bundle`、`sdk`、`requires_facilities` |
-| `plugin.json` | `hmapdev` 自动生成 | 构建产物清单（安装后内核读取） | `entry`、`platforms`、`sdk`、`proxies`、`requires_facilities`、`auto_start`、`repository` |
+| `plg.json` | **你** | 项目元信息，构建输入 | `targets`、`bundle`、`sdk`、`requires_facilities`、`capabilities` |
+| `plugin.json` | `hmapdev` 自动生成 | 构建产物清单（安装后内核读取） | `entry`、`platforms`、`sdk`、`proxies`、`requires_facilities`、`auto_start`、`repository`、`capabilities` |
 
 `plugin.json` 的 `capabilities` 字段由内核 `proc` 边界做能力组校验（未声明 = 不受限，
 向后兼容）；声明后必须包含所需组，例如使用 `Skills()` 的服务需要 `"skills"`。
+在 `plg.json` 的 `capabilities` 中声明即可，`hmapdev build` 会原样透传到产物。
 
 `plg.json` 里的 `sdk` 字段声明**本插件针对的 SDK 版本**；未命中本地 SDK 存储
 会明确报错（见[环境与工具链](getting-started.md)）。
