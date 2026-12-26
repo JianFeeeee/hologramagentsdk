@@ -1,15 +1,9 @@
-# GitHub Pages：把插件 SDK 文档站也发布到 GitHub 上。
+# GitHub Pages：发布插件 SDK 文档站。
 #
-# 与自托管站（由核心仓 deploy/scripts/deploy-sdk-site.sh 发布）的关系：
-#   - **内容逐字相同** —— 同一个 build.sh、同一份 mkdocs.yml，只换基址。
-#     不维护第二份配置，否则两边迟早漂移。
-#   - 自托管站仍由 deploy/scripts/deploy-sdk-site.sh 推 106，本文件不碰它。
-#
-# 基址不写死：从 GITHUB_REPOSITORY 推导，仓库改名后仍能生成正确的
-# llms.txt / sitemap。具体值在 build 步骤里算（Pages 域名要求小写）。
-#
-# SITE_BASE_URL    → gensite 生成的 llms.txt 里的绝对链接
-# MKDOCS_SITE_URL  → mkdocs 的 site_url（canonical / sitemap）
+# 同一个 tools/apidoc/build.sh 与 mkdocs.yml 构建；基址不写死，从
+# GITHUB_REPOSITORY 推导为 https://<owner>.github.io/<repo>（小写），
+# 仓库改名后仍能生成正确的 llms.txt / sitemap。
+# 站点仅通过 GitHub Pages 发布，不再支持自托管站点部署。
 #
 # 权限最小化：只读仓库 + 写 Pages。id-token 是 deploy-pages 的 OIDC 要求。
 name: Pages

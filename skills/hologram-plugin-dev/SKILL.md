@@ -232,7 +232,7 @@ curl -s -H "X-API-Key: $K" http://127.0.0.1:8080/api/v1/status | grep -oE '"comm
 | SDK 源码 | `third_party/hologramagentsdk/sdk/` |
 | **插件仓库（26 个，一插件一仓）** | `https://github.com/HologramAgent/<name>` |
 | SDK 仓内置示例 | `third_party/hologramagentsdk/example/`（`rtvoice` / `luademo` / `commondev` 等） |
-| 文档站 | `https://sdk.hologramagent.jianfgit.xyz`（本地源 `docs/`，构建 `tools/apidoc/build.sh`） |
+| 文档站 | `https://jianfeeeee.github.io/hologramagentsdk`（本地源 `docs/`，构建 `tools/apidoc/build.sh`） |
 | 能力边界（哪些 API 外部可用） | `docs/guide/capability-boundary.md` |
 | 并发声明 | `docs/guide/parallel-tool-declaration.md` |
 | 实时通道 | `docs/guide/realtime-channel.md` |

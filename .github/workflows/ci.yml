@@ -264,7 +264,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      # 文档站会被部署（deploy-sdk-site.sh）——站点构建坏了此前无从发现。
+      # 文档站由 Pages workflow 发布——站点构建坏了此前无从发现。
       # --strict 把 warning 升级为 error：断链、缺失引用都会红。
       #
       # ★ 不能用 yaml.safe_load 校验 mkdocs.yml：它含 mkdocs-material 的
