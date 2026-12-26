@@ -7,14 +7,14 @@ Plugin development SDK for building intelligent plugins that interact with the H
 > Quick start / API reference / guides / example plugins all live there. **This README is a
 > summary only** — the docs site is authoritative for interface details.
 > Jump to: [Getting started](https://jianfeeeee.github.io/hologramagentsdk/guide/getting-started/)
-> · [API reference](https://jianfeeeee.github.io/hologramagentsdk/api/) · [Capability boundary](https://jianfeeeee.github.io/hologramagentsdk/guide/capability-boundary/)
+> · [API reference](https://jianfeeeee.github.io/hologramagentsdk/api/) · [Capability boundary](https://jianfeeeee.github.io/hologramagentsdk/guide/capability-boundary/) · [Skills](https://jianfeeeee.github.io/hologramagentsdk/guide/skills/) · [Config warnings](https://jianfeeeee.github.io/hologramagentsdk/guide/config-warnings/)
 >
 > Agent-friendly plain-text entry points: [`llms.txt`](https://jianfeeeee.github.io/hologramagentsdk/llms.txt)
 > and [`llms-full.txt`](https://jianfeeeee.github.io/hologramagentsdk/llms-full.txt) (the whole docs in one file).
 
 ## Version and Compatibility
 
-Current: **SDK 1.3.0** (requires kernel **1.3.0+**).
+Current: **SDK 1.4.0** (requires kernel **1.4.0+**).
 
 **The version tracks the kernel's minor version, with the patch position pinned at `.0`**:
 
@@ -23,7 +23,8 @@ Current: **SDK 1.3.0** (requires kernel **1.3.0+**).
 | 1.0.0 / 1.0.1 / … / 1.0.4 | 1.0.0 |
 | 1.1.0 / 1.1.1 / … / 1.1.N | **1.1.0** |
 | 1.2.0 / 1.2.1 / … / 1.2.N | **1.2.0** |
-| 1.3.0 onward | **1.3.0** |
+| 1.3.0 / 1.3.x | **1.3.0** |
+| 1.4.0 onward | **1.4.0** |
 
 The kernel's patch position is reserved for bugfixes and vulnerability fixes, which never touch the
 public interface, so the SDK version has no reason to move with it — otherwise you would either be
@@ -32,6 +33,21 @@ has changed.
 
 The SDK repository therefore publishes **exactly once per minor version** (`vX.Y.0`); kernel patches
 such as `v1.3.1` do not trigger an SDK release. Any SDK tag with a non-zero patch position is wrong.
+
+## New in 1.4.0: Skills, Declarative Security and Runtime Plugin Control
+
+- **Config warnings (`Settings().RegisterConfigWarning`)**: plugins register a handler per config key; the kernel passes key/current value/previous value/scope snapshot and reads `OK/WARN/ERROR`; WebUI and CLI surface the message and block saves on `ERROR` unless explicitly confirmed/forced. Built-in example: empty `core.llm.sources.<name>.context_window` warns about the 32768 fallback.
+- **Skills (`Skills()` / `sdk.SkillAPI`)**: the kernel `skill` module (one of 18 assembly modules) owns the skill fact table and all file writes; sources are kernel / plugin / global. Plugins can register inline or ship `skill/<name>/SKILL.md`, which plghost registers on load and removes on unload. Per-instance visibility and write gates live in the device virtual skill view; pass `sdk.CallerAgent(args)` from tool callbacks for caller-scoped calls.
+- **Declarative security (`Security()` / `sdk.SecurityAPI`)**: plugins declare named profiles (`AllowTools` / `DenyTools` / `SensitiveWords` / `ToolSensitiveWords` / `DetectInjection`); the kernel executes decisions. Select a profile per injection with `InjectOptions.SecurityProfile`.
+- **Secrets (`Secrets()`) and raw files (`RawFiles()`)**: declare/read plugin secrets and read the plugin's own `rawfile/` and `work/` directories.
+- **Runtime plugin control**: `PluginMgrAPI` now has six methods, adding `StopPlugin` / `StartPlugin` / `IsPluginRuntimeStopped`.
+- **Agent type registration** (`AgentTypes()`, builtin plugins only).
+- **Injection/channel extensions**: `RecallPolicy`, `ScenePolicy`, `ChannelDef.Realtime`, `InjectOptions.TurnHint`, `InjectOptions.SecurityProfile`.
+- The `hmapdev` `proc_main.go.tmpl` template injects `SetSkillsAPI` / `SetSecurityAPI` / `SetSecretsAPI` / `SetRawFilesAPI` and implements all new interfaces; **rebuilding plugin source requires the matching toolchain generation** (upgrade the SDK store before the binary).
+
+See the docs site for [Skills](https://jianfeeeee.github.io/hologramagentsdk/guide/skills/),
+[Declarative security](https://jianfeeeee.github.io/hologramagentsdk/guide/security/) and
+[Capability boundary](https://jianfeeeee.github.io/hologramagentsdk/guide/capability-boundary/).
 
 ## New in 1.3.0: Injection Priority and Dynamic Output Channels
 

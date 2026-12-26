@@ -6,18 +6,16 @@
 
 整条内核 `1.1.x` 线（1.1.0、1.1.1、1.1.7…）共用 **SDK 1.1.0**；
 只有内核进入 `1.2.0` 这种中版本跃迁时，SDK 才升到 1.2.0。
-
-这样插件作者只需关心「我在为哪个中版本写插件」，不必跟着内核的每个 bugfix 换依赖。
-当前内核声明的兼容上限是 **SDK 1.3.0**。
+当前 SDK 与内核的兼容线均为 **1.4.0**；内核声明兼容上限是 **SDK 1.4.0**。
 
 ## 版本历史
 
 | SDK | 内核 | 变化 | 需要重编？ |
 |---|---|---|---|
-| **1.4.0** | 1.4.0+ | **声明式安全**（`SecurityAPI`：`DeclareProfile`/`DeclareProfiles`、`SecurityProfile`）、**实时通道**（`ChannelDef.Realtime`）、`ScenePolicy` | 想用新 API 才需要 |
-| **1.3.0** | 1.4.0+ | 驻留子 agent、`RecallPolicy` 等 | 想用新 API 才需要 |
-| **1.2.0** | 1.2.0 / 1.3.x | `InjectOptions{NoMemory, ContextPolicy}`、六个 `*Opts` 变体、`ChannelDef.ContextPolicy` | 不需要 |
-| **1.1.0** | 1.1.x | 多模态贯通：`Triple.SentenceText`、`Doc.Attachments`、`MediaAttachment`、`InsertWithMedia`、媒体注入方法 | 不需要 |
+| **1.4.0** | 1.4.0+ | **技能服务**（`SkillAPI` / `CallerAgent` / `FacilitySkills`）、**声明式安全**（`SecurityAPI` / `SecurityProfile`）、**配置项警告**（`SettingsAPI.RegisterConfigWarning` / `ConfigWarningHandler`）、`SecretsAPI`、`RawFilesAPI`、运行态插件启停（`PluginMgrAPI` 扩到 6 方法）、子 agent 类型注册面（`AgentTypes`，仅内置）、`RecallPolicy` / `ScenePolicy` / `ChannelDef.Realtime` / `InjectOptions.TurnHint` | 想用新 API 才需要；源码重编需同步 1.4.0 工具链 |
+| **1.3.0** | 1.3.0+ | 注入优先级（`InjectOptions.Priority` / `PriorityL1`–`L4`）、动态输出通道（`UnregisterOutputChannel`）、驻留子 agent 相关面 | 想用新 API 才需要 |
+| **1.2.0** | 1.2.0+ | `InjectOptions{NoMemory, ContextPolicy}`、六个 `*Opts` 变体、`ChannelDef.ContextPolicy`、统一共享区协议 | **共享区布局变更，需要同批重编** |
+| **1.1.0** | 1.1.0+ | 多模态贯通：`Triple.SentenceText`、`Doc.Attachments`、`MediaAttachment`、`InsertWithMedia`、媒体注入方法 | 不需要 |
 | **1.0.0** | 1.0.0+ | **运行模型变更**：C ABI 动态库 → 子进程 + 共享内存 | **需要** |
 
 ### 1.0.0 是唯一一次破坏性变更
@@ -26,159 +24,17 @@
 - **业务代码不用改一行** —— 公开 SDK 接口零改动，用新版 `hmapdev` 重编即可。
 - 产物从 `plugin.so` 变为 `plugin.bin`；不再需要 cgo。
 
-### 1.1.0 / 1.2.0 是纯追加
+### 1.1.0 / 1.2.0 / 1.3.0 / 1.4.0 是纯追加
 
-两次都是**新增方法由插件调用、内核实现**，不调就不受影响。
-零值 `InjectOptions` 与旧的三参数方法完全等价，因此存量插件**不需要改、也不需要重编**；
-想用新字段的重编即可。
+都是**新增方法/字段由插件调用、内核实现**，不调就不受影响。
+零值 `InjectOptions`、零值 `ChannelDef` 与旧调用完全等价，因此存量 `plugin.bin` **不需要重编**。
 
-### SDK 1.4.0 新增 PluginMgr 运行态启停（有一个例外）
+**唯一的源码重编注意事项**：`PluginMgrAPI` 在 1.4.0 扩到 6 个方法（新增 `StopPlugin` /
+`StartPlugin` / `IsPluginRuntimeStopped`），`hmapdev` 的 `proc_main.go.tmpl` 模板同步实现了
+新方法。已编译产物不受影响；但**要重编的插件源码必须用同代 `hmapdev`**，否则模板里的旧
+`procPluginMgr` 不满足接口会编译失败。升级顺序：先升级本地 SDK store，再重编 `hmapdev` 二进制。
 
-`PluginMgrAPI` 新增 3 个方法（`StopPlugin` / `StartPlugin` /
-`IsPluginRuntimeStopped`，见 `docs/zh/kernel-modularization-design.md` §2.6.7）。
-
-按上面的规则，这属于"**插件调用、内核实现**"的纯追加 ⇒ 无需重编。**但有一个例外**：
-
-| 对象 | 是否需要动 | 原因 |
-|---|---|---|
-| **已编译的存量插件**（`plugin.bin`） | ❌ 不需要 | 不调新方法就不受影响（与 1.1/1.2 一致） |
-| **存量插件的源码要重编** | ⚠️ **需要同步 hmapdev** | `proc_main.go.tmpl` 里的 `procPluginMgr` 必须实现新方法，否则**编译不过** |
-| **新插件** | ✅ 自动 | 模板已同步（`hmapdev` 已更新） |
-
-!!! warning "为什么这次和 1.1/1.2 不一样"
-    1.1/1.2 只改了 `sdk/`（插件**调用**的一侧）与内核实现。
-    这次还改了 **`tools/hmapdev/templates/proc_main.go.tmpl`** ——
-    那是**生成插件代码**的模板，属于"插件**被编译**的一侧"。
-
-    `plugin.bin` 里的 `procPluginMgr` 是**编译期**由模板生成的具体类型，
-    它必须满足 `PluginMgrAPI` 的**全部**方法（Go 接口是精确匹配）。
-    模板不同步 ⇒ 生成物不满足接口 ⇒ **编译失败**（不是运行期降级）。
-
-    ⇒ 判据 `internal/plugin/proc/bridge_sync_test.go` 已有 3 条自动守这个
-    （SDK 方法集 ⇒ 能力表 / Handle 分派 / hmapdev 模板，三处必须同步）。
-
-
-
-## 脚手架模板的协议通道纪律（`hmapdev init` 生成物）
-
-子进程插件的 **stdout 是 JSON-RPC 协议通道**，**stderr 才是日志通道**
-（SDK 侧 `log.SetOutput(os.Stderr)`）。这条纪律**必须写进脚手架**，
-否则每个新插件作者都会踩。
-
-### 规则
-
-`hmapdev init` 生成的 `plugin.go` 必须用 `log.Printf`（stderr）写日志，不得使用
-`fmt.Printf`/`fmt.Println`（stdout 是 JSON-RPC 协议通道，裸文本会被内核当作非法帧丢弃）。
-
-### 判据（`tools/hmapdev/scaffold_stdout_test.go`，3 条）
-
-1. `TestScaffoldTemplateDoesNotWriteStdout` —— **代码行**里不得有
-   `fmt.Printf/Println/Print/os.Stdout`
-2. `TestScaffoldTemplateUsesStderrLogging` —— 反向钉住：光禁 stdout 不够，
-   把日志全删也能过第一条 ⇒ 必须**真的**用 `log.Printf`（并 import "log"）
-3. `TestScaffoldLuaTemplateDoesNotWriteStdout` —— Lua 脚手架同理
-
-**变异 2/2 咬住**：改回 `fmt.Printf` ⇒ 红；删光日志 ⇒ 红。
-
-!!! warning "判据必须区分代码与注释"
-    字符串扫描判据必须**先剥注释**再扫代码行：模板注释里可能提到 `fmt.Printf`
-    作为示例，直接扫描会被误判红。
-
-
-## 示例插件的协议通道纪律
-
-示例插件是**子进程插件**（`package main` + `plugin.bin`），stdout 即协议通道。
-示例插件必须用 `log.Printf`（stderr）写日志，不得使用 `fmt.Printf`/`fmt.Println`；
-进程内插件（编译进内核）写内核终端不受此限，判据只针对子进程插件。
-
-### 判据（`tools/hmapdev/example_stdout_test.go`，2 条）
-
-1. `TestExamplePluginsDoNotWriteStdout` —— 扫描全部**子进程**示例插件
-   （全部子进程示例插件），剥注释后不得含 `fmt.Printf/Println/Print/os.Stdout`；
-   报错时给出**文件:行号**
-2. `TestExamplePluginsUseStderrLogging` —— 反向钉住：至少 weather/rss/calendar
-   真的在用 `log.Printf`（否则"删光日志"也能过第一条）
-
-### 内核侧：非法帧报错必须**可定位**
-
-报错含**三要素**：
-
-```
-[proc] bad_probe 收到非法 JSON 帧（19 字节）: invalid character 'b' looking for beginning of value
-        ↑ 内容摘要: [bad_probe] started
-        可能原因：插件往 **stdout** 打印了日志，而 stdout 是JSON-RPC **协议通道**（stderr 才是日志通道）。
-        修法：把插件里的 fmt.Printf/fmt.Println 改成 log.Printf（脚手架模板 1.4.0 起已修正）。
-```
-
-（`summarizeFrame` 做控制字符替换 + 截断，保证单行且不刷屏。）
-
-判据在 `internal/plugin/proc/process_test.go`：
-`TestSummarizeFrameIsReadable`、`TestIllegalFrameErrorIsActionable`。
-
-## 升级已装的 SDK store 与 hmapdev 二进制（操作步骤）
-
-!!! danger "顺序不能反 —— 否则会装出「二进制新、store 旧」的组合"
-    **模板是 `//go:embed` 进 hmapdev 二进制的**（`tools/hmapdev/proc_runtime.go`），
-    而 **SDK 接口（`sdk/`）来自 store**。二者必须**同代**：
-
-    | 组合 | 结果 |
-    |---|---|
-    | 旧二进制 + 旧 store | 自洽（但拿不到新能力） |
-    | 新二进制 + 新 store | ✅ 自洽 |
-    | **新二进制 + 旧 store** | ⚠️ 模板的 `procPluginMgr` 有 6 个方法，旧接口只有 3 个 ⇒ 生成物**多出 3 个方法**（Go 允许，但新方法调用的 `plugin.mgrStop` 内核可能不认） |
-    | **旧二进制 + 新 store** | ❌ 模板 3 个方法 vs 接口 6 个 ⇒ 生成物**不满足接口** ⇒ **编译失败** |
-
-    ⇒ **先升级 store，再升级二进制**（或两者同一批做完）。
-
-### 步骤（本机，用源码）
-
-```bash
-# 1) 用**当前**hmapdev 把本机源码装成 store（用 --from 指定 SDK 源码目录）
-hmapdev sdk install --from <SDK 源码目录>     # 例：third_party/hologramagentsdk
-
-# 2) 重编 hmapdev 二进制（模板 embed 进去了，必须重编）
-cd <SDK 源码>/tools/hmapdev
-CGO_ENABLED=1 go build -tags onnxruntime -o /tmp/hmapdev-new .   # TAG_ARGS 视内核而定
-
-# 3) 原子替换（先备份！）
-cp /usr/local/bin/hmapdev /usr/local/bin/hmapdev.bak.$(date +%Y%m%d-%H%M%S)
-install -m 0755 /tmp/hmapdev-new /usr/local/bin/hmapdev
-```
-
-### 验证（三步都要过）
-
-```bash
-hmapdev --version                                  # 版本号
-strings /usr/local/bin/hmapdev | grep -c mgrStop   # ≥1 ⇒ 新模板已 embed
-diff <源码>/tools/hmapdev/templates/proc_main.go.tmpl \
-     ~/.hologram/hmapdev/sdk/<ver>/tools/hmapdev/templates/proc_main.go.tmpl   # 必须无差异
-```
-
-★ **`diff` 陷阱**：本机 PATH 上的 `diff` 是 HarmonyOS 工具链里的一个
-**坏二进制**（`/opt/huawei/harmonyos/ohos-sdk/linux/toolchains/diff`），
-对**不同**的文件也返回 **exit 0 且无输出** ⇒ 会给出"已同步"的**假结论**。
-用 `cmp` 或 Python 比对，或显式用 `/usr/bin/diff`。
-
-### 判据（自动守"三处同步"）
-
-`internal/plugin/proc/bridge_sync_test.go` 有 3 条，任一不同步即红：
-
-1. `TestBridgeCoversEveryPublishedPluginMgrMethod` —— SDK 方法集 ↔ 能力表
-2. `TestBridgeDispatchesEveryPluginMethod` —— 内核 Handle 分派
-3. `TestHmapdevTemplateImplementsAllPluginMgrMethods` —— **hmapdev 模板**
-
-第 3 条直接读 `third_party/hologramagentsdk/tools/hmapdev/templates/proc_main.go.tmpl`，
-所以**源码模板**始终被守；store 里的副本靠上面的 `diff` 验证。
-
-!!! tip "什么时候必须重编"
-    只有一种情况：**内核跨了主版本**（如 1.x → 2.x）。
-    主版本跃迁是破坏性变更的定义，此后的帧格式与共享段布局都不兼容，
-    必须用配套 `hmapdev` 重编。
-
-    **中版本跃迁（如 1.1 → 1.2）不需要重编**：1.x 内的新增全部是
-    「插件调用、内核实现」，不调新面就不受影响。
-
-## 协议兼容性：只认主版本号
+### 协议兼容性：只认主版本号
 
 **没有独立的协议版本号。** 兼容性由双方版本号的**主版本段**表态：
 内核的 `meta.Version` 与插件的 `sdk_version`（插件包里的 `sdk_version` 字段，
@@ -186,20 +42,52 @@ diff <源码>/tools/hmapdev/templates/proc_main.go.tmpl \
 
 | 内核 | 插件 SDK | 结果 |
 |---|---|---|
-| 1.4.0 | 1.0.0 / 1.1.0 / 1.3.0 | ✅ 建链（同主版本） |
+| 1.4.0 | 1.0.0 / 1.1.0 / 1.2.0 / 1.3.0 / 1.4.0 | ✅ 建链（同主版本） |
 | 1.4.0 | 2.0.0 | ❌ 拒绝（跨主版本） |
-
-**为什么不设独立的协议号**：语义版本变动频繁（修 bug、加字段），如果每个
-这类改动都要人去升一个额外的号，那个号必然会被漏升而腐烂。让兼容性只挂在
-**始终会被发的那个号**上，就没有「忘同步」这个失效模式。
 
 跨主版本错配**不会静默失效**——握手时会显式拦下，并提示用配套 `hmapdev` 重编。
 此外握手还会比对 `field_count`（StageContext 描述符个数）：它决定标志位基址，
 不一致会让插件读到错位字段，因此也在握手上显式拒绝。
 
-## 怎么确认自己在用什么
+## 输出纪律（`hmapdev init` 与示例插件）
 
-装的 SDK 版本：
+子进程插件的 **stdout 是 JSON-RPC 协议通道**，**stderr 才是日志通道**
+（SDK 侧 `log.SetOutput(os.Stderr)`）。`hmapdev init` 生成的模板使用 `log.Printf`，
+**不得使用 `fmt.Printf` / `fmt.Println` / `os.Stdout`**：裸文本会被内核当作非法 JSON 帧丢弃，
+并触发可定位的协议报错。Lua 插件同理（用 `sdk.log`，不要 `print`）。
+
+进程内插件（编译进内核）写内核终端不受此限。
+
+## 升级已装的 SDK store 与 hmapdev 二进制
+
+!!! danger "顺序不能反 —— 否则会装出「二进制新、store 旧」的组合"
+    **模板是 `//go:embed` 进 hmapdev 二进制的**，而 **SDK 接口（`sdk/`）来自 store**。二者必须**同代**。
+
+```bash
+# 1) 用当前 hmapdev 把本机源码装成 store（或安装对应 release 版本）
+hmapdev sdk install --from <SDK 源码目录>
+
+# 2) 重编 hmapdev 二进制（模板会 embed 进去）
+cd <SDK 源码>/tools/hmapdev
+go build -o /tmp/hmapdev-new .
+
+# 3) 原子替换（先备份）
+cp /usr/local/bin/hmapdev /usr/local/bin/hmapdev.bak.$(date +%Y%m%d-%H%M%S)
+install -m 0755 /tmp/hmapdev-new /usr/local/bin/hmapdev
+```
+
+验证：
+
+```bash
+hmapdev --version
+cmp <源码>/tools/hmapdev/templates/proc_main.go.tmpl \
+    ~/.hologram/hmapdev/sdk/<ver>/tools/hmapdev/templates/proc_main.go.tmpl   # 必须一致
+```
+
+★ **`diff` 陷阱**：本机 PATH 上可能有坏掉的 `diff`（HarmonyOS 工具链），对不同的文件也返回
+exit 0 且无输出。用 `cmp` 或 `/usr/bin/diff` 验证，不要被假结论骗。
+
+## 怎么确认自己在用什么
 
 ```bash
 hmapdev sdk current
@@ -207,23 +95,21 @@ hmapdev sdk list
 ```
 
 插件声明的目标版本在 `plg.json` 的 `sdk` 字段。若该版本不在本地存储里，
-`hmapdev` 会**明确报错**，不静默降级 —— 静默降级会产出与内核协议不匹配的包，
-那种失败要到运行时才暴露。
+`hmapdev` 会**明确报错**，不静默降级。
 
 ## 文档站对应的版本
 
 本页与 [API 参考](api/index.md) 由 `tools/apidoc` 从源码生成，
-内容随源码一起演进。发现文档与代码不一致时，**改的是源码注释**，
-`go run ./tools/apidoc` 重新生成即可（见下方「维护」）。
+内容随源码一起演进。发现文档与代码不一致时，**改的是源码注释或 `tools/apidoc/tiers.json`**，
+再重新生成。
 
 ## 维护（给 SDK 维护者）
 
 ```bash
-cd hologramagent-sdk
-go run ./tools/apidoc -pkgdir ./sdk -out /tmp/api.json
-go run ./tools/apidoc/gensite -api /tmp/api.json -out ./docs -examples ./example
-mkdocs serve     # 本地预览
-mkdocs build     # 产出 site_build/
+cd hologramagentsdk
+  go run ./tools/apidoc/gensite -api /tmp/api.json -out ./docs -examples ./example
+# 或完整构建：
+tools/apidoc/build.sh
 ```
 
 API 面的**能力分层**（哪些 API 仅内置可用）记在 `tools/apidoc/tiers.json`，

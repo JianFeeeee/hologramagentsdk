@@ -174,7 +174,7 @@
     "k": "type",
     "r": "",
     "p": "misc",
-    "b": false,
+    "b": true,
     "f": "agenttype.go",
     "l": 21
   },
@@ -207,9 +207,9 @@
     "k": "method",
     "r": "PluginSDK",
     "p": "misc",
-    "b": false,
+    "b": true,
     "f": "plugin.go",
-    "l": 748
+    "l": 756
   },
   {
     "n": "AllowedPublish",
@@ -281,7 +281,7 @@
     "p": "misc",
     "b": false,
     "f": "plugin.go",
-    "l": 1281
+    "l": 1296
   },
   {
     "n": "AutoRestart",
@@ -292,7 +292,7 @@
     "p": "lifecycle",
     "b": false,
     "f": "plugin.go",
-    "l": 1214,
+    "l": 1229,
     "g": [
       "自动重启",
       "崩溃自愈",
@@ -332,6 +332,17 @@
     "b": false,
     "f": "secrets.go",
     "l": 82
+  },
+  {
+    "n": "CallerAgent",
+    "s": "func CallerAgent(args map[string]interface{}) string",
+    "d": "CallerAgent 取出本次调用的发起实例 ID（没有 ⇒ 空串）。",
+    "k": "func",
+    "r": "",
+    "p": "skills",
+    "b": false,
+    "f": "caller.go",
+    "l": 15
   },
   {
     "n": "CapAudio",
@@ -476,10 +487,87 @@
     "p": "settings",
     "b": false,
     "f": "settings.go",
-    "l": 63,
+    "l": 69,
     "g": [
       "配置项定义"
     ]
+  },
+  {
+    "n": "ConfigWarning",
+    "s": "type ConfigWarning struct { Level ConfigWarningLevel `json:\"level\"` Message string `json:\"message,omitempty\"` }",
+    "d": "ConfigWarning 是配置警告 handler 返回的信息。",
+    "k": "type",
+    "r": "",
+    "p": "settings",
+    "b": false,
+    "f": "settings.go",
+    "l": 105
+  },
+  {
+    "n": "ConfigWarningError",
+    "s": "const ConfigWarningError",
+    "d": "",
+    "k": "const",
+    "r": "",
+    "p": "constants",
+    "b": false,
+    "f": "settings.go",
+    "l": 90
+  },
+  {
+    "n": "ConfigWarningHandler",
+    "s": "type ConfigWarningHandler func(ConfigWarningRequest) ConfigWarning",
+    "d": "ConfigWarningHandler 评估一条配置并返回 OK/WARN/ERROR。",
+    "k": "type",
+    "r": "",
+    "p": "settings",
+    "b": false,
+    "f": "settings.go",
+    "l": 111
+  },
+  {
+    "n": "ConfigWarningLevel",
+    "s": "type ConfigWarningLevel string",
+    "d": "ConfigWarningLevel 是配置项警告级别。",
+    "k": "type",
+    "r": "",
+    "p": "settings",
+    "b": false,
+    "f": "settings.go",
+    "l": 85
+  },
+  {
+    "n": "ConfigWarningOK",
+    "s": "const ConfigWarningOK",
+    "d": "",
+    "k": "const",
+    "r": "",
+    "p": "constants",
+    "b": false,
+    "f": "settings.go",
+    "l": 88
+  },
+  {
+    "n": "ConfigWarningRequest",
+    "s": "type ConfigWarningRequest struct { Key string `json:\"key\"` // 全限定键，如 plugin.qq.base_url / core.llm.sources.mock.context_window Scope strin …",
+    "d": "ConfigWarningRequest 是内核调用配置警告 handler 时传入的参数。",
+    "k": "type",
+    "r": "",
+    "p": "settings",
+    "b": false,
+    "f": "settings.go",
+    "l": 94
+  },
+  {
+    "n": "ConfigWarningWarn",
+    "s": "const ConfigWarningWarn",
+    "d": "",
+    "k": "const",
+    "r": "",
+    "p": "constants",
+    "b": false,
+    "f": "settings.go",
+    "l": 89
   },
   {
     "n": "ContentBlock",
@@ -490,7 +578,7 @@
     "p": "tools",
     "b": false,
     "f": "plugin.go",
-    "l": 1269,
+    "l": 1284,
     "g": [
       "多模态内容块",
       "图片块",
@@ -574,6 +662,17 @@
     "l": 108
   },
   {
+    "n": "Create",
+    "s": "Create(callerAgent string, req SkillCreateReq) (SkillCreateResult, error)",
+    "d": "Create 创建 skill 骨架/正文（需写权限；文件写入由内核执行）。",
+    "k": "method",
+    "r": "SkillAPI",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 111
+  },
+  {
     "n": "CurrentSource",
     "s": "CurrentSource() string",
     "d": "",
@@ -654,7 +753,7 @@
     "p": "settings",
     "b": false,
     "f": "settings.go",
-    "l": 53,
+    "l": 59,
     "g": [
       "配置定义列表"
     ]
@@ -694,7 +793,7 @@
     "p": "memory",
     "b": false,
     "f": "plugin.go",
-    "l": 680,
+    "l": 681,
     "g": [
       "记忆",
       "内存",
@@ -721,7 +820,7 @@
     "p": "settings",
     "b": false,
     "f": "settings.go",
-    "l": 56,
+    "l": 62,
     "g": [
       "导出配置"
     ]
@@ -772,7 +871,7 @@
     "p": "misc",
     "b": false,
     "f": "plugin.go",
-    "l": 799
+    "l": 807
   },
   {
     "n": "Error",
@@ -1079,7 +1178,7 @@
     "p": "events",
     "b": true,
     "f": "plugin.go",
-    "l": 801,
+    "l": 809,
     "g": [
       "事件",
       "订阅",
@@ -1108,6 +1207,17 @@
     "b": false,
     "f": "rawfiles.go",
     "l": 35
+  },
+  {
+    "n": "Export",
+    "s": "Export(callerAgent, name, outPath string) (SkillExportResult, error)",
+    "d": "Export 把一条 skill 导出为 .skm（需写权限；文件写入由内核执行）。",
+    "k": "method",
+    "r": "SkillAPI",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 115
   },
   {
     "n": "FacilityAgent",
@@ -1209,6 +1319,17 @@
     "l": 50
   },
   {
+    "n": "FacilitySkills",
+    "s": "const FacilitySkills",
+    "d": "FacilitySkills 是 skill 真实事实与文件操作设施就绪（内核 skill 模块提供）。",
+    "k": "const",
+    "r": "",
+    "p": "misc",
+    "b": false,
+    "f": "facilities.go",
+    "l": 54
+  },
+  {
     "n": "FacilityStageHost",
     "s": "const FacilityStageHost",
     "d": "FacilityStageHost 是阶段管道 + 插件注册表就绪。",
@@ -1266,6 +1387,20 @@
     "b": false,
     "f": "secrets.go",
     "l": 56
+  },
+  {
+    "n": "Get",
+    "s": "Get(callerAgent, name string) (SkillDoc, bool)",
+    "d": "Get 取某调用实例可见的一条 skill 文档。",
+    "k": "method",
+    "r": "SkillAPI",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 103,
+    "g": [
+      "读取配置"
+    ]
   },
   {
     "n": "Get",
@@ -1407,7 +1542,7 @@
     "p": "misc",
     "b": false,
     "f": "plugin.go",
-    "l": 1276
+    "l": 1291
   },
   {
     "n": "InjectInputMedia",
@@ -1418,7 +1553,7 @@
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 1126,
+    "l": 1141,
     "g": [
       "注入输入",
       "投喂输入",
@@ -1449,14 +1584,14 @@
   },
   {
     "n": "InjectInputMediaOpts",
-    "s": "func (s *PluginSDK) InjectInputMediaOpts(source, channel, text string, blocks []ContentBlock, opts InjectOptions)",
-    "d": "InjectInputMediaOpts 注入带媒体块的输入，并声明记忆/裁剪行为。",
+    "s": "InjectInputMediaOpts(source, channel, text string, blocks []ContentBlock, opts InjectOptions)",
+    "d": "",
     "k": "method",
-    "r": "PluginSDK",
+    "r": "IOInjector",
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 1164,
+    "l": 472,
     "g": [
       "注入输入",
       "投喂输入",
@@ -1468,14 +1603,14 @@
   },
   {
     "n": "InjectInputMediaOpts",
-    "s": "InjectInputMediaOpts(source, channel, text string, blocks []ContentBlock, opts InjectOptions)",
-    "d": "",
+    "s": "func (s *PluginSDK) InjectInputMediaOpts(source, channel, text string, blocks []ContentBlock, opts InjectOptions)",
+    "d": "InjectInputMediaOpts 注入带媒体块的输入，并声明记忆/裁剪行为。",
     "k": "method",
-    "r": "IOInjector",
+    "r": "PluginSDK",
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 472,
+    "l": 1179,
     "g": [
       "注入输入",
       "投喂输入",
@@ -1513,26 +1648,7 @@
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 1132,
-    "g": [
-      "注入输入",
-      "投喂输入",
-      "模拟用户输入",
-      "媒体",
-      "图片",
-      "音频"
-    ]
-  },
-  {
-    "n": "InjectInputMediaSyncOpts",
-    "s": "func (s *PluginSDK) InjectInputMediaSyncOpts(source, channel, text string, blocks []ContentBlock, opts InjectOptions) string",
-    "d": "InjectInputMediaSyncOpts 注入带媒体块的输入并同步等待回复，同时声明记忆/裁剪行为。",
-    "k": "method",
-    "r": "PluginSDK",
-    "p": "channels",
-    "b": false,
-    "f": "plugin.go",
-    "l": 1171,
+    "l": 1147,
     "g": [
       "注入输入",
       "投喂输入",
@@ -1562,6 +1678,25 @@
     ]
   },
   {
+    "n": "InjectInputMediaSyncOpts",
+    "s": "func (s *PluginSDK) InjectInputMediaSyncOpts(source, channel, text string, blocks []ContentBlock, opts InjectOptions) string",
+    "d": "InjectInputMediaSyncOpts 注入带媒体块的输入并同步等待回复，同时声明记忆/裁剪行为。",
+    "k": "method",
+    "r": "PluginSDK",
+    "p": "channels",
+    "b": false,
+    "f": "plugin.go",
+    "l": 1186,
+    "g": [
+      "注入输入",
+      "投喂输入",
+      "模拟用户输入",
+      "媒体",
+      "图片",
+      "音频"
+    ]
+  },
+  {
     "n": "InjectInputSync",
     "s": "func (s *PluginSDK) InjectInputSync(source, channel, text string) string",
     "d": "InjectInputSync injects a text message and synchronously waits for the agent reply,",
@@ -1570,7 +1705,7 @@
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 1117,
+    "l": 1132,
     "g": [
       "注入输入",
       "投喂输入",
@@ -1595,6 +1730,22 @@
   },
   {
     "n": "InjectInputSyncOpts",
+    "s": "func (s *PluginSDK) InjectInputSyncOpts(source, channel, text string, opts InjectOptions) string",
+    "d": "InjectInputSyncOpts 注入输入并同步等待回复，同时在这次注入上声明记忆/裁剪行为。",
+    "k": "method",
+    "r": "PluginSDK",
+    "p": "channels",
+    "b": false,
+    "f": "plugin.go",
+    "l": 1170,
+    "g": [
+      "注入输入",
+      "投喂输入",
+      "模拟用户输入"
+    ]
+  },
+  {
+    "n": "InjectInputSyncOpts",
     "s": "InjectInputSyncOpts(source, channel, text string, opts InjectOptions) string",
     "d": "",
     "k": "method",
@@ -1610,31 +1761,15 @@
     ]
   },
   {
-    "n": "InjectInputSyncOpts",
-    "s": "func (s *PluginSDK) InjectInputSyncOpts(source, channel, text string, opts InjectOptions) string",
-    "d": "InjectInputSyncOpts 注入输入并同步等待回复，同时在这次注入上声明记忆/裁剪行为。",
+    "n": "InjectInterruptMedia",
+    "s": "func (s *PluginSDK) InjectInterruptMedia(source, channel, text string, blocks []ContentBlock)",
+    "d": "InjectInterruptMedia 注入带媒体内容块的中断，可抢占当前 LLM 处理。",
     "k": "method",
     "r": "PluginSDK",
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 1155,
-    "g": [
-      "注入输入",
-      "投喂输入",
-      "模拟用户输入"
-    ]
-  },
-  {
-    "n": "InjectInterruptMedia",
-    "s": "InjectInterruptMedia(source, channel, text string, blocks []ContentBlock)",
-    "d": "",
-    "k": "method",
-    "r": "IOInjector",
-    "p": "channels",
-    "b": false,
-    "f": "plugin.go",
-    "l": 464,
+    "l": 1203,
     "g": [
       "中断注入",
       "插话",
@@ -1647,14 +1782,14 @@
   },
   {
     "n": "InjectInterruptMedia",
-    "s": "func (s *PluginSDK) InjectInterruptMedia(source, channel, text string, blocks []ContentBlock)",
-    "d": "InjectInterruptMedia 注入带媒体内容块的中断，可抢占当前 LLM 处理。",
+    "s": "InjectInterruptMedia(source, channel, text string, blocks []ContentBlock)",
+    "d": "",
     "k": "method",
-    "r": "PluginSDK",
+    "r": "IOInjector",
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 1188,
+    "l": 464,
     "g": [
       "中断注入",
       "插话",
@@ -1694,7 +1829,7 @@
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 1180,
+    "l": 1195,
     "g": [
       "中断注入",
       "插话",
@@ -1703,23 +1838,6 @@
       "媒体",
       "图片",
       "音频"
-    ]
-  },
-  {
-    "n": "InjectInterruptText",
-    "s": "func (s *PluginSDK) InjectInterruptText(source, channel, text string)",
-    "d": "InjectInterruptText injects a text interrupt that can preempt current LLM processing.",
-    "k": "method",
-    "r": "PluginSDK",
-    "p": "channels",
-    "b": false,
-    "f": "plugin.go",
-    "l": 1098,
-    "g": [
-      "中断注入",
-      "插话",
-      "打断",
-      "抢占"
     ]
   },
   {
@@ -1740,15 +1858,15 @@
     ]
   },
   {
-    "n": "InjectInterruptTextOpts",
-    "s": "InjectInterruptTextOpts(source, channel, text string, opts InjectOptions)",
-    "d": "",
+    "n": "InjectInterruptText",
+    "s": "func (s *PluginSDK) InjectInterruptText(source, channel, text string)",
+    "d": "InjectInterruptText injects a text interrupt that can preempt current LLM processing.",
     "k": "method",
-    "r": "IOInjector",
+    "r": "PluginSDK",
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 470,
+    "l": 1113,
     "g": [
       "中断注入",
       "插话",
@@ -1765,7 +1883,24 @@
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 1148,
+    "l": 1163,
+    "g": [
+      "中断注入",
+      "插话",
+      "打断",
+      "抢占"
+    ]
+  },
+  {
+    "n": "InjectInterruptTextOpts",
+    "s": "InjectInterruptTextOpts(source, channel, text string, opts InjectOptions)",
+    "d": "",
+    "k": "method",
+    "r": "IOInjector",
+    "p": "channels",
+    "b": false,
+    "f": "plugin.go",
+    "l": 470,
     "g": [
       "中断注入",
       "插话",
@@ -1798,7 +1933,7 @@
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 1104,
+    "l": 1119,
     "g": [
       "注入文本",
       "注入消息",
@@ -1832,7 +1967,7 @@
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 1110,
+    "l": 1125,
     "g": [
       "注入文本",
       "注入消息",
@@ -1863,14 +1998,14 @@
   },
   {
     "n": "InjectTextOpts",
-    "s": "func (s *PluginSDK) InjectTextOpts(source, channel, text string, opts InjectOptions)",
-    "d": "InjectTextOpts 注入文本到 agent，并在这一次注入上声明记忆与裁剪行为。",
+    "s": "InjectTextOpts(source, channel, text string, opts InjectOptions)",
+    "d": "以下 Opts 变体让调用点在**这一次注入**上声明记忆与裁剪行为。",
     "k": "method",
-    "r": "PluginSDK",
+    "r": "IOInjector",
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 1139,
+    "l": 469,
     "g": [
       "注入文本",
       "注入消息",
@@ -1880,14 +2015,14 @@
   },
   {
     "n": "InjectTextOpts",
-    "s": "InjectTextOpts(source, channel, text string, opts InjectOptions)",
-    "d": "以下 Opts 变体让调用点在**这一次注入**上声明记忆与裁剪行为。",
+    "s": "func (s *PluginSDK) InjectTextOpts(source, channel, text string, opts InjectOptions)",
+    "d": "InjectTextOpts 注入文本到 agent，并在这一次注入上声明记忆与裁剪行为。",
     "k": "method",
-    "r": "IOInjector",
+    "r": "PluginSDK",
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 469,
+    "l": 1154,
     "g": [
       "注入文本",
       "注入消息",
@@ -1951,6 +2086,17 @@
       "音频",
       "插入带媒体文档"
     ]
+  },
+  {
+    "n": "Install",
+    "s": "Install(callerAgent, source string, overwrite bool) (SkillInstallResult, error)",
+    "d": "Install 安装 .skm 包或 local:\u003cdir\u003e（需写权限；文件写入由内核执行）。",
+    "k": "method",
+    "r": "SkillAPI",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 113
   },
   {
     "n": "Introspect",
@@ -2021,9 +2167,9 @@
     "k": "method",
     "r": "PluginSDK",
     "p": "misc",
-    "b": false,
+    "b": true,
     "f": "plugin.go",
-    "l": 1079
+    "l": 1094
   },
   {
     "n": "KernelControlAPI",
@@ -2038,6 +2184,21 @@
   },
   {
     "n": "Knowledge",
+    "s": "func (s *PluginSDK) Knowledge() KnowledgeAPI",
+    "d": "Knowledge returns the knowledge store API (may be nil if not available).",
+    "k": "method",
+    "r": "PluginSDK",
+    "p": "memory",
+    "b": false,
+    "f": "plugin.go",
+    "l": 688,
+    "g": [
+      "知识库",
+      "知识"
+    ]
+  },
+  {
+    "n": "Knowledge",
     "s": "type Knowledge struct { Name string `json:\"name\"` // Category 是该条目的父分类路径（如 \"tech/go\"），根下条目为空。 // 为何加这个字段：对外服 …",
     "d": "Knowledge represents a knowledge entry.",
     "k": "type",
@@ -2046,21 +2207,6 @@
     "b": false,
     "f": "knowledge.go",
     "l": 11,
-    "g": [
-      "知识库",
-      "知识"
-    ]
-  },
-  {
-    "n": "Knowledge",
-    "s": "func (s *PluginSDK) Knowledge() KnowledgeAPI",
-    "d": "Knowledge returns the knowledge store API (may be nil if not available).",
-    "k": "method",
-    "r": "PluginSDK",
-    "p": "memory",
-    "b": false,
-    "f": "plugin.go",
-    "l": 687,
     "g": [
       "知识库",
       "知识"
@@ -2086,7 +2232,7 @@
     "p": "misc",
     "b": false,
     "f": "facilities.go",
-    "l": 58
+    "l": 60
   },
   {
     "n": "LLM",
@@ -2097,7 +2243,7 @@
     "p": "llm",
     "b": false,
     "f": "plugin.go",
-    "l": 694
+    "l": 695
   },
   {
     "n": "LLMAPI",
@@ -2112,6 +2258,34 @@
   },
   {
     "n": "List",
+    "s": "List(callerAgent string) []SkillInfo",
+    "d": "List 返回某调用实例可见的 skill（元信息，含禁用条目供列表展示状态）。",
+    "k": "method",
+    "r": "SkillAPI",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 101,
+    "g": [
+      "列出"
+    ]
+  },
+  {
+    "n": "List",
+    "s": "List() ([]string, error)",
+    "d": "",
+    "k": "method",
+    "r": "KnowledgeAPI",
+    "p": "memory",
+    "b": false,
+    "f": "knowledge.go",
+    "l": 7,
+    "g": [
+      "列出"
+    ]
+  },
+  {
+    "n": "List",
     "s": "List(rel string) ([]string, error)",
     "d": "List 列出某个目录下的条目（相对 rawfile/ 根；\"\" 表示根）。",
     "k": "method",
@@ -2120,20 +2294,6 @@
     "b": false,
     "f": "rawfiles.go",
     "l": 32,
-    "g": [
-      "列出"
-    ]
-  },
-  {
-    "n": "List",
-    "s": "List(prefix string) ([]string, error)",
-    "d": "List returns all keys matching the given prefix.",
-    "k": "method",
-    "r": "SettingsAPI",
-    "p": "settings",
-    "b": false,
-    "f": "settings.go",
-    "l": 24,
     "g": [
       "列出"
     ]
@@ -2154,14 +2314,14 @@
   },
   {
     "n": "List",
-    "s": "List() ([]string, error)",
-    "d": "",
+    "s": "List(prefix string) ([]string, error)",
+    "d": "List returns all keys matching the given prefix.",
     "k": "method",
-    "r": "KnowledgeAPI",
-    "p": "memory",
+    "r": "SettingsAPI",
+    "p": "settings",
     "b": false,
-    "f": "knowledge.go",
-    "l": 7,
+    "f": "settings.go",
+    "l": 24,
     "g": [
       "列出"
     ]
@@ -2306,7 +2466,7 @@
     "p": "memory",
     "b": false,
     "f": "plugin.go",
-    "l": 666,
+    "l": 667,
     "g": [
       "记忆",
       "内存"
@@ -2533,7 +2693,7 @@
     "p": "lifecycle",
     "b": false,
     "f": "plugin.go",
-    "l": 1061,
+    "l": 1076,
     "g": [
       "插件管理",
       "重载插件",
@@ -2561,7 +2721,7 @@
     "p": "lifecycle",
     "b": false,
     "f": "plugin.go",
-    "l": 659,
+    "l": 660,
     "g": [
       "插件名"
     ]
@@ -2586,7 +2746,7 @@
     "p": "settings",
     "b": false,
     "f": "settings.go",
-    "l": 59,
+    "l": 65,
     "g": [
       "插件配置"
     ]
@@ -2741,17 +2901,6 @@
   },
   {
     "n": "Publish",
-    "s": "Publish(eventType string, payload map[string]interface{})",
-    "d": "Publish 发一条内核事件（订阅方是 cli / webui 等）。",
-    "k": "method",
-    "r": "AgentRuntime",
-    "p": "misc",
-    "b": false,
-    "f": "agenttype.go",
-    "l": 200
-  },
-  {
-    "n": "Publish",
     "s": "Publish(eventType string, payload map[string]interface{}) error",
     "d": "Publish 发布一个事件。",
     "k": "method",
@@ -2760,6 +2909,17 @@
     "b": false,
     "f": "events.go",
     "l": 25
+  },
+  {
+    "n": "Publish",
+    "s": "Publish(eventType string, payload map[string]interface{})",
+    "d": "Publish 发一条内核事件（订阅方是 cli / webui 等）。",
+    "k": "method",
+    "r": "AgentRuntime",
+    "p": "misc",
+    "b": false,
+    "f": "agenttype.go",
+    "l": 200
   },
   {
     "n": "Purge",
@@ -2822,7 +2982,7 @@
     "p": "misc",
     "b": false,
     "f": "plugin.go",
-    "l": 983
+    "l": 991
   },
   {
     "n": "RawFilesAPI",
@@ -2906,9 +3066,9 @@
     "k": "method",
     "r": "AgentTypeAPI",
     "p": "misc",
-    "b": false,
+    "b": true,
     "f": "plugin.go",
-    "l": 763
+    "l": 771
   },
   {
     "n": "Register",
@@ -2919,7 +3079,29 @@
     "p": "misc",
     "b": false,
     "f": "plugin.go",
-    "l": 771
+    "l": 779
+  },
+  {
+    "n": "Register",
+    "s": "Register(name, content string) error",
+    "d": "Register 注册当前插件自带的 skill（正文内嵌；owner 由内核自动绑定插件名）。",
+    "k": "method",
+    "r": "SkillAPI",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 94
+  },
+  {
+    "n": "RegisterConfigWarning",
+    "s": "RegisterConfigWarning(key string, handler ConfigWarningHandler) error",
+    "d": "RegisterConfigWarning 为一条配置注册警告 handler。",
+    "k": "method",
+    "r": "SettingsAPI",
+    "p": "settings",
+    "b": false,
+    "f": "settings.go",
+    "l": 56
   },
   {
     "n": "RegisterDef",
@@ -2946,7 +3128,7 @@
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 939,
+    "l": 947,
     "g": [
       "注册输入通道",
       "收消息",
@@ -2965,7 +3147,7 @@
     "p": "lifecycle",
     "b": false,
     "f": "plugin.go",
-    "l": 1245,
+    "l": 1260,
     "g": [
       "卸载回调",
       "删除清理",
@@ -2982,7 +3164,7 @@
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 909,
+    "l": 917,
     "g": [
       "注册输出通道",
       "发消息",
@@ -2993,6 +3175,17 @@
     ]
   },
   {
+    "n": "RegisterPath",
+    "s": "RegisterPath(name, path string) error",
+    "d": "RegisterPath 注册当前插件自带的 skill（磁盘目录/文件）。",
+    "k": "method",
+    "r": "SkillAPI",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 96
+  },
+  {
     "n": "RegisterPluginAPI",
     "s": "func (s *PluginSDK) RegisterPluginAPI(name string) error",
     "d": "RegisterPluginAPI registers this plugin's API for access by other plugins.",
@@ -3001,7 +3194,7 @@
     "p": "lifecycle",
     "b": false,
     "f": "plugin.go",
-    "l": 886,
+    "l": 894,
     "g": [
       "注册插件接口",
       "暴露接口"
@@ -3027,7 +3220,7 @@
     "p": "stages",
     "b": false,
     "f": "plugin.go",
-    "l": 851,
+    "l": 859,
     "g": [
       "注册阶段",
       "阶段钩子",
@@ -3047,7 +3240,7 @@
     "p": "lifecycle",
     "b": false,
     "f": "plugin.go",
-    "l": 1224,
+    "l": 1239,
     "g": [
       "停止回调",
       "关闭清理",
@@ -3063,7 +3256,7 @@
     "p": "tools",
     "b": false,
     "f": "plugin.go",
-    "l": 837,
+    "l": 845,
     "g": [
       "注册工具",
       "添加工具",
@@ -3085,7 +3278,7 @@
     "p": "misc",
     "b": false,
     "f": "plugin.go",
-    "l": 819,
+    "l": 827,
     "g": [
       "注册工具",
       "添加工具",
@@ -3109,6 +3302,17 @@
       "关系",
       "三元组关系"
     ]
+  },
+  {
+    "n": "Reload",
+    "s": "Reload(callerAgent, name string) (SkillInfo, error)",
+    "d": "Reload 重新从全局 skills 目录读取/登记一条 skill（需写权限）。",
+    "k": "method",
+    "r": "SkillAPI",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 105
   },
   {
     "n": "ReloadOne",
@@ -3191,7 +3395,7 @@
     "p": "lifecycle",
     "b": false,
     "f": "plugin.go",
-    "l": 1256
+    "l": 1271
   },
   {
     "n": "RunStopHandlers",
@@ -3202,7 +3406,7 @@
     "p": "lifecycle",
     "b": false,
     "f": "plugin.go",
-    "l": 1235
+    "l": 1250
   },
   {
     "n": "RunTools",
@@ -3321,13 +3525,13 @@
   {
     "n": "Secrets",
     "s": "func (s *PluginSDK) Secrets() SecretsAPI",
-    "d": "Social returns the social graph API (may be nil if not available).",
+    "d": "Secrets returns the kernel secret vault API.",
     "k": "method",
     "r": "PluginSDK",
     "p": "misc",
     "b": false,
     "f": "plugin.go",
-    "l": 704
+    "l": 712
   },
   {
     "n": "SecretsAPI",
@@ -3349,7 +3553,7 @@
     "p": "misc",
     "b": false,
     "f": "plugin.go",
-    "l": 713
+    "l": 721
   },
   {
     "n": "SecurityAPI",
@@ -3396,9 +3600,9 @@
     "k": "method",
     "r": "PluginSDK",
     "p": "misc",
-    "b": false,
+    "b": true,
     "f": "plugin.go",
-    "l": 753,
+    "l": 761,
     "g": [
       "设置",
       "装配"
@@ -3413,7 +3617,7 @@
     "p": "lifecycle",
     "b": false,
     "f": "plugin.go",
-    "l": 1207,
+    "l": 1222,
     "g": [
       "设置",
       "装配",
@@ -3449,13 +3653,28 @@
     "p": "bridge",
     "b": false,
     "f": "plugin.go",
-    "l": 1022,
+    "l": 1037,
     "g": [
       "设置",
       "装配",
       "记忆",
       "内存",
       "文档"
+    ]
+  },
+  {
+    "n": "SetEnabled",
+    "s": "SetEnabled(callerAgent, name string, enabled bool) error",
+    "d": "SetEnabled 启停一条 skill（需写权限；持久化）。",
+    "k": "method",
+    "r": "SkillAPI",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 109,
+    "g": [
+      "设置",
+      "装配"
     ]
   },
   {
@@ -3467,7 +3686,7 @@
     "p": "bridge",
     "b": true,
     "f": "plugin.go",
-    "l": 1046,
+    "l": 1061,
     "g": [
       "设置",
       "装配",
@@ -3484,7 +3703,7 @@
     "p": "bridge",
     "b": false,
     "f": "plugin.go",
-    "l": 973,
+    "l": 981,
     "g": [
       "设置",
       "装配"
@@ -3499,7 +3718,7 @@
     "p": "bridge",
     "b": false,
     "f": "plugin.go",
-    "l": 966,
+    "l": 974,
     "g": [
       "设置",
       "装配",
@@ -3516,7 +3735,7 @@
     "p": "bridge",
     "b": false,
     "f": "plugin.go",
-    "l": 1069,
+    "l": 1084,
     "g": [
       "设置",
       "装配"
@@ -3531,7 +3750,7 @@
     "p": "bridge",
     "b": false,
     "f": "plugin.go",
-    "l": 1028,
+    "l": 1043,
     "g": [
       "设置",
       "装配",
@@ -3548,7 +3767,7 @@
     "p": "bridge",
     "b": false,
     "f": "plugin.go",
-    "l": 1034,
+    "l": 1049,
     "g": [
       "设置",
       "装配"
@@ -3563,7 +3782,7 @@
     "p": "bridge",
     "b": false,
     "f": "plugin.go",
-    "l": 1010,
+    "l": 1025,
     "g": [
       "设置",
       "装配",
@@ -3580,7 +3799,7 @@
     "p": "bridge",
     "b": false,
     "f": "plugin.go",
-    "l": 952,
+    "l": 960,
     "g": [
       "设置",
       "装配",
@@ -3597,7 +3816,7 @@
     "p": "bridge",
     "b": true,
     "f": "plugin.go",
-    "l": 959,
+    "l": 967,
     "g": [
       "设置",
       "装配",
@@ -3630,7 +3849,7 @@
     "p": "bridge",
     "b": false,
     "f": "plugin.go",
-    "l": 1053,
+    "l": 1068,
     "g": [
       "设置",
       "装配",
@@ -3678,7 +3897,7 @@
     "p": "bridge",
     "b": false,
     "f": "plugin.go",
-    "l": 990,
+    "l": 998,
     "g": [
       "设置",
       "装配"
@@ -3723,7 +3942,7 @@
     "p": "bridge",
     "b": false,
     "f": "plugin.go",
-    "l": 997,
+    "l": 1005,
     "g": [
       "设置",
       "装配"
@@ -3738,7 +3957,22 @@
     "p": "bridge",
     "b": false,
     "f": "plugin.go",
-    "l": 1004,
+    "l": 1019,
+    "g": [
+      "设置",
+      "装配"
+    ]
+  },
+  {
+    "n": "SetSkillsAPI",
+    "s": "func (s *PluginSDK) SetSkillsAPI(v SkillAPI)",
+    "d": "SetSkillsAPI 由内核/桥接运行时注入 skill 服务实现（插件业务代码不调用）。",
+    "k": "method",
+    "r": "PluginSDK",
+    "p": "bridge",
+    "b": false,
+    "f": "plugin.go",
+    "l": 1012,
     "g": [
       "设置",
       "装配"
@@ -3753,7 +3987,7 @@
     "p": "bridge",
     "b": false,
     "f": "plugin.go",
-    "l": 1040,
+    "l": 1055,
     "g": [
       "设置",
       "装配",
@@ -3787,7 +4021,7 @@
     "p": "bridge",
     "b": false,
     "f": "plugin.go",
-    "l": 730,
+    "l": 738,
     "g": [
       "设置",
       "装配"
@@ -3802,7 +4036,7 @@
     "p": "bridge",
     "b": false,
     "f": "plugin.go",
-    "l": 1016,
+    "l": 1031,
     "g": [
       "设置",
       "装配",
@@ -3819,7 +4053,7 @@
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 1196,
+    "l": 1211,
     "g": [
       "设置",
       "装配",
@@ -3857,7 +4091,7 @@
     "p": "misc",
     "b": false,
     "f": "plugin.go",
-    "l": 810,
+    "l": 818,
     "g": [
       "设置",
       "装配",
@@ -3888,7 +4122,7 @@
     "p": "settings",
     "b": false,
     "f": "plugin.go",
-    "l": 663,
+    "l": 664,
     "g": [
       "设置",
       "装配"
@@ -3906,6 +4140,177 @@
     "l": 0
   },
   {
+    "n": "SkillAPI",
+    "s": "type SkillAPI interface",
+    "d": "SkillAPI 是插件侧的 skill 服务面（注册 + 按调用方身份使用）。",
+    "k": "interface",
+    "r": "",
+    "p": "skills",
+    "b": false,
+    "f": "",
+    "l": 0
+  },
+  {
+    "n": "SkillCreateReq",
+    "s": "type SkillCreateReq struct { Name string Description string Content string Scripts bool }",
+    "d": "SkillCreateReq 是创建 skill 的请求（文件写入由内核执行）。",
+    "k": "type",
+    "r": "",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 64
+  },
+  {
+    "n": "SkillCreateResult",
+    "s": "type SkillCreateResult struct { Template bool Path string Info SkillInfo }",
+    "d": "SkillCreateResult 是创建结果。",
+    "k": "type",
+    "r": "",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 72
+  },
+  {
+    "n": "SkillDecl",
+    "s": "type SkillDecl struct { Name string Content string Path string }",
+    "d": "SkillDecl 是一条 skill 声明（插件注册用）。",
+    "k": "type",
+    "r": "",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 57
+  },
+  {
+    "n": "SkillDoc",
+    "s": "type SkillDoc struct { SkillInfo Raw string `json:\"raw\"` Tools []SkillToolInfo `json:\"tools,omitempty\"` }",
+    "d": "SkillDoc 是 skill 的完整文档（元信息 + 正文 + 操作步骤）。",
+    "k": "type",
+    "r": "",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 49,
+    "g": [
+      "文档"
+    ]
+  },
+  {
+    "n": "SkillExportResult",
+    "s": "type SkillExportResult struct { Files int Path string }",
+    "d": "SkillExportResult 是导出结果。",
+    "k": "type",
+    "r": "",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 86
+  },
+  {
+    "n": "SkillInfo",
+    "s": "type SkillInfo struct { Name string `json:\"name\"` Version string `json:\"version,omitempty\"` Description string `json:\"description,omitempty\"` Author …",
+    "d": "SkillInfo 是 skill 的元信息（不含正文）。",
+    "k": "type",
+    "r": "",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 37
+  },
+  {
+    "n": "SkillInstallResult",
+    "s": "type SkillInstallResult struct { Info SkillInfo Files int Overwritten bool }",
+    "d": "SkillInstallResult 是安装结果。",
+    "k": "type",
+    "r": "",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 79
+  },
+  {
+    "n": "SkillKind",
+    "s": "type SkillKind string",
+    "d": "SkillKind 是 skill 的来源类别。",
+    "k": "type",
+    "r": "",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 19
+  },
+  {
+    "n": "SkillKindGlobal",
+    "s": "const SkillKindGlobal",
+    "d": "SkillKindGlobal 是用户/全局 skill（\u003cdata\u003e/skills/ 下无归属条目）。",
+    "k": "const",
+    "r": "",
+    "p": "constants",
+    "b": false,
+    "f": "skills.go",
+    "l": 27
+  },
+  {
+    "n": "SkillKindKernel",
+    "s": "const SkillKindKernel",
+    "d": "SkillKindKernel 是内核内嵌 skill（系统提示词引用，恒激活）。",
+    "k": "const",
+    "r": "",
+    "p": "constants",
+    "b": false,
+    "f": "skills.go",
+    "l": 23
+  },
+  {
+    "n": "SkillKindPlugin",
+    "s": "const SkillKindPlugin",
+    "d": "SkillKindPlugin 是插件自带 skill（随插件加载/卸载）。",
+    "k": "const",
+    "r": "",
+    "p": "constants",
+    "b": false,
+    "f": "skills.go",
+    "l": 25
+  },
+  {
+    "n": "SkillToolInfo",
+    "s": "type SkillToolInfo struct { Name string `json:\"name\"` Description string `json:\"description,omitempty\"` }",
+    "d": "SkillToolInfo 是 SKILL.md 里声明的操作步骤摘要（渲染给模型看）。",
+    "k": "type",
+    "r": "",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 31,
+    "g": [
+      "工具"
+    ]
+  },
+  {
+    "n": "Skills",
+    "s": "func (s *PluginSDK) Skills() SkillAPI",
+    "d": "Social returns the social graph API (may be nil if not available).",
+    "k": "method",
+    "r": "PluginSDK",
+    "p": "skills",
+    "b": false,
+    "f": "plugin.go",
+    "l": 703
+  },
+  {
+    "n": "SkillsDir",
+    "s": "SkillsDir() string",
+    "d": "SkillsDir 返回全局 skills 目录。",
+    "k": "method",
+    "r": "SkillAPI",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 117
+  },
+  {
     "n": "Social",
     "s": "func (s *PluginSDK) Social() SocialAPI",
     "d": "",
@@ -3914,7 +4319,7 @@
     "p": "memory",
     "b": false,
     "f": "plugin.go",
-    "l": 736,
+    "l": 744,
     "g": [
       "社交",
       "关系",
@@ -4307,7 +4712,7 @@
     "p": "misc",
     "b": true,
     "f": "plugin.go",
-    "l": 723
+    "l": 731
   },
   {
     "n": "SystemPromptAPI",
@@ -4344,7 +4749,7 @@
     "p": "memory",
     "b": false,
     "f": "plugin.go",
-    "l": 673,
+    "l": 674,
     "g": [
       "记忆",
       "内存"
@@ -4507,6 +4912,17 @@
     "l": 228
   },
   {
+    "n": "Unload",
+    "s": "Unload(callerAgent, name string, deleteFiles bool) (SkillInfo, error)",
+    "d": "Unload 卸载一条 global skill（需写权限；deleteFiles 同时删磁盘）。",
+    "k": "method",
+    "r": "SkillAPI",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 107
+  },
+  {
     "n": "Unlock",
     "s": "func (c *StageContext) Unlock()",
     "d": "",
@@ -4526,7 +4942,7 @@
     "p": "misc",
     "b": false,
     "f": "plugin.go",
-    "l": 783
+    "l": 791
   },
   {
     "n": "Unregister",
@@ -4535,9 +4951,20 @@
     "k": "method",
     "r": "AgentTypeAPI",
     "p": "misc",
-    "b": false,
+    "b": true,
     "f": "plugin.go",
-    "l": 765
+    "l": 773
+  },
+  {
+    "n": "Unregister",
+    "s": "Unregister(name string) error",
+    "d": "Unregister 撤销当前插件注册的一条 skill。",
+    "k": "method",
+    "r": "SkillAPI",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 98
   },
   {
     "n": "UnregisterOutputChannel",
@@ -4548,7 +4975,7 @@
     "p": "misc",
     "b": true,
     "f": "plugin.go",
-    "l": 920,
+    "l": 928,
     "g": [
       "通道",
       "频道",

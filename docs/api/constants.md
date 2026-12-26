@@ -4,6 +4,36 @@
 
 SDK 里的取值枚举。其中带「仅内置」标注的取值在内核侧会被夹到较低级别。
 
+## ProxyAuthAgent 等
+
+| 名称 | 说明 |
+|---|---|
+| `ProxyAuthAgent` | ProxyAuthAgent 表示由内核统一保护：浏览器走门户会话 |
+| `ProxyAuthNone` | ProxyAuthNone 表示不经内核鉴权，直接把请求转发给上游。 |
+| `ProxyAuthAgentLegacy` | ProxyAuthAgentLegacy 是旧值的字面量，**只用于兼容读取**，不要在新声明里写它。 |
+
+## ProxyAuthHomeAgent
+
+| 名称 | 说明 |
+|---|---|
+| `ProxyAuthHomeAgent` |  |
+
+## ConfigWarningOK 等
+
+| 名称 | 说明 |
+|---|---|
+| `ConfigWarningOK` |  |
+| `ConfigWarningWarn` |  |
+| `ConfigWarningError` |  |
+
+## SkillKindKernel 等
+
+| 名称 | 说明 |
+|---|---|
+| `SkillKindKernel` | SkillKindKernel 是内核内嵌 skill（系统提示词引用，恒激活）。 |
+| `SkillKindPlugin` | SkillKindPlugin 是插件自带 skill（随插件加载/卸载）。 |
+| `SkillKindGlobal` | SkillKindGlobal 是用户/全局 skill（<data>/skills/ 下无归属条目）。 |
+
 ## SchedulerNone 等
 
 | 名称 | 说明 |
@@ -36,19 +66,18 @@ SDK 里的取值枚举。其中带「仅内置」标注的取值在内核侧会�
 | `AgentOutcomeSuspended` | AgentOutcomeSuspended 本帧被抢占，现场已保存（内核负责栈）。 |
 | `AgentOutcomeFailed` | AgentOutcomeFailed 本帧失败（错误信息在 Frame 里）。 |
 
-## ProxyAuthAgent 等
+## AutoStartOnKernel 等
 
 | 名称 | 说明 |
 |---|---|
-| `ProxyAuthAgent` | ProxyAuthAgent 表示由内核统一保护：浏览器走门户会话 |
-| `ProxyAuthNone` | ProxyAuthNone 表示不经内核鉴权，直接把请求转发给上游。 |
-| `ProxyAuthAgentLegacy` | ProxyAuthAgentLegacy 是旧值的字面量，**只用于兼容读取**，不要在新声明里写它。 |
+| `AutoStartOnKernel` | AutoStartOnKernel 表示伴随内核启动（缺少该字段时的默认形态）。 |
+| `AutoStartOnDemand` | AutoStartOnDemand 表示启用但不自启：待 agent 显式拉起。 |
 
-## ProxyAuthHomeAgent
+## OnDemandNeedsSkill
 
 | 名称 | 说明 |
 |---|---|
-| `ProxyAuthHomeAgent` |  |
+| `OnDemandNeedsSkill` |  |
 
 ## FacilityConfig 等
 
@@ -66,19 +95,7 @@ SDK 里的取值枚举。其中带「仅内置」标注的取值在内核侧会�
 | `FacilityAgent` | FacilityAgent 是主 Agent 就绪（**最晚**的一个，通常在插件加载前）。 |
 | `FacilitySecurity` | FacilitySecurity 是安全防火墙就绪。 |
 | `FacilityDevice` | FacilityDevice 是设备/工具数据面就绪（工具注册与分发、inputch、outputch）。 |
-
-## AutoStartOnKernel 等
-
-| 名称 | 说明 |
-|---|---|
-| `AutoStartOnKernel` | AutoStartOnKernel 表示伴随内核启动（缺少该字段时的默认形态）。 |
-| `AutoStartOnDemand` | AutoStartOnDemand 表示启用但不自启：待 agent 显式拉起。 |
-
-## OnDemandNeedsSkill
-
-| 名称 | 说明 |
-|---|---|
-| `OnDemandNeedsSkill` |  |
+| `FacilitySkills` | FacilitySkills 是 skill 真实事实与文件操作设施就绪（内核 skill 模块提供）。 |
 
 ## EventNameSkillDetected 等
 

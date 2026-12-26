@@ -53,11 +53,11 @@ if err := s.RegisterOutputChannel("rtvoice", 1, "实时通话输出（文本流�
 
 ### 1. `outputch(rt)` 只产出**文本**，不是音频
 
-`CapRT` 是**通道侧**「我能承载 rt 流」的声明，**不表示内核要产出音频**。
+`ChannelDef.Realtime` 是**通道侧**「我能承载 rt 流」的声明，**不表示内核要产出音频**。
 怎么展示（含 TTS、播放）是插件自己的事。
 
 所以 `RegisterOutputChannel` 的第二个参数（能力位）取 `1`（`CapText`）即可 ——
-不需要声明音频能力。
+不需要声明音频能力；`Realtime: true` 才是 rt 流标记。
 
 ### 2. `Realtime` 标记**不是准入门槛**
 

@@ -57,30 +57,27 @@ Serial bool `json:"serial,omitempty"`
 声明字段放在 `ToolDef` 结构体的**末尾**，遵循既有 `NoMemory` 的风格：
 
 ```go
-sdk.RegisterTool(sdk.ToolDef{
-    Name:        "my_readonly_query",
-    Description: "……",
-    Parameters:  map[string]interface{}{"type": "object", "properties": map[string]interface{}{}},
-    Handler:     h.query,
-    ParallelSafe: true,   // 声明在末尾
-}, s)
+s.RegisterTool("my_readonly_query", sdk.ToolDef{
+    Name:         "my_readonly_query",
+    Description:  "……",
+    Parameters:   map[string]interface{}{"type": "object", "properties": map[string]interface{}{}},
+    ParallelSafe: true, // 声明为可并发
+}, h.query)
 ```
 
 需要"故意串行"时：
 
 ```go
-sdk.RegisterTool(sdk.ToolDef{
+s.RegisterTool("my_terminal_input", sdk.ToolDef{
     Name:    "my_terminal_input",
-    Handler: h.input,
-    Serial:  true,        // 胜出，忽略 ParallelSafe
-}, s)
+    Serial:  true, // 显式串行，胜出并忽略 ParallelSafe
+}, h.input)
 ```
 
 ## 5. 内置工具
 
-核心仓的内置工具用 `toolDefOptions` / `parallelOpts()` 声明
-（`internal/agent/core/tooldefs.go`），最终由 `buildToolDefs` 汇总成
-`ToolDef.ParallelSafe`。
+核心仓的内置工具也在各自 `ToolDef` 里声明 `ParallelSafe` / `Serial`，
+由工具登记簿汇总成 `ToolDef` 字段。
 
 内核只提供并行调度基础设施，**不硬编码任何工具名的安全状态表** ——
 状态由每个工具在自己的声明结构里给出，查询时走聚合表。

@@ -124,7 +124,7 @@ func (s *PluginSDK) AutoRestart() bool
 
 AutoRestart 返回插件是否允许自动重启。
 
-<small>`plugin.go:1214`</small>
+<small>`plugin.go:1229`</small>
 
 ### `PluginSDK.PluginMgr`
 
@@ -135,7 +135,7 @@ func (s *PluginSDK) PluginMgr() PluginMgrAPI
 PluginMgr returns the plugin manager API (ReloadOne / ReloadPlugins / list).
 May be nil if the host did not wire it.
 
-<small>`plugin.go:1061`</small>
+<small>`plugin.go:1076`</small>
 
 ### `PluginSDK.PluginName`
 
@@ -145,7 +145,7 @@ func (s *PluginSDK) PluginName() string
 
 PluginName returns the name of the plugin.
 
-<small>`plugin.go:659`</small>
+<small>`plugin.go:660`</small>
 
 ### `PluginSDK.RegisterOnRemoveHandler`
 
@@ -153,7 +153,7 @@ PluginName returns the name of the plugin.
 func (s *PluginSDK) RegisterOnRemoveHandler(fn func())
 ```
 
-<small>`plugin.go:1245`</small>
+<small>`plugin.go:1260`</small>
 
 ### `PluginSDK.RegisterPluginAPI`
 
@@ -163,7 +163,7 @@ func (s *PluginSDK) RegisterPluginAPI(name string) error
 
 RegisterPluginAPI registers this plugin's API for access by other plugins.
 
-<small>`plugin.go:886`</small>
+<small>`plugin.go:894`</small>
 
 ### `PluginSDK.RegisterStopHandler`
 
@@ -176,7 +176,7 @@ RegisterStopHandler 注册插件停止阶段的清理回调。
 适用于释放资源、落盘状态、关闭子进程等停止时清理操作。
 可注册多个；执行后清空（进程停止前只执行一次）。
 
-<small>`plugin.go:1224`</small>
+<small>`plugin.go:1239`</small>
 
 ### `PluginSDK.RunOnRemoveHandlers`
 
@@ -187,7 +187,7 @@ func (s *PluginSDK) RunOnRemoveHandlers()
 RunOnRemoveHandlers 执行全部已注册的 onRemove handler（后注册先执行，执行后清空，幂等）。
 由内核在卸载插件（registry.RemovePlugin）时、插件 Stop() 之后执行。
 
-<small>`plugin.go:1256`</small>
+<small>`plugin.go:1271`</small>
 
 ### `PluginSDK.RunStopHandlers`
 
@@ -198,7 +198,7 @@ func (s *PluginSDK) RunStopHandlers()
 RunStopHandlers 执行全部已注册的 stop handler（后注册先执行，执行后清空，幂等）。
 由内核（内置插件）或插件桥接层（外部插件 z_bridge 的 StopPlugin）在调用插件 Stop() 前执行。
 
-<small>`plugin.go:1235`</small>
+<small>`plugin.go:1250`</small>
 
 ### `PluginSDK.SetAutoRestart`
 
@@ -216,7 +216,7 @@ SetAutoRestart 设置插件崩溃后内核是否自动重启它。
 
 | 插件 | 位置 | 代码 |
 |---|---|---|
-| [`feiyu_voice`](../examples/index.md#feiyu_voice) | `example/feiyu_voice/plugin.go:54` | `s.SetAutoRestart(true)` |
+| [`feiyu_voice`](../examples/index.md#feiyu_voice) | `example/feiyu_voice/plugin.go:55` | `s.SetAutoRestart(true)` |
 
-<small>`plugin.go:1207`</small>
+<small>`plugin.go:1222`</small>
 

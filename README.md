@@ -13,7 +13,7 @@ HologramAgent 插件开发 SDK，用于构建与 HologramAgent 平台交互的�
 
 ## 版本与兼容性
 
-当前：**SDK 1.3.0**（需内核 **1.3.0+**）。
+当前：**SDK 1.4.0**（需内核 **1.4.0+**）。
 
 **版本号跟随内核的中版本，patch 位恒为 `.0`**：
 
@@ -22,12 +22,13 @@ HologramAgent 插件开发 SDK，用于构建与 HologramAgent 平台交互的�
 | 1.0.0 / 1.0.1 / … / 1.0.4 | 1.0.0 |
 | 1.1.0 / 1.1.1 / … / 1.1.N | **1.1.0** |
 | 1.2.0 / 1.2.1 / … / 1.2.N | **1.2.0** |
-| 1.3.0 起 | **1.3.0** |
+| 1.3.0 / 1.3.x | **1.3.0** |
+| 1.4.0 起 | **1.4.0** |
 
 内核的 patch 位专用于 bugfix 与漏洞修复，不碰公开接口，所以 SDK 版本号不跟着动——
 否则你要么被迫跟版、要么怀疑自己版本过时，而接口其实一个字都没变。
 
-因此 **SDK 仓在一个中版本里只发一次**（`vX.Y.0`），核心的 `v1.3.1`/`v1.3.2`/… 不伴随 SDK 发版。
+因此 **SDK 仓在一个中版本里只发一次**（`vX.Y.0`），核心的 patch 版本（如 `v1.4.1`）不伴随 SDK 发版。
 patch 位带非零数字的 SDK tag 都是错误的。
 
 **1.0.x 插件升到 1.1.x：不需要改代码，也不需要重编。** 1.1.0 的新增全部是
@@ -40,6 +41,20 @@ patch 位带非零数字的 SDK tag 都是错误的。
 1.2.0 同时把 fd3 换成了统一共享区（SuperBlock + StageContext + EvtRing），
 这类**布局**变化由握手时的结构判据拦下（统一区魔数、`field_count` 描述符个数），
 而不是靠某个版本号——它们都是二进制里的派生事实，不会「忘同步」。
+
+## 1.4.0 新增：技能服务、声明式安全与运行态启停
+
+1.4.0 的核心变化是**把机制交给内核、插件只声明**：
+
+- **配置项警告（`Settings().RegisterConfigWarning`）**：插件为配置项注册 handler，内核传入键/当前值/前值/同作用域快照并读取 `OK/WARN/ERROR`；WebUI 与 CLI 展示提示并在 `ERROR` 时默认拦截保存（显式确认/`--force` 可继续）。内置示例：`core.llm.sources.<name>.context_window` 留空提示回退 32768 的后果。
+- **技能服务（`Skills()` / `sdk.SkillAPI`）**：内核 `skill` 模块（18 个装配模块之一）持有 skill 事实表并执行全部文件写入；三类来源 kernel / plugin / global；插件可内嵌注册或随包放 `skill/<name>/SKILL.md`，由 plghost 在加载/卸载点自动登记/摘除；按实例可见性与写门禁由 device 的虚拟 skill 视图裁剪。工具回调里用 `sdk.CallerAgent(args)` 传调用方身份。详见文档站「技能系统」。
+- **声明式安全（`Security()` / `sdk.SecurityAPI`）**：插件只声明命名安全档位（`AllowTools` / `DenyTools` / `SensitiveWords` / `ToolSensitiveWords` / `DetectInjection`），判定在内核；注入时用 `InjectOptions.SecurityProfile` 选择档位。
+- **密钥 API（`Secrets()`）与随包资源（`RawFiles()`）**：外部插件可声明/读取己方密钥、直接读取本插件 `rawfile/` 与 `work/` 目录。
+- **运行态插件启停**：`PluginMgrAPI` 扩到 6 个方法，新增 `StopPlugin` / `StartPlugin` / `IsPluginRuntimeStopped`（不改变持久禁用状态）。
+- **子 agent 类型注册面**（`AgentTypes()`，仅内置插件可用）。
+- **注入/通道声明扩展**：`RecallPolicy`、`ScenePolicy`、`ChannelDef.Realtime`、`InjectOptions.TurnHint`、`InjectOptions.SecurityProfile`。
+- `hmapdev` 的 `proc_main.go.tmpl` 同步注入 `SetSkillsAPI` / `SetSecurityAPI` / `SetSecretsAPI` / `SetRawFilesAPI` 并实现全部新接口；
+  **要重编的插件源码必须使用同代工具链**（先升 store 再升二进制）。
 
 ## 1.3.0 新增：注入优先级与动态输出通道
 
@@ -66,8 +81,8 @@ patch 位带非零数字的 SDK tag 都是错误的。
 
 | API | 用途 |
 |---|---|
-| `UnregisterOutputChannel(name)` | 注销输出通道（含能力表与工具） |
-| `OutputChannelUnregistrar` / `SetOutputChannelUnregistrar` | 插件侧拿到注销句柄（内核注入） |
+| `UnregisterOutputChannel(name)` | 注销输出通道（含能力表与工具；**内置插件**由内核注入注销句柄） |
+| `OutputChannelUnregistrar` / `SetOutputChannelUnregistrar` | 注销句柄（内核注入；当前外部插件桥接模板未注入，调用为 no-op，需重载/停用插件下线通道） |
 
 ⚠️ 通道名要**由插件派生得又合法又唯一**（外部 id 不能直接当通道名）——
 设备 id 这类外部输入可能带 `/` 等字符，而通道名会拼进 LLM 函数名 `output_send__<name>`，
@@ -168,11 +183,12 @@ InjectInterruptMediaOpts(source, channel, text string, blocks []ContentBlock, op
 
 ## 阶段钩子：触发时机与陷阱
 
-七个阶段，按一轮任务的真实时序：
+九个阶段，按一轮任务的真实时序：
 
 ```
-on_input → pre_action → [ stepLLM 调模型 ] → post_action
-                ↓
+on_input → pre_action → on_llm_call → [ stepLLM 调模型 ] → post_action
+                                    on_toolcall
+                                                ↓
         工具循环: before_toolcall → [ 执行工具 ] → after_toolcall
                 ↓                                      ↓
         （还有工具则回到 stepLLM）                  （否则）
@@ -184,7 +200,9 @@ on_input → pre_action → [ stepLLM 调模型 ] → post_action
 |---|---|---|
 | `on_input` | 输入事件刚进内核 | 权限上下文绑定、改写用户输入 |
 | `pre_action` | **即将调 LLM** | 标记"接下来要等模型" |
+| `on_llm_call` | LLM 请求发出前 | 改写请求、审计 |
 | `post_action` | LLM 已返回、工具未执行 | 审阅/改写模型的 tool_calls |
+| `on_toolcall` | 工具调用受理 | 拦截、改写参数 |
 | `before_toolcall` | 即将执行工具 | 权限门、参数校验、拦截 |
 | `after_toolcall` | 工具已返回 | 清洗结果、度量 |
 | `before_output` | 即将发送/输出 | 改写文本、发"正在输入"指示 |
@@ -268,7 +286,14 @@ type Plugin interface {
 | 知识库 | `Knowledge()` | 访问知识库 API |
 | LLM | `LLM()` | 访问 LLM 提供商管理 API |
 | 设置 | `Settings()` | 访问设置 API |
-| 事件 | `Events()` | 访问事件订阅器（外部插件仅订阅） |
+| 技能 | `Skills()` | 内核 skill 服务（注册/查询/管理；`CallerAgent` 传调用方身份） |
+| 安全声明 | `Security()` | 声明命名安全档位（判定由内核执行） |
+| 密钥 | `Secrets()` | 声明/读取己方密钥（security 模块托管） |
+| 随包资源 | `RawFiles()` | 读取本插件 `rawfile/` 与 `work/` 目录 |
+| 插件管理 | `PluginMgr()` | 6 个方法：重载/列表/禁用查询 + 运行态 Stop/Start/IsRuntimeStopped |
+| 事件 | `Events()` | 外部插件恒为 nil；事件订阅由生成的运行时经 `events.subscribe` 完成 |
+| 系统提示词 | `SystemPrompt()` | 仅内置插件可用（外部插件恒为 nil） |
+| 子 agent 类型 | `AgentTypes()` | 仅内置插件可用 |
 | 注入 | `InjectText(source, channel, text)` / `InjectInterruptText(source, channel, text)` / `InjectTextNoMemory(source, channel, text)` | 向管道注入文本 |
 | 多模态注入 | `InjectInputMedia(source, channel, text, blocks)` / `InjectInputMediaSync(...)` / `InjectInterruptMedia(...)` | 注入带图片/音频的输入（1.1.0 新增） |
 | 自动重启 | `SetAutoRestart(enabled)` / `AutoRestart()` | 控制崩溃自动重启 |
@@ -472,15 +497,15 @@ func New(name string, sett SettingsAPI, regTool ToolRegistrar, regStage StageReg
 > `hmapdev_linux_amd64` 等 5 个平台二进制 + `SHA256SUMS` 在
 > <https://github.com/JianFeeeee/hologramagentsdk/releases>。
 > GitHub 侧（<https://github.com/JianFeeeee/hologramagentsdk/releases>）从
-> 下一个 SDK 版本（v1.4.0）起才会同步发布 —— 因为 SDK 仓**移仓后还没发过版**。
+> 同步发布以本文档站的 release 记录为准。
 > 源码与文档一律以 GitHub 为准，**只有二进制暂时还得到 gitcode 取**。
 
-> 改名说明：工具链原名 `plugindev`，自 1.2.0 起更名 `hmapdev`。
+> 工具链当前名称为 `hmapdev`（SDK 1.4.0）。
 > SDK 存储目录同时由 `~/.hologram/plugindev/sdk` 迁到 `~/.hologram/hmapdev/sdk`
 > （旧目录会被自动沿用，不会丢已装版本）。
 
 ```bash
-# 从 release 附件下载（以 linux amd64 为例，<版本> 如 v1.3.0）
+# 从 release 附件下载（以 linux amd64 为例，<版本> 如 v1.4.0）
 # 当前实际分发地址是 gitcode（见下方说明）：
 curl -Lo hmapdev https://github.com/JianFeeeee/hologramagentsdk/releases/download/<版本>/hmapdev_linux_amd64
 chmod +x hmapdev
@@ -605,7 +630,7 @@ return plugin
 
 - `sdk.RegisterOnRemoveHandler(fn func())` — 注册删除清理回调。内核在 `RemovePlugin` 流程中、插件 `Stop()` **之后**执行（后注册先执行，执行后清空、幂等）。用于删除插件自身创建的持久化文件（数据/缓存/状态文件）。
 - 内核卸载时一并清理：工具注册、`disabled_plugins` 记录、插件配置项定义（`plugin.<name>.*`）与插件配置表（`config_<name>`），卸载后插件配置区完全消失。
-- 示例：`example/calendar`（删 events.json）、`example/memo`（删 memos.json）、`example/rss`（删订阅数据目录）、`example/weather`（删缓存目录）；`hmapdev` 模板含 onRemove 演示。
+- 示例：删除插件自己创建的数据文件/目录（`hmapdev init` 生成的模板含 `onRemove` 演示）。
 
 ```go
 sdk.RegisterOnRemoveHandler(func() {
@@ -661,14 +686,18 @@ ctx.Unlock()
 
 ## 受限 SDK vs 完整 SDK
 
-外部插件（第三方分发）使用**受限 SDK**，仅暴露安全子集：
+外部插件（第三方分发）使用**受限 SDK**：桥接运行时只注入显式声明的能力，且 `plugin.json`
+的 `capabilities` 能力组在 RPC 边界强制校验（未声明 capabilities 的存量插件不受限）。
 
-| 受限 API | 允许操作 |
-|----------|----------|
+| 受限 API | 外部插件可用范围 |
+|----------|------------------|
 | `SocialAPI` | 只读：`GetPerson`、`GetTrait`、`GetRelations`、`GetNetwork`、`ListPersons` |
-| `EventSubscriber` | 仅订阅：`Subscribe`（无 `Publish`） |
+| `EventSubscriber` | `Events()` 恒为 nil；订阅由生成的运行时按声明经 `events.subscribe` 完成 |
+| `SystemPrompt` / `AgentTypes` / `KernelControl` | 仅内置插件可用 |
+| `UnregisterOutputChannel` | 外部插件桥接未注入注销句柄（no-op）；注销需重载/停用插件 |
+| `Skills` | 可调用，但若声明了 `capabilities` 需包含 `"skills"` |
 
-内部插件（平台内置）拥有完整 SDK 访问权限，包括 SocialAPI 写操作和 EventPublisher。
+完整边界、能力组与判定依据见文档站「能力边界」页（`docs/guide/capability-boundary.md`）。
 
 ## 项目声明 SDK 版本（plg.json 的 `sdk` 字段）
 
@@ -679,7 +708,7 @@ ctx.Unlock()
   "name": "MyPlugin",
   "version": "0.1.0",
   "entry": "plugin.bin",
-  "sdk": "1.2.0"
+  "sdk": "1.4.0"
 }
 ```
 
@@ -689,14 +718,14 @@ ctx.Unlock()
 
 ```bash
 $ hmapdev build
-[hmapdev] SDK 1.2.0（项目声明 sdk=1.2.0）
+[hmapdev] SDK 1.4.0（项目声明 sdk=1.4.0）
 ```
 
 为什么要这个字段：以前项目里没有任何「我要哪版 SDK」的声明，工具链只能用存储里的
 `current`——谁改过 `current` 就拿谁的版本编，出错时表现为一堆看不懂的编译错误
 （例如存储里只有陈旧的 `v0.8.0` 时，模板项目首次构建会报 `undefined: sdk.InjectOptions`）。
 
-**写法必须是完整版本号（`1.2.0`），不接受区间写法（`1.2`）。** 原因见上文的版本纪律：
+**写法必须是完整版本号（如 `1.4.0`），不接受区间写法（`1.4`）。** 原因见上文的版本纪律：
 SDK 版本跟随内核中版本、patch 位恒为 `.0`，一条内核线只对应一个 SDK 版本；
 写区间会让人误以为同一条线里还能挑不同 SDK（工具链会直接拒绝并说明这条规矩）。
 
@@ -723,29 +752,22 @@ cd tools/vscode-hmapdev && npm install && npm run compile   # 然后在 VSCode �
 
 ## 示例插件
 
+本仓 `example/` 只保留**未迁到组织仓**的示例：
+
 | 插件 | 类型 | 说明 |
 |------|------|------|
-| [weather](example/weather) | Go | 天气查询（wttr.in），演示 NoMemory/Cleaner/阶段钩子/通道/文本记忆 |
-| [luademo](example/luademo) | Lua | Lua 全功能示例，覆盖 v0.8.0 Lua SDK 全部 API 面 |
-| [qq](example/qq) | Go | QQ 消息集成（NapCat），17 个工具，输入/输出通道完整对接 |
-| [a2a](example/a2a) | Go | Agent-to-Agent 协议通信 |
-| [ai_image](example/ai_image) | Go | AI 图片生成 |
-| [bili](example/bili) | Go | Bilibili 视频下载（yt-dlp） |
-| [bilibili](example/bilibili) | Go | B站内容侧：视频信息/分P、字幕、评论、热门流 + 纯本地 BV 号查重（不下载；下载见 bili） |
-| [browser](example/browser) | Go | 网络搜索、网页抓取、浏览器渲染 |
-| [calendar](example/calendar) | Go | 日历管理 |
-| [editdoc](example/editdoc) | Go | 文档编辑 |
-| [files](example/files) | Go | 文件管理 |
-| [memo](example/memo) | Go | 备忘录（PreAction 注入 + 定时提醒） |
-| [music](example/music) | Go | 音乐播放 |
-| [ocr](example/ocr) | Go | 光学字符识别 |
-| [rss](example/rss) | Go | RSS 订阅 |
-| [sanitizer](example/sanitizer) | Go | 内容清洗/安全过滤 |
+| [feiyu_voice](example/feiyu_voice) | Go | 肥鱼声库 HTTP 客户端（TTS / 换声 / 按谱唱），演示工具注册、配置与自动重启 |
+| [rtvoice](example/rtvoice) | Go | 实时语音通道示例，覆盖 `Realtime` 通道、并发工具声明与输入/输出通道 |
 
-**发版时附带预编译示例产物**：SDK 的 release 除 5 平台 `hmapdev` 外，还包含各示例插件的
-`.hmap` 与 `SHA256SUMS`/`MANIFEST.txt`。原因是插件二进制与内核在**布局上绑定**（主版本号
-+ 统一共享区魔数 + `field_count`），只发工具链不发示例产物，很容易拿旧产物去装而握手失败
-——那看起来像「插件坏了」而不是「版本不配套」。
+其余插件都在 GitHub 组织 [`HologramAgent`](https://github.com/HologramAgent) 下，一插件一仓：
+`qq`、`browser`、`calendar`、`memo`、`files`、`mcp`、`commondev`、`a2a`、`acp`、
+`bilibili`、`bili`、`ai_image`、`deepsearch`、`editdoc`、`music`、`ocr`、`rss`、`sanitizer`、
+`vanblog`、`vikunja`、`weather`、`recoverydiag`、`plugindev`、`cmd`、`localuse`、`luademo` 等。
+完整实现与示例产物见文档站「示例插件」与组织仓。
+
+**发版时附带预编译示例产物**：SDK 的 release 除 `hmapdev` 各平台二进制外，还包含示例插件的
+`.hmap` 与 `SHA256SUMS` / `MANIFEST.txt`。插件与内核在共享区布局上绑定（主版本号 + 魔数 +
+`field_count`），旧产物与新内核混装会在握手时明确失败，提示用配套 `hmapdev` 重编。
 
 ## Remote Device SDK
 
@@ -1097,7 +1119,7 @@ curl -X POST http://127.0.0.1:9876/plugins \
 - 文档站：**<https://jianfeeeee.github.io/hologramagentsdk/>**
 - 快速开始：[环境与工具链](https://jianfeeeee.github.io/hologramagentsdk/guide/getting-started/) · [第一个 Go 插件](https://jianfeeeee.github.io/hologramagentsdk/guide/first-plugin/) · [第一个 Lua 插件](https://jianfeeeee.github.io/hologramagentsdk/guide/first-lua-plugin/)
 - API 参考：[总览](https://jianfeeeee.github.io/hologramagentsdk/api/) · [工具](https://jianfeeeee.github.io/hologramagentsdk/api/tools/) · [阶段钩子](https://jianfeeeee.github.io/hologramagentsdk/api/stages/) · [记忆](https://jianfeeeee.github.io/hologramagentsdk/api/memory/) · [输入/输出通道](https://jianfeeeee.github.io/hologramagentsdk/api/channels/)
-- 指南：[能力边界（哪些 API 外部可用）](https://jianfeeeee.github.io/hologramagentsdk/guide/capability-boundary/) · [工具并发声明](https://jianfeeeee.github.io/hologramagentsdk/guide/parallel-tool-declaration/) · [流式多 tool_call](https://jianfeeeee.github.io/hologramagentsdk/guide/stream-tool-call-index/) · [场景记忆](https://jianfeeeee.github.io/hologramagentsdk/guide/scene-memory/) · [打包与发布](https://jianfeeeee.github.io/hologramagentsdk/guide/packaging/)
+- 指南：[能力边界](https://jianfeeeee.github.io/hologramagentsdk/guide/capability-boundary/) · [技能系统](https://jianfeeeee.github.io/hologramagentsdk/guide/skills/) · [声明式安全](https://jianfeeeee.github.io/hologramagentsdk/guide/security/) · [工具并发声明](https://jianfeeeee.github.io/hologramagentsdk/guide/parallel-tool-declaration/) · [流式多 tool_call](https://jianfeeeee.github.io/hologramagentsdk/guide/stream-tool-call-index/) · [场景记忆](https://jianfeeeee.github.io/hologramagentsdk/guide/scene-memory/) · [打包与发布](https://jianfeeeee.github.io/hologramagentsdk/guide/packaging/)
 - 版本与兼容：<https://jianfeeeee.github.io/hologramagentsdk/versions/>
 - 核心仓（内核 / 记忆 / 调度）：<https://github.com/JianFeeeee/HologramAgent>
 - 介绍站：<https://jianfeeeee.github.io/HologramAgent/>

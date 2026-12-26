@@ -32,6 +32,7 @@ myluaplugin/
 ├── plg.json    — entry: "main.lua", targets: "lua"
 ├── main.lua    — 插件实现
 ├── sdk.lua     — SDK 模拟层（支持独立测试）
+├── rawfile/    — 随包资源目录（自动打入 .hmap）
 └── README.md
 ```
 
@@ -89,12 +90,13 @@ lua main.lua
 - **数据类函数统一返回 `(result, err)`**，`err` 为 nil 表示成功。
   核心未装配的子系统（如 SocialAPI）返回空值而非报错。
 
-Lua 侧的 `sdk.*` 能力与外部 Go 插件对齐至 SDK 1.3.0（需内核 1.4.0+）。
+Lua 侧的 `sdk.*` 能力与外部 Go 插件对齐至 **SDK 1.4.0**（需内核 1.4.0+），
+包括注入标志位、优先级、声明式安全档位、技能服务（`sdk.skills.*` + `sdk.caller_agent(args)`）等。
 
-!!! note "历史提醒"
-    1.1–1.3 期间，媒体 / 注入标志位 / 优先级能力只在 Go 侧有，Lua 侧静默缺失。
-    现已全量对齐，并由 `internal/plugin/lua_surface_test.go` 的契约测试守住
-    「`sdk.lua` 承诺的每个函数都有运行时绑定」。
+- 工具、通道、阶段、技能声明都可以在加载期（`plugin.start` 之前）或 `start` 内调用；加载期
+  技能声明会暂存到真实 SDK 就绪后自动重放。
+- `sdk.Skills()` 对应的 Lua 入口是 `sdk.skills` 表；所有按实例读取/管理方法都要传
+  `sdk.caller_agent(args)`（工具回调里取得），详见 [技能系统](skills.md)。
 
 ## 构建
 
@@ -107,6 +109,7 @@ Lua 插件直接打包源码，不经过编译。
 ## 下一步
 
 - [能力边界](capability-boundary.md)：Lua 与 Go 外部插件的能力面一致
+- [技能系统](skills.md)：`sdk.skills.*` / `sdk.caller_agent(args)`
 - [打包与发布](packaging.md)
 - [示例](../examples/index.md) — 本仓只留未迁移的示例
-- [luademo](https://github.com/HologramAgent/luademo) — Lua 版完整参考实现（已迁到组织仓）
+- [luademo](https://github.com/HologramAgent/luademo) — Lua 版完整参考实现（组织仓）

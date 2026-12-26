@@ -390,29 +390,6 @@ s.RegisterOutputChannel("rtvoice", 1, "实时通话输出（文本流）",
 - input 与 output **必须成对**。只给一半 = 坏掉一半（只给 output ⇒
   永远听不到用户 ⇒ 自言自语后静默待机，且不报错）。
 
-参考实现：`example/rtvoice/`（SDK 仓内置，未迁移）。
-
-### 8.2 实时通道（`ChannelDef.Realtime`）
-
-用于**通话**场景：输入不断覆盖（新值作废旧值），输出连续流式。
-
-```go
-s.RegisterInputChannel("rtvoice-in", sdk.ChannelDef{
-    Realtime: true,
-    NoMemory: true,   // 通话每句都进记忆会把图谱灌满噪声
-})
-s.RegisterOutputChannel("rtvoice", 1, "实时通话输出（文本流）",
-    sdk.ChannelDef{Realtime: true}, handler)
-```
-
-**三条最容易误解的**：
-
-- `outputch(rt)` **只产文本**，不是音频。TTS/播放是插件的事。
-  所以能力位取 `1`（CapText）即可，不需要声明音频。
-- `Realtime` 标记**不是准入门槛**：普通通道同样可以划给 rtchild，只是不能承载 rt 流。
-- input 与 output **必须成对**。只给一半 = 坏掉一半（只给 output ⇒
-  永远听不到用户 ⇒ 自言自语后静默待机，且不报错）。
-
 ### 8.2.1 rtchild 的使用契约（内核第三种子 agent）
 
 `rtchild` 是**第三种、独立的子 agent 类型**，只用于实时通话；不要把它当成
@@ -499,9 +476,47 @@ s.PluginMgr().IsPluginRuntimeStopped(name) // 查
 这三个是**运行态**（重启后恢复自动启动）。见内核仓
 `docs/zh/kernel-modularization-design.md` §2.6.7。
 
-### 8.6 自己核对新增面（别信 skill）
+### 8.6 技能服务（`s.Skills()` / `s.CallerAgent(args)`）
 
-skill 会滞后 —— 本节就迟到了一个月。**核对命令**：
+内核 `skill` 模块持有 skill 事实与全部文件写入；插件只通过 SDK 注册与使用：
+
+```go
+sk := s.Skills()
+if sk != nil {
+    // 注册插件自带 skill（owner 自动绑定当前插件名）
+    _ = sk.Register("myplugin-usage", "---\nname: myplugin-usage\ndescription: ...\n---\n...")
+}
+// 工具回调里按调用实例读取：必须传 callerAgent（内核校验来自当前活动调用）
+caller := sdk.CallerAgent(args)
+list := p.sdk.Skills().List(caller)
+```
+
+- 三类来源：kernel（内嵌 6 条恒激活）/ plugin（随包 `skill/<name>/SKILL.md` 或 SDK 注册）/ global（`<data>/skills` 池）。
+- `plugin.json` 若声明了 `capabilities`，使用 `skill.*` 必须包含 `"skills"`（未声明 capabilities 的存量插件不受限）。
+- Lua 侧对应 `sdk.skills.*` 与 `sdk.caller_agent(args)`。
+- 完整说明见 `docs/guide/skills.md` 与文档站「技能系统」。
+
+### 8.7 配置项警告（`s.Settings().RegisterConfigWarning`）
+
+插件为某个配置项注册警告 handler；内核在读取/保存配置时传入 `sdk.ConfigWarningRequest`（Key/Scope/LocalKey/Value/Previous/Changed/Values），读取返回的 `OK/WARN/ERROR`：
+
+```go
+_ = s.Settings().RegisterConfigWarning("base_url", func(req sdk.ConfigWarningRequest) sdk.ConfigWarning {
+    if strings.TrimSpace(req.Value) == "" {
+        return sdk.ConfigWarning{Level: sdk.ConfigWarningError, Message: "base_url 为空时所有调用都会失败"}
+    }
+    return sdk.ConfigWarning{Level: sdk.ConfigWarningOK}
+})
+```
+
+- key 用本插件局部键（内核自动加 `plugin.<插件名>.` 前缀）；handler 要快速、只读、不做网络/磁盘阻塞。
+- WebUI/CLI 展示警告；`ERROR` 默认拦截保存，需要显式确认（CLI 为 `--force`）。
+- 外部插件经反向 RPC `settings.warn` 调插件进程 handler，超时/异常降级为 WARN。
+- 详细见 `docs/guide/config-warnings.md`。
+
+### 8.8 自己核对新增面（别信 skill）
+
+**核对命令**：
 
 ```bash
 # SDK 对外接口全集（含全部字段）
@@ -513,7 +528,7 @@ awk '/^type ChannelDef struct/,/^}/'    sdk/plugin.go
 awk '/^type ToolDef struct/,/^}/'       sdk/plugin.go
 
 # 官方指南（手写，比 skill 更完整）
-ls docs/guide/
+ls docs/guide/       # skills.md / security.md / capability-boundary.md ...
 ```
 
 **判断 SDK 是否有新能力**：对比 `meta.Version` 与 `docs/versions.md` 的版本历史表。

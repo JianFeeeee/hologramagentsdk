@@ -24,7 +24,8 @@ import (
 const llmsHeader = `# HologramAgent 插件 SDK
 
 > 用 Go 或 Lua 为 HologramAgent 编写插件。插件跑在独立进程里，通过公开 SDK 与内核通信：
-> 注册工具供模型调用、挂阶段钩子干预流程、读写三层记忆、注册输入输出通道、订阅事件。
+> 注册工具供模型调用、挂阶段钩子干预流程、读写三层记忆、注册输入输出通道、声明安全档位、
+> 注册与使用 skill、订阅事件。
 >
 > SDK 以 MIT 发布（插件可闭源、可商用，无需回馈）。内核本身是 AGPL-3.0-only。
 >
@@ -148,7 +149,7 @@ func firstHeadingAndDesc(body string) (title, desc string) {
 				// 去掉行内标记，截断到一句话。
 				d := strings.NewReplacer("**", "", "`", "", "\\", "").Replace(t)
 				if idx := strings.IndexAny(d, "。."); idx > 0 {
-					d = d[:idx]
+					d = strings.TrimSpace(d[:idx])
 				}
 				return title, d
 			}

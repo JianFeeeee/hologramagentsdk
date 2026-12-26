@@ -1,7 +1,8 @@
 # HologramAgent 插件 SDK
 
 > 用 Go 或 Lua 为 HologramAgent 编写插件。插件跑在独立进程里，通过公开 SDK 与内核通信：
-> 注册工具供模型调用、挂阶段钩子干预流程、读写三层记忆、注册输入输出通道、订阅事件。
+> 注册工具供模型调用、挂阶段钩子干预流程、读写三层记忆、注册输入输出通道、声明安全档位、
+> 注册与使用 skill、订阅事件。
 >
 > SDK 以 MIT 发布（插件可闭源、可商用，无需回馈）。内核本身是 AGPL-3.0-only。
 >
@@ -20,18 +21,21 @@
 - [记忆（Memory）](https://jianfeeeee.github.io/hologramagentsdk/api/memory.md): 三层记忆的读写接口：图记忆（三元组关系）、文档记忆（带元数据的文档）、文本记忆（事件流水）
 - [其他类型](https://jianfeeeee.github.io/hologramagentsdk/api/misc.md): 剩余的类型与方法：PluginSDK 本体的访问器、StageContext 的并发控制，以及多模态辅助类型
 - [配置（Settings）](https://jianfeeeee.github.io/hologramagentsdk/api/settings.md): 声明插件自己的配置项，内核会把它渲染到 WebUI 的设置页，并为每个插件维护独立的配置表
+- [技能（Skills）](https://jianfeeeee.github.io/hologramagentsdk/api/skills.md): 注册/查询/管理原生 skill
 - [阶段钩子（Stages）](https://jianfeeeee.github.io/hologramagentsdk/api/stages.md): 在消息处理管道的固定点位插入自己的逻辑
 - [工具（Tools）](https://jianfeeeee.github.io/hologramagentsdk/api/tools.md): 注册 LLM 可调用的工具
-- [示例插件](https://jianfeeeee.github.io/hologramagentsdk/examples/index.md): SDK 仓 example/ 里保留的是未迁移到组织仓的示例插件，都能用 hmapdev build 打成 
+- [示例插件](https://jianfeeeee.github.io/hologramagentsdk/examples/index.md): SDK 仓 example/ 里保留的是未迁移到组织仓的示例插件，都能用 hmapdev build 打成
 - [能力边界：哪些 API 外部插件能用](https://jianfeeeee.github.io/hologramagentsdk/guide/capability-boundary.md): HologramAgent 有两类插件：
+- [配置项警告（Config Warnings）](https://jianfeeeee.github.io/hologramagentsdk/guide/config-warnings.md): > 内核 1
 - [第一个 Lua 插件](https://jianfeeeee.github.io/hologramagentsdk/guide/first-lua-plugin.md): Lua 插件适合轻量、快速原型：不需要 Go 编译环境，改完重启内核即可生效
 - [第一个 Go 插件](https://jianfeeeee.github.io/hologramagentsdk/guide/first-plugin.md): 以下是一个能直接跑起来的最小插件：注册一个工具、声明一项配置、处理停止与卸载
 - [环境与工具链](https://jianfeeeee.github.io/hologramagentsdk/guide/getting-started.md): hmapdev 是 SDK 仓提供的统一插件开发工具链，Go 与 Lua 两种插件都用它，
-- [多平台构建](https://jianfeeeee.github.io/hologramagentsdk/guide/multi-platform.md): hmapdev build 默认 bundle 模式，一次产出含三个平台的单个 
-- [打包与发布](https://jianfeeeee.github.io/hologramagentsdk/guide/packaging.md): hmapdev build 一次完成编译与打包，产出 
+- [多平台构建](https://jianfeeeee.github.io/hologramagentsdk/guide/multi-platform.md): hmapdev build 默认 bundle 模式，一次产出含 linux/amd64 + darwin/amd64 的单个
+- [打包与发布](https://jianfeeeee.github.io/hologramagentsdk/guide/packaging.md): hmapdev build 一次完成编译与打包，产出
 - [工具并发声明：`ParallelSafe` / `Serial`](https://jianfeeeee.github.io/hologramagentsdk/guide/parallel-tool-declaration.md): > 对应 sdk
 - [实时通道（rt 流）](https://jianfeeeee.github.io/hologramagentsdk/guide/realtime-channel.md): > 用于实时通话场景：输入不断覆盖，输出连续流式
 - [场景记忆（Scene Memory）](https://jianfeeeee.github.io/hologramagentsdk/guide/scene-memory.md): > 场景式记忆是内核 v1
 - [受限 SDK 与安全](https://jianfeeeee.github.io/hologramagentsdk/guide/security.md): 外部插件与内置插件的区别不只是「能不能调某个函数」，还包含一层安全边界：
+- [技能系统（Skills）](https://jianfeeeee.github.io/hologramagentsdk/guide/skills.md): > 内核 1
 - [流式多 `tool_call`：适配器必须透传 `index`](https://jianfeeeee.github.io/hologramagentsdk/guide/stream-tool-call-index.md): > 面向在 Lua 里写适配器（transform_stream_chunk）的插件作者
-- [版本与兼容](https://jianfeeeee.github.io/hologramagentsdk/versions.md): SDK 版本跟随内核的中版本，patch 位恒为 
+- [版本与兼容](https://jianfeeeee.github.io/hologramagentsdk/versions.md): SDK 版本跟随内核的中版本，patch 位恒为
