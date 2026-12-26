@@ -380,7 +380,15 @@ func groupFor(s *Symbol) string {
 
 func groupConsts(fset *token.FileSet, pkg *ast.Package, pkgdir string) []ConstGroup {
 	var groups []ConstGroup
-	for _, f := range pkg.Files {
+	// pkg.Files 是 map；遍历顺序随机 ⇒ 常量分组顺序会漂移，导致生成文档
+	// 每次顺序不同（已被 sync 检查抓到）。按文件名排序保证确定性。
+	fileNames := make([]string, 0, len(pkg.Files))
+	for name := range pkg.Files {
+		fileNames = append(fileNames, name)
+	}
+	sort.Strings(fileNames)
+	for _, fileName := range fileNames {
+		f := pkg.Files[fileName]
 		for _, decl := range f.Decls {
 			gd, ok := decl.(*ast.GenDecl)
 			if !ok || gd.Tok != token.CONST {
