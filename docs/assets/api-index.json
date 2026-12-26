@@ -2258,28 +2258,14 @@
   },
   {
     "n": "List",
-    "s": "List(callerAgent string) []SkillInfo",
-    "d": "List 返回某调用实例可见的 skill（元信息，含禁用条目供列表展示状态）。",
+    "s": "List() []SecretInfo",
+    "d": "List 列出变量库的元信息（别名/来源/备注/命中次数）—— **不含明文**。",
     "k": "method",
-    "r": "SkillAPI",
-    "p": "skills",
+    "r": "SecretsAPI",
+    "p": "misc",
     "b": false,
-    "f": "skills.go",
-    "l": 101,
-    "g": [
-      "列出"
-    ]
-  },
-  {
-    "n": "List",
-    "s": "List() ([]string, error)",
-    "d": "",
-    "k": "method",
-    "r": "KnowledgeAPI",
-    "p": "memory",
-    "b": false,
-    "f": "knowledge.go",
-    "l": 7,
+    "f": "secrets.go",
+    "l": 52,
     "g": [
       "列出"
     ]
@@ -2300,14 +2286,28 @@
   },
   {
     "n": "List",
-    "s": "List() []SecretInfo",
-    "d": "List 列出变量库的元信息（别名/来源/备注/命中次数）—— **不含明文**。",
+    "s": "List() ([]string, error)",
+    "d": "",
     "k": "method",
-    "r": "SecretsAPI",
-    "p": "misc",
+    "r": "KnowledgeAPI",
+    "p": "memory",
     "b": false,
-    "f": "secrets.go",
-    "l": 52,
+    "f": "knowledge.go",
+    "l": 7,
+    "g": [
+      "列出"
+    ]
+  },
+  {
+    "n": "List",
+    "s": "List(callerAgent string) []SkillInfo",
+    "d": "List 返回某调用实例可见的 skill（元信息，含禁用条目供列表展示状态）。",
+    "k": "method",
+    "r": "SkillAPI",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 101,
     "g": [
       "列出"
     ]
@@ -3061,6 +3061,17 @@
   },
   {
     "n": "Register",
+    "s": "Register(name, content string) error",
+    "d": "Register 注册当前插件自带的 skill（正文内嵌；owner 由内核自动绑定插件名）。",
+    "k": "method",
+    "r": "SkillAPI",
+    "p": "skills",
+    "b": false,
+    "f": "skills.go",
+    "l": 94
+  },
+  {
+    "n": "Register",
     "s": "Register(def AgentTypeDef) error",
     "d": "Register 登记一个子 agent 类型（含特化的 agentloop）。",
     "k": "method",
@@ -3080,17 +3091,6 @@
     "b": false,
     "f": "plugin.go",
     "l": 779
-  },
-  {
-    "n": "Register",
-    "s": "Register(name, content string) error",
-    "d": "Register 注册当前插件自带的 skill（正文内嵌；owner 由内核自动绑定插件名）。",
-    "k": "method",
-    "r": "SkillAPI",
-    "p": "skills",
-    "b": false,
-    "f": "skills.go",
-    "l": 94
   },
   {
     "n": "RegisterConfigWarning",
@@ -4046,14 +4046,14 @@
   },
   {
     "n": "SetToolBlocks",
-    "s": "func (s *PluginSDK) SetToolBlocks(blocks []ContentBlock)",
-    "d": "SetToolBlocks 在工具处理函数内注入多模态内容块，内核在下一条 tool message",
+    "s": "SetToolBlocks(blocks []ContentBlock)",
+    "d": "SetToolBlocks 插件工具注入多模态内容块（image_url/audio_url），内核在下一条",
     "k": "method",
-    "r": "PluginSDK",
+    "r": "IOInjector",
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 1211,
+    "l": 461,
     "g": [
       "设置",
       "装配",
@@ -4065,14 +4065,14 @@
   },
   {
     "n": "SetToolBlocks",
-    "s": "SetToolBlocks(blocks []ContentBlock)",
-    "d": "SetToolBlocks 插件工具注入多模态内容块（image_url/audio_url），内核在下一条",
+    "s": "func (s *PluginSDK) SetToolBlocks(blocks []ContentBlock)",
+    "d": "SetToolBlocks 在工具处理函数内注入多模态内容块，内核在下一条 tool message",
     "k": "method",
-    "r": "IOInjector",
+    "r": "PluginSDK",
     "p": "channels",
     "b": false,
     "f": "plugin.go",
-    "l": 461,
+    "l": 1211,
     "g": [
       "设置",
       "装配",
@@ -4683,17 +4683,6 @@
   },
   {
     "n": "Subscribe",
-    "s": "Subscribe(eventType string, handler func(payload map[string]interface{})) (cancel func(), err error)",
-    "d": "Subscribe 订阅一个白名单内的事件（只读面）。",
-    "k": "method",
-    "r": "EventsAPI",
-    "p": "events",
-    "b": false,
-    "f": "events.go",
-    "l": 30
-  },
-  {
-    "n": "Subscribe",
     "s": "Subscribe(eventType EventType, handler EventHandler) func()",
     "d": "",
     "k": "method",
@@ -4702,6 +4691,17 @@
     "b": true,
     "f": "plugin.go",
     "l": 510
+  },
+  {
+    "n": "Subscribe",
+    "s": "Subscribe(eventType string, handler func(payload map[string]interface{})) (cancel func(), err error)",
+    "d": "Subscribe 订阅一个白名单内的事件（只读面）。",
+    "k": "method",
+    "r": "EventsAPI",
+    "p": "events",
+    "b": false,
+    "f": "events.go",
+    "l": 30
   },
   {
     "n": "SystemPrompt",

@@ -6,7 +6,7 @@ HologramAgent 插件开发 SDK，用于构建与 HologramAgent 平台交互的�
 >
 > 快速开始 / API 参考 / 指南 / 示例插件都在那里，**本 README 只是速览**，
 > 接口细节以文档站为准。直接进入：[快速开始](https://jianfeeeee.github.io/hologramagentsdk/guide/getting-started/)
-> · [API 参考](https://jianfeeeee.github.io/hologramagentsdk/api/) · [能力边界](https://jianfeeeee.github.io/hologramagentsdk/guide/capability-boundary/)
+> · [API 参考](https://jianfeeeee.github.io/hologramagentsdk/api/) · [能力边界](https://jianfeeeee.github.io/hologramagentsdk/guide/capability-boundary/) · [技能系统](https://jianfeeeee.github.io/hologramagentsdk/guide/skills/) · [配置项警告](https://jianfeeeee.github.io/hologramagentsdk/guide/config-warnings/)
 >
 > 面向 agent 的纯文本入口：[`llms.txt`](https://jianfeeeee.github.io/hologramagentsdk/llms.txt)
 > （含全部 API 的 [`llms-full.txt`](https://jianfeeeee.github.io/hologramagentsdk/llms-full.txt)）。
