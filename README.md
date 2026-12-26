@@ -2,14 +2,14 @@
 
 HologramAgent 插件开发 SDK，用于构建与 HologramAgent 平台交互的智能插件。
 
-> 📖 **完整文档**：<https://sdk.hologramagent.jianfgit.xyz/>
+> 📖 **完整文档**：<https://jianfeeeee.github.io/hologramagentsdk/>
 >
 > 快速开始 / API 参考 / 指南 / 示例插件都在那里，**本 README 只是速览**，
-> 接口细节以文档站为准。直接进入：[快速开始](https://sdk.hologramagent.jianfgit.xyz/guide/getting-started/)
-> · [API 参考](https://sdk.hologramagent.jianfgit.xyz/api/) · [能力边界](https://sdk.hologramagent.jianfgit.xyz/guide/capability-boundary/)
+> 接口细节以文档站为准。直接进入：[快速开始](https://jianfeeeee.github.io/hologramagentsdk/guide/getting-started/)
+> · [API 参考](https://jianfeeeee.github.io/hologramagentsdk/api/) · [能力边界](https://jianfeeeee.github.io/hologramagentsdk/guide/capability-boundary/)
 >
-> 面向 agent 的纯文本入口：[`llms.txt`](https://sdk.hologramagent.jianfgit.xyz/llms.txt)
-> （含全部 API 的 [`llms-full.txt`](https://sdk.hologramagent.jianfgit.xyz/llms-full.txt)）。
+> 面向 agent 的纯文本入口：[`llms.txt`](https://jianfeeeee.github.io/hologramagentsdk/llms.txt)
+> （含全部 API 的 [`llms-full.txt`](https://jianfeeeee.github.io/hologramagentsdk/llms-full.txt)）。
 
 ## 版本与兼容性
 
@@ -1094,16 +1094,16 @@ curl -X POST http://127.0.0.1:9876/plugins \
 
 ## 文档
 
-- 文档站：**<https://sdk.hologramagent.jianfgit.xyz/>**
-- 快速开始：[环境与工具链](https://sdk.hologramagent.jianfgit.xyz/guide/getting-started/) · [第一个 Go 插件](https://sdk.hologramagent.jianfgit.xyz/guide/first-plugin/) · [第一个 Lua 插件](https://sdk.hologramagent.jianfgit.xyz/guide/first-lua-plugin/)
-- API 参考：[总览](https://sdk.hologramagent.jianfgit.xyz/api/) · [工具](https://sdk.hologramagent.jianfgit.xyz/api/tools/) · [阶段钩子](https://sdk.hologramagent.jianfgit.xyz/api/stages/) · [记忆](https://sdk.hologramagent.jianfgit.xyz/api/memory/) · [输入/输出通道](https://sdk.hologramagent.jianfgit.xyz/api/channels/)
-- 指南：[能力边界（哪些 API 外部可用）](https://sdk.hologramagent.jianfgit.xyz/guide/capability-boundary/) · [工具并发声明](https://sdk.hologramagent.jianfgit.xyz/guide/parallel-tool-declaration/) · [流式多 tool_call](https://sdk.hologramagent.jianfgit.xyz/guide/stream-tool-call-index/) · [场景记忆](https://sdk.hologramagent.jianfgit.xyz/guide/scene-memory/) · [打包与发布](https://sdk.hologramagent.jianfgit.xyz/guide/packaging/)
-- 版本与兼容：<https://sdk.hologramagent.jianfgit.xyz/versions/>
+- 文档站：**<https://jianfeeeee.github.io/hologramagentsdk/>**
+- 快速开始：[环境与工具链](https://jianfeeeee.github.io/hologramagentsdk/guide/getting-started/) · [第一个 Go 插件](https://jianfeeeee.github.io/hologramagentsdk/guide/first-plugin/) · [第一个 Lua 插件](https://jianfeeeee.github.io/hologramagentsdk/guide/first-lua-plugin/)
+- API 参考：[总览](https://jianfeeeee.github.io/hologramagentsdk/api/) · [工具](https://jianfeeeee.github.io/hologramagentsdk/api/tools/) · [阶段钩子](https://jianfeeeee.github.io/hologramagentsdk/api/stages/) · [记忆](https://jianfeeeee.github.io/hologramagentsdk/api/memory/) · [输入/输出通道](https://jianfeeeee.github.io/hologramagentsdk/api/channels/)
+- 指南：[能力边界（哪些 API 外部可用）](https://jianfeeeee.github.io/hologramagentsdk/guide/capability-boundary/) · [工具并发声明](https://jianfeeeee.github.io/hologramagentsdk/guide/parallel-tool-declaration/) · [流式多 tool_call](https://jianfeeeee.github.io/hologramagentsdk/guide/stream-tool-call-index/) · [场景记忆](https://jianfeeeee.github.io/hologramagentsdk/guide/scene-memory/) · [打包与发布](https://jianfeeeee.github.io/hologramagentsdk/guide/packaging/)
+- 版本与兼容：<https://jianfeeeee.github.io/hologramagentsdk/versions/>
 - 核心仓（内核 / 记忆 / 调度）：<https://github.com/JianFeeeee/HologramAgent>
-- 介绍站：<https://introduce.hologramagent.jianfgit.xyz/>
+- 介绍站：<https://jianfeeeee.github.io/HologramAgent/>
 
-> 文档站为自托管（国内直连，不必挂代理）。构建与部署见核心仓的
-> `deploy-sdk-site.sh`（`--check` 只比对、`--rollback` 回滚）。
+> 文档站由 GitHub Pages 发布（push `main` 自动部署，也可手动触发 workflow）；另可由核心仓
+> `deploy/scripts/deploy-sdk-site.sh` 同步到自托管镜像（`--check` 只比对、`--rollback` 回滚）。
 
 ## 许可
 

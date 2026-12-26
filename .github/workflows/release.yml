@@ -1,4 +1,4 @@
-# HomeAgent SDK 仓发布流水线：release/** 推送即发版。
+# HologramAgent SDK 仓发布流水线：release/** 推送即发版。
 #
 # 与主仓的 Release 流水线同构（见主仓 .github/workflows/release.yml），
 # 差异只在产物与打包命令：
@@ -264,8 +264,8 @@ jobs:
           FLAGS=()
           [ "$PRE" = "true" ] && FLAGS+=(--prerelease)
           gh release create "$TAG" \
-            --title "HomeAgent SDK $VERSION" \
-            --notes "HomeAgent 插件 SDK $VERSION
+            --title "HologramAgent SDK $VERSION" \
+            --notes "HologramAgent 插件 SDK $VERSION
 
           \`hmapdev\` 工具链（Linux / macOS / Windows，amd64 + arm64）。
           校验见 SHA256SUMS。
@@ -328,11 +328,11 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git tag -a "$TAG" -m "$TAG" 2>/dev/null || true
           GC_URL="https://JianFeeeee:${GC_TOKEN}@gitcode.com"
-          git push "${GC_URL}/JianFeeeee/homeagent-sdk.git" "$TAG"
+          git push "${GC_URL}/JianFeeeee/hologramagentsdk.git" "$TAG"
           curl -sS --max-time 60 -X POST \
             -H "private-token: ${GC_TOKEN}" \
             -H "Content-Type: application/json" \
-            "https://gitcode.com/api/v5/repos/JianFeeeee/homeagent-sdk/releases" \
+            "https://gitcode.com/api/v5/repos/JianFeeeee/hologramagentsdk/releases" \
             -d "{\"tag_name\":\"$TAG\",\"body\":\"同步自 GitHub\"}" \
             -o /tmp/.gcrel -w "  建 release → %{http_code}\n"
           cd dist
@@ -343,7 +343,7 @@ jobs:
           # 为何显式列名而不是让它自动扫描：自动扫描只认 ARTIFACT_SUFFIXES
           # 里的扩展名，而 hmapdev 的产物多数**没有扩展名**（只有 windows
           # 那个是 .exe）⇒ 自动扫描会静默地一个都不传。
-          ASSET_DIR=. GITCODE_REPO=JianFeeeee/homeagent-sdk \
+          ASSET_DIR=. GITCODE_REPO=JianFeeeee/hologramagentsdk \
             python3 ../scripts/upload-assets.py "$TAG" "$GC_TOKEN" \
             hmapdev_linux_amd64 hmapdev_linux_arm64 \
             hmapdev_darwin_amd64 hmapdev_darwin_arm64 \

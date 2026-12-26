@@ -91,10 +91,10 @@ grep -n "stream_index" /home/newqqagent/adapters/<你的>.lua
 
 # 2) 验证：发一个同轮多工具的请求，看是否两个都真被执行
 #    内核日志里 executing tool 应出现两次（可能并发）
-journalctl -u homeagent.service --since "-2 min" | grep "executing tool"
+journalctl -u hologramagent.service --since "-2 min" | grep "executing tool"
 
 # 3) 有没有参数解析失败
-journalctl -u homeagent.service --since "-2 min" | grep -E "参数|合法 JSON"
+journalctl -u hologramagent.service --since "-2 min" | grep -E "参数|合法 JSON"
 ```
 
 > `gemini.lua` 目前**没有**流式 tool call 实现，因此不涉及本条。
