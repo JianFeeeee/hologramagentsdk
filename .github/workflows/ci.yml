@@ -275,3 +275,46 @@ jobs:
           set -euo pipefail
           python3 -m pip install --quiet mkdocs-material
           mkdocs build --strict --site-dir /tmp/site
+
+  # ── gitcode 镜像同步（main 分支）──
+  #
+  # 与主仓 ci.yml 的 sync-gitcode-main 同构：只有所有门禁全绿后才快进推送
+  # gitcode 镜像仓的 main。GITCODE_TOKEN 在仓库 secrets 中配置（与主仓同名）。
+  sync-gitcode-main:
+    name: Sync main to gitcode (mirror)
+    runs-on: ubuntu-latest
+    needs: [go, hmapdev, examples, consistency]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    timeout-minutes: 10
+    env:
+      GC_REPO: JianFeeeee/hologramagentsdk
+    steps:
+      - id: tok
+        name: 检查 gitcode 凭据
+        run: |
+          if [ -n "${{ secrets.GITCODE_TOKEN }}" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "  未配置 GITCODE_TOKEN —— 跳过 gitcode main 同步"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.tok.outputs.ok == 'true'
+        with:
+          fetch-depth: 0
+      - name: 前置检查 gitcode 目标仓是否存在
+        if: steps.tok.outputs.ok == 'true'
+        env:
+          GC_TOKEN: ${{ secrets.GITCODE_TOKEN }}
+        run: |
+          set -euo pipefail
+          bash .github/scripts/check-gitcode-repo.sh
+      - name: 推 main 到 gitcode（快进）
+        if: steps.tok.outputs.ok == 'true'
+        env:
+          GC_TOKEN: ${{ secrets.GITCODE_TOKEN }}
+        run: |
+          set -euo pipefail
+          GC_URL="https://JianFeeeee:${GC_TOKEN}@gitcode.com"
+          git push "${GC_URL}/${GC_REPO}.git" "refs/heads/main:refs/heads/main"
+          echo "  gitcode/main 已快进到 ${GITHUB_SHA}"
