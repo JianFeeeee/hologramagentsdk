@@ -80,12 +80,10 @@ func writeAgentEntrypoints(docsDir, siteDir string) (int, error) {
 		return entries[i].rel < entries[j].rel
 	})
 
-	// 站点基址：默认是自托管域名（106 上的部署）。
-	// GitHub Pages 构建时由 SITE_BASE_URL 覆盖成 https://<owner>.github.io/<repo> ——
-	// 否则 llms.txt 里的绝对链接会把读者从 Pages 带去自托管站，跨站且版本可能不一致。
+	// 站点基址默认指向 GitHub Pages；构建时可由 SITE_BASE_URL 覆盖。
 	base := strings.TrimRight(os.Getenv("SITE_BASE_URL"), "/")
 	if base == "" {
-		base = "https://sdk.hologramagent.jianfgit.xyz"
+		base = "https://jianfeeeee.github.io/hologramagentsdk"
 	}
 	var idx strings.Builder
 	fmt.Fprintf(&idx, llmsHeader, base+"/llms-full.txt")

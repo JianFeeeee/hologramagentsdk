@@ -1102,8 +1102,7 @@ curl -X POST http://127.0.0.1:9876/plugins \
 - 核心仓（内核 / 记忆 / 调度）：<https://github.com/JianFeeeee/HologramAgent>
 - 介绍站：<https://jianfeeeee.github.io/HologramAgent/>
 
-> 文档站由 GitHub Pages 发布（push `main` 自动部署，也可手动触发 workflow）；另可由核心仓
-> `deploy/scripts/deploy-sdk-site.sh` 同步到自托管镜像（`--check` 只比对、`--rollback` 回滚）。
+> 文档站仅通过 GitHub Pages 发布（push `main` 自动部署，也可手动触发 workflow），不再支持自托管站点部署。
 
 ## 许可
 
