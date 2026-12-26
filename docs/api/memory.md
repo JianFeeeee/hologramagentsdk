@@ -235,7 +235,7 @@ func (s *PluginSDK) DocMemory() DocMemoryAPI
 
 DocMemory returns the document memory API (may be nil if not available).
 
-<small>`plugin.go:681`</small>
+<small>`plugin.go:688`</small>
 
 ### `Entity`
 
@@ -265,7 +265,7 @@ func (s *PluginSDK) Knowledge() KnowledgeAPI
 
 Knowledge returns the knowledge store API (may be nil if not available).
 
-<small>`plugin.go:688`</small>
+<small>`plugin.go:695`</small>
 
 ### `MediaAttachment`
 
@@ -294,7 +294,7 @@ func (s *PluginSDK) Memory() MemoryAPI
 
 Memory returns the graph memory API (may be nil if not available).
 
-<small>`plugin.go:667`</small>
+<small>`plugin.go:674`</small>
 
 ### `PersonProfile`
 
@@ -322,7 +322,7 @@ Relation represents a relationship between two entities.
 func (s *PluginSDK) Social() SocialAPI
 ```
 
-<small>`plugin.go:744`</small>
+<small>`plugin.go:751`</small>
 
 ### `SocialRelation`
 
@@ -350,7 +350,7 @@ func (s *PluginSDK) TextMemory() TextMemoryAPI
 
 TextMemory returns the text memory API (may be nil if not available).
 
-<small>`plugin.go:674`</small>
+<small>`plugin.go:681`</small>
 
 ### `Triple`
 

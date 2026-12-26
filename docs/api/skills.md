@@ -253,5 +253,5 @@ func (s *PluginSDK) Skills() SkillAPI
 Social returns the social graph API (may be nil if not available).
 Skills returns the kernel skill service API (may be nil if not available).
 
-<small>`plugin.go:703`</small>
+<small>`plugin.go:710`</small>
 

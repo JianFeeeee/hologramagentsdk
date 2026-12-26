@@ -33,7 +33,7 @@ for routing the agent's response.
 InjectInputMedia(source, channel, text string, blocks []ContentBlock)
 ```
 
-<small>`plugin.go:462`</small>
+<small>`plugin.go:467`</small>
 
 ### `IOInjector.InjectInputMediaOpts`
 
@@ -41,7 +41,7 @@ InjectInputMedia(source, channel, text string, blocks []ContentBlock)
 InjectInputMediaOpts(source, channel, text string, blocks []ContentBlock, opts InjectOptions)
 ```
 
-<small>`plugin.go:472`</small>
+<small>`plugin.go:477`</small>
 
 ### `IOInjector.InjectInputMediaSync`
 
@@ -49,7 +49,7 @@ InjectInputMediaOpts(source, channel, text string, blocks []ContentBlock, opts I
 InjectInputMediaSync(source, channel, text string, blocks []ContentBlock) string
 ```
 
-<small>`plugin.go:463`</small>
+<small>`plugin.go:468`</small>
 
 ### `IOInjector.InjectInputMediaSyncOpts`
 
@@ -57,7 +57,7 @@ InjectInputMediaSync(source, channel, text string, blocks []ContentBlock) string
 InjectInputMediaSyncOpts(source, channel, text string, blocks []ContentBlock, opts InjectOptions) string
 ```
 
-<small>`plugin.go:473`</small>
+<small>`plugin.go:478`</small>
 
 ### `IOInjector.InjectInputSync`
 
@@ -68,7 +68,7 @@ InjectInputSync(source, channel, text string) string
 InjectInputSync 注入输入事件并同步等待 agent 回复，返回回复文本（无回复时返回空串）。
 用于通道消息的完整闭环：收到入站 → agent 处理 → 回复取回 → 送回通道。
 
-<small>`plugin.go:458`</small>
+<small>`plugin.go:463`</small>
 
 ### `IOInjector.InjectInputSyncOpts`
 
@@ -76,7 +76,7 @@ InjectInputSync 注入输入事件并同步等待 agent 回复，返回回复文
 InjectInputSyncOpts(source, channel, text string, opts InjectOptions) string
 ```
 
-<small>`plugin.go:471`</small>
+<small>`plugin.go:476`</small>
 
 ### `IOInjector.InjectInterruptMedia`
 
@@ -84,7 +84,7 @@ InjectInputSyncOpts(source, channel, text string, opts InjectOptions) string
 InjectInterruptMedia(source, channel, text string, blocks []ContentBlock)
 ```
 
-<small>`plugin.go:464`</small>
+<small>`plugin.go:469`</small>
 
 ### `IOInjector.InjectInterruptMediaOpts`
 
@@ -92,7 +92,7 @@ InjectInterruptMedia(source, channel, text string, blocks []ContentBlock)
 InjectInterruptMediaOpts(source, channel, text string, blocks []ContentBlock, opts InjectOptions)
 ```
 
-<small>`plugin.go:474`</small>
+<small>`plugin.go:479`</small>
 
 ### `IOInjector.InjectInterruptText`
 
@@ -100,7 +100,7 @@ InjectInterruptMediaOpts(source, channel, text string, blocks []ContentBlock, op
 InjectInterruptText(source, channel, text string)
 ```
 
-<small>`plugin.go:453`</small>
+<small>`plugin.go:458`</small>
 
 ### `IOInjector.InjectInterruptTextOpts`
 
@@ -114,7 +114,7 @@ InjectInterruptTextOpts(source, channel, text string, opts InjectOptions)
 |---|---|---|
 | [`rtvoice`](../examples/index.md#rtvoice) | `example/rtvoice/plugin.go:238` | `s.InjectInterruptTextOpts(p.name, p.name+"-in", text,` |
 
-<small>`plugin.go:470`</small>
+<small>`plugin.go:475`</small>
 
 ### `IOInjector.InjectText`
 
@@ -122,7 +122,7 @@ InjectInterruptTextOpts(source, channel, text string, opts InjectOptions)
 InjectText(source, channel, text string)
 ```
 
-<small>`plugin.go:454`</small>
+<small>`plugin.go:459`</small>
 
 ### `IOInjector.InjectTextNoMemory`
 
@@ -130,7 +130,7 @@ InjectText(source, channel, text string)
 InjectTextNoMemory(source, channel, text string)
 ```
 
-<small>`plugin.go:455`</small>
+<small>`plugin.go:460`</small>
 
 ### `IOInjector.InjectTextOpts`
 
@@ -142,7 +142,7 @@ InjectTextOpts(source, channel, text string, opts InjectOptions)
 上面那些不带 opts 的方法等价于传零值 InjectOptions（记入记忆 + 不裁剪），
 保留它们是为了不破坏已有插件；新代码应当用 Opts 变体把意图写清楚。
 
-<small>`plugin.go:469`</small>
+<small>`plugin.go:474`</small>
 
 ### `IOInjector.SetToolBlocks`
 
@@ -153,7 +153,7 @@ SetToolBlocks(blocks []ContentBlock)
 SetToolBlocks 插件工具注入多模态内容块（image_url/audio_url），内核在下一条
 tool message 的 content 数组里带上这些块，让模型在后续轮次看到图/听到音频。
 
-<small>`plugin.go:461`</small>
+<small>`plugin.go:466`</small>
 
 ### `CapAudio`
 
@@ -163,7 +163,7 @@ const CapAudio
 
 Output capability flags
 
-<small>`plugin.go:580`</small>
+<small>`plugin.go:585`</small>
 
 ### `CapFile`
 
@@ -173,7 +173,7 @@ const CapFile
 
 Output capability flags
 
-<small>`plugin.go:578`</small>
+<small>`plugin.go:583`</small>
 
 ### `CapImage`
 
@@ -183,7 +183,7 @@ const CapImage
 
 Output capability flags
 
-<small>`plugin.go:579`</small>
+<small>`plugin.go:584`</small>
 
 ### `CapStructured`
 
@@ -193,7 +193,7 @@ const CapStructured
 
 Output capability flags
 
-<small>`plugin.go:581`</small>
+<small>`plugin.go:586`</small>
 
 ### `CapText`
 
@@ -203,7 +203,7 @@ const CapText
 
 Output capability flags
 
-<small>`plugin.go:577`</small>
+<small>`plugin.go:582`</small>
 
 ### `ChannelDef`
 
@@ -221,7 +221,7 @@ JSON tag 是必需的：通道定义要跨进程传给内核，而 Cleaner 是�
 没有 tag 时既无法整体 marshal（func 不支持），又会诱使调用方手写字段白名单——
 那样新增字段会被静默丢掉。
 
-<small>`plugin.go:260`</small>
+<small>`plugin.go:262`</small>
 
 ### `ContextPolicyNone`
 
@@ -234,7 +234,7 @@ const ContextPolicyNone
 必须由工具/通道/注入点显式声明才发生——否则一个只想往上下文里塞内容的
 插件会在背后把别人的内容挤掉，且看不出是谁干的。
 
-<small>`plugin.go:101`</small>
+<small>`plugin.go:103`</small>
 
 ### `ContextPolicyPrune`
 
@@ -247,7 +247,7 @@ const ContextPolicyPrune
 必须由工具/通道/注入点显式声明才发生——否则一个只想往上下文里塞内容的
 插件会在背后把别人的内容挤掉，且看不出是谁干的。
 
-<small>`plugin.go:102`</small>
+<small>`plugin.go:104`</small>
 
 ### `PluginSDK.InjectInputMedia`
 
@@ -261,7 +261,7 @@ blocks 会落进媒体存储被记忆引用捕获，同时作为当前轮 conten
 的「下一轮 tool message」语义。
 等价于 InjectInputMediaOpts(..., InjectOptions{})。
 
-<small>`plugin.go:1141`</small>
+<small>`plugin.go:1243`</small>
 
 ### `PluginSDK.InjectInputMediaOpts`
 
@@ -271,7 +271,7 @@ func (s *PluginSDK) InjectInputMediaOpts(source, channel, text string, blocks []
 
 InjectInputMediaOpts 注入带媒体块的输入，并声明记忆/裁剪行为。
 
-<small>`plugin.go:1179`</small>
+<small>`plugin.go:1281`</small>
 
 ### `PluginSDK.InjectInputMediaSync`
 
@@ -282,7 +282,7 @@ func (s *PluginSDK) InjectInputMediaSync(source, channel, text string, blocks []
 InjectInputMediaSync 注入带媒体内容块的输入并同步等待 agent 回复。
 等价于 InjectInputMediaSyncOpts(..., InjectOptions{})。
 
-<small>`plugin.go:1147`</small>
+<small>`plugin.go:1249`</small>
 
 ### `PluginSDK.InjectInputMediaSyncOpts`
 
@@ -292,7 +292,7 @@ func (s *PluginSDK) InjectInputMediaSyncOpts(source, channel, text string, block
 
 InjectInputMediaSyncOpts 注入带媒体块的输入并同步等待回复，同时声明记忆/裁剪行为。
 
-<small>`plugin.go:1186`</small>
+<small>`plugin.go:1288`</small>
 
 ### `PluginSDK.InjectInputSync`
 
@@ -304,7 +304,7 @@ InjectInputSync injects a text message and synchronously waits for the agent rep
 returning the reply text (empty string if none). Replies must be dispatched back
 to the source channel by the caller.
 
-<small>`plugin.go:1132`</small>
+<small>`plugin.go:1234`</small>
 
 ### `PluginSDK.InjectInputSyncOpts`
 
@@ -314,7 +314,7 @@ func (s *PluginSDK) InjectInputSyncOpts(source, channel, text string, opts Injec
 
 InjectInputSyncOpts 注入输入并同步等待回复，同时在这次注入上声明记忆/裁剪行为。
 
-<small>`plugin.go:1170`</small>
+<small>`plugin.go:1272`</small>
 
 ### `PluginSDK.InjectInterruptMedia`
 
@@ -325,7 +325,7 @@ func (s *PluginSDK) InjectInterruptMedia(source, channel, text string, blocks []
 InjectInterruptMedia 注入带媒体内容块的中断，可抢占当前 LLM 处理。
 blocks 随中断消息一起发给模型。
 
-<small>`plugin.go:1203`</small>
+<small>`plugin.go:1305`</small>
 
 ### `PluginSDK.InjectInterruptMediaOpts`
 
@@ -335,7 +335,7 @@ func (s *PluginSDK) InjectInterruptMediaOpts(source, channel, text string, block
 
 InjectInterruptMediaOpts 注入带媒体块的中断，并声明记忆/裁剪行为。
 
-<small>`plugin.go:1195`</small>
+<small>`plugin.go:1297`</small>
 
 ### `PluginSDK.InjectInterruptText`
 
@@ -346,7 +346,7 @@ func (s *PluginSDK) InjectInterruptText(source, channel, text string)
 InjectInterruptText injects a text interrupt that can preempt current LLM processing.
 等价于 InjectInterruptTextOpts(..., InjectOptions{})：记入记忆、不裁剪。
 
-<small>`plugin.go:1113`</small>
+<small>`plugin.go:1215`</small>
 
 ### `PluginSDK.InjectInterruptTextOpts`
 
@@ -364,7 +364,7 @@ InjectInterruptTextOpts 注入可抢占当前处理的中断文本。
 |---|---|---|
 | [`rtvoice`](../examples/index.md#rtvoice) | `example/rtvoice/plugin.go:238` | `s.InjectInterruptTextOpts(p.name, p.name+"-in", text,` |
 
-<small>`plugin.go:1163`</small>
+<small>`plugin.go:1265`</small>
 
 ### `InjectOptions`
 
@@ -391,7 +391,7 @@ CleanerName:    此次注入的内容用哪个**已注册的通道 cleaner** 清
 	而注入内容往往带 ANSI/JSON 包装，需要清洗后才是有效内容；
 	不指定就只能退到「按 source 查不到就不清洗」。
 
-<small>`plugin.go:178`</small>
+<small>`plugin.go:180`</small>
 
 ### `PluginSDK.InjectText`
 
@@ -402,7 +402,7 @@ func (s *PluginSDK) InjectText(source, channel, text string)
 InjectText injects a text message into the agent pipeline.
 等价于 InjectTextOpts(..., InjectOptions{})：记入记忆、不裁剪。
 
-<small>`plugin.go:1119`</small>
+<small>`plugin.go:1221`</small>
 
 ### `PluginSDK.InjectTextNoMemory`
 
@@ -413,7 +413,7 @@ func (s *PluginSDK) InjectTextNoMemory(source, channel, text string)
 InjectTextNoMemory injects a text message without generating memory.
 等价于 InjectTextOpts(..., InjectOptions{NoMemory: true})。
 
-<small>`plugin.go:1125`</small>
+<small>`plugin.go:1227`</small>
 
 ### `PluginSDK.InjectTextOpts`
 
@@ -423,7 +423,7 @@ func (s *PluginSDK) InjectTextOpts(source, channel, text string, opts InjectOpti
 
 InjectTextOpts 注入文本到 agent，并在这一次注入上声明记忆与裁剪行为。
 
-<small>`plugin.go:1154`</small>
+<small>`plugin.go:1256`</small>
 
 ### `PriorityL1`
 
@@ -436,7 +436,7 @@ L1..L3 任何插件都可声明；**L4 只有内核级插件**（编译期内置
 如 cli/webui/timer）才能声明——它用于实现真正的“立即打断”能力，
 例如 WebUI 的终止按钮。外部插件（走 proc 桥）声明 L4 会被内核夹到 L3。
 
-<small>`plugin.go:244`</small>
+<small>`plugin.go:246`</small>
 
 ### `PriorityL2`
 
@@ -449,7 +449,7 @@ L1..L3 任何插件都可声明；**L4 只有内核级插件**（编译期内置
 如 cli/webui/timer）才能声明——它用于实现真正的“立即打断”能力，
 例如 WebUI 的终止按钮。外部插件（走 proc 桥）声明 L4 会被内核夹到 L3。
 
-<small>`plugin.go:245`</small>
+<small>`plugin.go:247`</small>
 
 ### `PriorityL3`
 
@@ -462,7 +462,7 @@ L1..L3 任何插件都可声明；**L4 只有内核级插件**（编译期内置
 如 cli/webui/timer）才能声明——它用于实现真正的“立即打断”能力，
 例如 WebUI 的终止按钮。外部插件（走 proc 桥）声明 L4 会被内核夹到 L3。
 
-<small>`plugin.go:246`</small>
+<small>`plugin.go:248`</small>
 
 ### `PriorityL4`
 
@@ -475,7 +475,7 @@ const PriorityL4
 
 PriorityL4 仅内核级（内置）插件可用；外部插件声明会被夹到 L3。
 
-<small>`plugin.go:248`</small>
+<small>`plugin.go:250`</small>
 
 ### `RecallPolicyAuto`
 
@@ -489,7 +489,7 @@ RecallPolicy 管「召回」（把 L2/L3 的相关记忆注入本轮）。两者
 裁剪是破坏性的，默认关（必须显式声明）；召回是只读增量、日常对话本就需要，
 默认 auto（输入/注入），仅**工具**默认 none（工具输出多为噪声，按需声明）。
 
-<small>`plugin.go:121`</small>
+<small>`plugin.go:123`</small>
 
 ### `RecallPolicyNone`
 
@@ -503,7 +503,7 @@ RecallPolicy 管「召回」（把 L2/L3 的相关记忆注入本轮）。两者
 裁剪是破坏性的，默认关（必须显式声明）；召回是只读增量、日常对话本就需要，
 默认 auto（输入/注入），仅**工具**默认 none（工具输出多为噪声，按需声明）。
 
-<small>`plugin.go:120`</small>
+<small>`plugin.go:122`</small>
 
 ### `PluginSDK.RegisterInputChannel`
 
@@ -527,7 +527,7 @@ def.Cleaner:  计算层对输入文本清洗后（不改原文）再向量化/�
 |---|---|---|
 | [`rtvoice`](../examples/index.md#rtvoice) | `example/rtvoice/plugin.go:166` | `if err := s.RegisterInputChannel(p.name+"-in", sdk.ChannelDef{` |
 
-<small>`plugin.go:947`</small>
+<small>`plugin.go:1049`</small>
 
 ### `PluginSDK.RegisterOutputChannel`
 
@@ -558,7 +558,7 @@ handler: receives args map with keys: payload (string), type (string), meta (str
 |---|---|---|
 | [`rtvoice`](../examples/index.md#rtvoice) | `example/rtvoice/plugin.go:178` | `if err := s.RegisterOutputChannel(p.name, 1, "实时通话输出（文本流）",` |
 
-<small>`plugin.go:917`</small>
+<small>`plugin.go:1019`</small>
 
 ### `PluginSDK.SetToolBlocks`
 
@@ -569,7 +569,7 @@ func (s *PluginSDK) SetToolBlocks(blocks []ContentBlock)
 SetToolBlocks 在工具处理函数内注入多模态内容块，内核在下一条 tool message
 的 content 数组里带上它们。需要「本轮就让模型看到」时用 InjectInputMedia。
 
-<small>`plugin.go:1211`</small>
+<small>`plugin.go:1313`</small>
 
 ### `ValidContextPolicy`
 
@@ -579,7 +579,7 @@ func ValidContextPolicy(policy string) bool
 
 ValidContextPolicy 校验策略取值；空串等价于 ContextPolicyNone。
 
-<small>`plugin.go:106`</small>
+<small>`plugin.go:108`</small>
 
 ### `ValidRecallPolicy`
 
@@ -589,5 +589,5 @@ func ValidRecallPolicy(policy string) bool
 
 ValidRecallPolicy 校验召回策略取值；空串按调用面取默认值。
 
-<small>`plugin.go:125`</small>
+<small>`plugin.go:127`</small>
 
