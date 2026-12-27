@@ -58,7 +58,7 @@ SDK 包是**同一个** `github.com/JianFeeeee/hologramagentsdk/sdk`，但两类
 | `sdk.PluginSDK.SetEventSubscriber`、`EventSubscriber` | 不注入；公开接口也刻意只有 `Subscribe` 没有 `Publish` | 同上 |
 | `sdk.PluginSDK.SystemPrompt()` / `SetSystemPromptAPI` | **恒为 nil**：桥接模板不注入 | 插件无法声明提示词段；提示词裁剪由基座统一合成 |
 | `UnregisterOutputChannel` | 桥接模板只注入 registrar、**不注入 unregistrar**；调用返回 nil 但不注销（静默无效） | 需要下线通道时重载/停用插件；内置插件可用真实注销 |
-| `sdk.PluginSDK.AgentTypes()` / `SetAgentTypeRegistrar` | 不注入 | 子 agent 类型注册面仅内置插件可用 |
+| `sdk.PluginSDK.AgentTypes()` / `SetAgentTypeRegistrar` | 不注入 | 子 agent 类型注册面仅内置插件可用（见[内部插件与虚拟机制](agent-types.md)） |
 | `sdk.PluginSDK.KernelControl()` / `SetKernelControlAPI` | 不注入 | 内核重启/关机仅内核控制面处理，不授予外部插件 |
 | `PriorityL4` | 外部插件声明会被内核**夹到 L3** | 用 `PriorityL1`–`PriorityL3` |
 | `RegisterChannel` / `UnregisterChannel` / `ListChannels` / `OutputChan` / `InjectInput` / `InjectInterrupt` | 只存在于内核内部 SDK | 用公开的通道注册与注入方法 |
