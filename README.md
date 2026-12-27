@@ -297,7 +297,7 @@ type Plugin interface {
 | 插件管理 | `PluginMgr()` | 6 个方法：重载/列表/禁用查询 + 运行态 Stop/Start/IsRuntimeStopped |
 | 事件 | `Events()` | 外部插件恒为 nil；事件订阅由生成的运行时经 `events.subscribe` 完成 |
 | 系统提示词 | `SystemPrompt()` | 仅内置插件可用（外部插件恒为 nil） |
-| 子 agent 类型 | `AgentTypes()` | 仅内置插件可用 |
+| 子 agent 类型 | `AgentTypes()` | 仅内置插件可用；自定义 agent 类型与每实例虚拟机制见「内部插件：自定义 agent 类型与虚拟机制」 |
 | 注入 | `InjectText(source, channel, text)` / `InjectInterruptText(source, channel, text)` / `InjectTextNoMemory(source, channel, text)` | 向管道注入文本 |
 | 多模态注入 | `InjectInputMedia(source, channel, text, blocks)` / `InjectInputMediaSync(...)` / `InjectInterruptMedia(...)` | 注入带图片/音频的输入（1.1.0 新增） |
 | 自动重启 | `SetAutoRestart(enabled)` / `AutoRestart()` | 控制崩溃自动重启 |

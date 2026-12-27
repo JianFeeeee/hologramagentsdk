@@ -25,6 +25,7 @@
 - [阶段钩子（Stages）](https://jianfeeeee.github.io/hologramagentsdk/api/stages.md): 在消息处理管道的固定点位插入自己的逻辑
 - [工具（Tools）](https://jianfeeeee.github.io/hologramagentsdk/api/tools.md): 注册 LLM 可调用的工具
 - [示例插件](https://jianfeeeee.github.io/hologramagentsdk/examples/index.md): SDK 仓 example/ 里保留的是未迁移到组织仓的示例插件，都能用 hmapdev build 打成
+- [内部插件：自定义 agent 类型与虚拟机制](https://jianfeeeee.github.io/hologramagentsdk/guide/agent-types.md): HologramAgent 的插件有两种运行形态：
 - [能力边界：哪些 API 外部插件能用](https://jianfeeeee.github.io/hologramagentsdk/guide/capability-boundary.md): HologramAgent 有两类插件：
 - [配置项警告（Config Warnings）](https://jianfeeeee.github.io/hologramagentsdk/guide/config-warnings.md): > 内核 1
 - [第一个 Lua 插件](https://jianfeeeee.github.io/hologramagentsdk/guide/first-lua-plugin.md): Lua 插件适合轻量、快速原型：不需要 Go 编译环境，改完重启内核即可生效
