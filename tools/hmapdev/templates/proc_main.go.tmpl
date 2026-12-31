@@ -492,6 +492,12 @@ var (
 	outputCleaners = map[string]func(string) string{}
 	// configWarningHandlers 保存插件侧注册的配置警告 handler（局部键 → handler）。
 	configWarningHandlers = map[string]sdk.ConfigWarningHandler{}
+	// updateHandlers 保存插件侧注册的自更新 handler（op → handler）。
+	//
+	// Go 接口（sdk.UpdateProvider）过不了 ABI，所以按 op 拆成三个
+	// request→response 回调，内核经 update.invoke 反向调用时按 op 分派
+	// （与 toolHandlers / configWarningHandlers 同构）。
+	updateHandlers = map[string]sdk.UpdateHandler{}
 
 	shm []byte
 
@@ -1001,9 +1007,29 @@ func buildPluginSDK(name string) *sdk.PluginSDK {
 	base.SetSudoRequireRegistrar(func(item string, def sdk.SudoRequireDef) error {
 		return callCoreVoid("sudo.registerRequire", map[string]interface{}{"item": item, "def": def})
 	})
-	base.SetSudoAPI(sdk.NewSudoAPI(name, func(requestID string, decision sdk.SudoDecision) error {
+	base.SetSudoAPI(sdk.NewSudoAPIWithPassword(name, func(requestID string, decision sdk.SudoDecision) error {
 		return callCoreVoid("sudo.resolve", map[string]interface{}{"request_id": requestID, "decision": decision})
+	}, func(args map[string]interface{}, item string) (string, error) {
+		// B 通道：插件运行时取 sudo 密码（如内部 exec sudo -S）；
+		// 内核校验 args 里的 sudo 授权旁路后才回填。
+		raw, err := callCore("sudo.password", map[string]interface{}{"item": item, "args": args})
+		if err != nil {
+			return "", err
+		}
+		var r struct {
+			Password string `json:"password"`
+		}
+		if err := json.Unmarshal(raw, &r); err != nil {
+			return "", err
+		}
+		return r.Password, nil
 	}))
+
+	// ★ 自更新注册面：handler 存在**插件进程内**，内核经 update.invoke
+	// 反向调用（与 toolHandlers / configWarningHandlers 同构）。
+	// 未注册 op 时内核侧查到空表就回落到老路径（repository + hmapdev），
+	// 不需要插件作者做任何事。
+	base.SetUpdateHandlerRegistrar(procUpdate{})
 
 	base.SetProxyRegistrar(func(svc string, d sdk.ProxyDef) {
 		// 整个结构体传（同 input.register）：手写字段白名单会让
@@ -1848,6 +1874,27 @@ func (procSkills) SkillsDir() string {
 
 type procSettings struct{}
 
+// procUpdate 实现 sdk.UpdateHandlerRegistrar —— 插件侧自更新 handler 的注册面。
+type procUpdate struct{}
+
+// RegisterUpdateHandler 注册单个操作的回调；handler 为 nil 表示注销。
+func (procUpdate) RegisterUpdateHandler(op string, handler sdk.UpdateHandler) error {
+	op = strings.TrimSpace(op)
+	switch op {
+	case sdk.UpdateOpCheck, sdk.UpdateOpDryRun, sdk.UpdateOpApply:
+	default:
+		return fmt.Errorf("unknown update op %q", op)
+	}
+	handlerMu.Lock()
+	if handler == nil {
+		delete(updateHandlers, op)
+	} else {
+		updateHandlers[op] = handler
+	}
+	handlerMu.Unlock()
+	return nil
+}
+
 func (procSettings) Get(key string) (interface{}, error) {
 	return settingsValue("settings.get", map[string]string{"key": key})
 }
@@ -2086,12 +2133,51 @@ func handleKernelRequest(req *rpcRequest) {
 		}
 		respond(req.ID, h(p))
 
+	case "update.invoke":
+		// 内核反向调用插件侧自更新 handler，按 op 分派。
+		// handler 必须在独立 goroutine 里跑（见 goroutine 铁律注释）：
+		// 插件自己的 update 实现可能反向调内核（查配置、读仓库），同步处理会死锁。
+		var params struct {
+			Op      string          `json:"op"`
+			Payload json.RawMessage `json:"payload,omitempty"`
+		}
+		if err := json.Unmarshal(req.Params, &params); err != nil {
+			respondErr(req.ID, fmt.Errorf("解析自更新请求: %w", err))
+			return
+		}
+		handlerMu.RLock()
+		h := updateHandlers[params.Op]
+		handlerMu.RUnlock()
+		if h == nil {
+			// 未注册该 op = 该插件没实现自更新；内核侧应回落到老路径。
+			// 报错而非返回空对象：空对象会被当成"无更新可用"，
+			// 与"没实现"是两件事，错误信息必须能区分。
+			respondErr(req.ID, fmt.Errorf("自更新操作 %q 未注册 handler", params.Op))
+			return
+		}
+		go func(id uint64, payload json.RawMessage, h sdk.UpdateHandler) {
+			if len(payload) == 0 {
+				payload = json.RawMessage("null")
+			}
+			out, err := h(context.Background(), payload)
+			if err != nil {
+				respondErr(id, err)
+				return
+			}
+			respond(id, map[string]interface{}{"result": json.RawMessage(out)})
+		}(req.ID, params.Payload, h)
+
 	case "tool.invoke":
 		var p struct {
 			Name    string                 `json:"name"`
 			Args    map[string]interface{} `json:"args"`
 			Frame   SharedRef              `json:"frame"`
 			ArgsLen uint32                 `json:"args_len"`
+			Grant    *struct {
+				Plugin string `json:"plugin"`
+				Item   string `json:"item"`
+			} `json:"grant"`
+			Requests []sdk.SudoRequest `json:"requests"`
 		}
 		json.Unmarshal(req.Params, &p)
 
@@ -2107,6 +2193,20 @@ func handleKernelRequest(req *rpcRequest) {
 				}
 				args = decoded
 			}
+		}
+		// 内核下发的授权凭据与待验证请求走独立字段（不在模型参数 JSON 里），
+		// 这里重建为 SDK 的 Go 类型放回 args：Require/Requests 只认这两种类型，
+		// 模型写的 JSON 永远构造不出它们。
+		if args == nil {
+			args = map[string]interface{}{}
+		}
+		delete(args, sdk.SudoGrantArgKey)
+		delete(args, sdk.SudoRequestArgKey)
+		if p.Grant != nil {
+			args[sdk.SudoGrantArgKey] = &sdk.SudoGrant{Plugin: p.Grant.Plugin, Item: p.Grant.Item}
+		}
+		if len(p.Requests) > 0 {
+			args[sdk.SudoRequestArgKey] = &sdk.SudoRequestBatch{Requests: p.Requests}
 		}
 
 		handlerMu.RLock()
