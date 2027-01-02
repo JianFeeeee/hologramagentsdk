@@ -4,7 +4,7 @@
   "description": "调试与构建 HologramAgent 插件工程：plg.json 校验、SDK 版本解析、hmapdev 构建/运行、内核日志跟随。",
   "version": "0.1.0",
   "publisher": "JianFeeeee",
-  "license": "AGPL-3.0-only",
+  "license": "NOCLAUDE",
   "private": true,
   "engines": {
     "vscode": "^1.85.0"

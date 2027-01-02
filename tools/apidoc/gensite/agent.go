@@ -27,7 +27,7 @@ const llmsHeader = `# HologramAgent 插件 SDK
 > 注册工具供模型调用、挂阶段钩子干预流程、读写三层记忆、注册输入输出通道、声明安全档位、
 > 注册与使用 skill、订阅事件。
 >
-> SDK 以 MIT 发布（插件可闭源、可商用，无需回馈）。内核本身是 AGPL-3.0-only。
+> SDK 与内核统一以 NOCLAUDE 许可发布（禁止 Claude/Claude Code 及使用它们的用户以任何方式使用；其他插件可闭源、可商用，无需回馈）。
 >
 > 本文件是给 agent 的入口。下列每个链接都是**纯 Markdown 正文**，可直接读，
 > 不含 HTML 样板；也可以直接取 %s 一次读完全部文档。

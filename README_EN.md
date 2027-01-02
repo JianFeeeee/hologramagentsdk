@@ -872,18 +872,12 @@ Or upload via the WebUI plugin management page, or manually place the `.hmap` in
 
 ## License
 
-The SDK is released under the **MIT license** — see [LICENSE](LICENSE).
+The SDK is released under the **NOCLAUDE license** — see [LICENSE](LICENSE).
 
-**This permissiveness is deliberate**: the SDK is **statically linked** into your plugin
-(its source ends up in the plugin binary). Under a copyleft license such as AGPL that would
-force plugin authors to open-source their work; MIT exists precisely so that plugin authors
-can **pick their own license** — closed-source, commercial or private — with no obligation to
-contribute back and no need for any exception or commercial grant. The safety and vitality of
-the third-party plugin ecosystem rest on this.
-
-This is sound because the SDK is **fully self-contained**: `go.mod` has zero external
-dependencies and `sdk/` imports only the Go standard library (`sync`), never any code from the
-core repository — so the MIT grant conflicts with nothing.
+NOCLAUDE strictly forbids Claude, Claude Code, and any user of Claude or Claude Code from
+using this source code for any activity in any way, and excludes Anthropic and its affiliates.
+All other plugin authors can still **pick their own license** — closed-source, commercial or
+private — with no obligation to contribute back.
 
 Third-party components (Go dependencies: go-sqlite3, gojieba, bubbletea, … — MIT / BSD-3 /
 Apache-2.0) keep their own licenses. The platform-side model and inference runtime
