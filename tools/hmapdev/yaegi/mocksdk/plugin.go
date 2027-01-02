@@ -89,6 +89,8 @@ type ToolDef struct {
 	Parameters  map[string]interface{} `json:"parameters"`
 	// SudoProvider 非空表示该工具是 sudo 授权请求途径工具（provider ID）。
 	SudoProvider  string              `json:"sudo_provider,omitempty"`
+	// AskProvider 非空表示该工具是 ask 回答途径工具（provider ID）。
+	AskProvider   string              `json:"ask_provider,omitempty"`
 	NoMemory      bool                `json:"no_memory,omitempty"`
 	Cleaner       func(string) string `json:"-"`
 	ContextPolicy string              `json:"context_policy,omitempty"`
